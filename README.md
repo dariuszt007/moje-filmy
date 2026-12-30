@@ -27,8 +27,7 @@ Adres docelowy: **https://dariuszt007.github.io/moje-filmy/**
   mogą odtwarzać (w kolejności albo losowo 🔀), dodawać filmy
   wklejając link z YouTube, usuwać pozycje, zmieniać kolejność
   i nazwę oraz opuścić playlistę. Skład współedytorów zmienia
-  właściciel i każdy współedytor — każdy z nich może dodać albo
-  usunąć osoby (tylko spośród kont zatwierdzonych przez
+  tylko właściciel playlisty (tylko spośród kont zatwierdzonych przez
   administratora). Właściciel może usunąć playlistę dla wszystkich. Zmiany
   pojawiają się u innych na żywo. Przy playliście widać właściciela
   i współedytorów.
@@ -111,8 +110,9 @@ właściciel. Zatwierdzone osoby mogą czytać dokumenty `users`
 (nazwa/e-mail/status), bo lista zaakceptowanych osób służy do wyboru
 współedytorów. Wspólną playlistę czyta tylko jej zatwierdzony
 właściciel albo współedytor; tworzy ją zatwierdzona osoba jako
-właściciel samego siebie; nazwę, pozycje i skład (`memberUids`)
-zmienia właściciel i każdy współedytor, ale pola
+właściciel samego siebie; skład (`memberUids`) zmienia tylko
+właściciel, nazwę i pozycje właściciel i każdy współedytor
+(współedytor może też opuścić playlistę), ale pola
 `ownerUid`/`ownerEmail` są niezmienne, a właściciel nigdy nie
 trafia do `memberUids`. Konto nowej osoby nadal zatwierdza tylko
 administrator. Usuwa playlistę tylko właściciel.
