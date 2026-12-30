@@ -2132,6 +2132,12 @@ function clearAdvanceWatchdog(){
    youtube.com po kliknięciu tytułu/logo wewnątrz odtwarzacza. */
 function createPlayerIframe(index){
   if(isFileVideo(queue[index])){createFilePlayer(index);return;}
+  if(playerVideoEl){
+    /* Kolejka mieszana plik -> YouTube: PiP dotyczy tylko plików,
+       więc przy przejściu na YouTube zamykamy je świadomie. */
+    try{playerVideoEl.pause();}catch(e){}
+    exitPip(playerVideoEl);
+  }
   playerVideoEl=null;
   queueIndex=index;
   resetPlayerFlags();
@@ -2188,6 +2194,95 @@ async function togglePip(){
     toast(T.pipFail,true);
   }catch(e){toast(T.pipFail,true);}
 }
+function exitPip(video){
+  try{
+    if(document.pictureInPictureElement
+      &&(!video||document.pictureInPictureElement===video)
+      &&document.exitPictureInPicture)
+      document.exitPictureInPicture().catch(()=>{});
+  }catch(e){}
+  try{
+    if(video&&video.webkitPresentationMode==="picture-in-picture"
+      &&typeof video.webkitSetPresentationMode==="function")
+      video.webkitSetPresentationMode("inline");
+  }catch(e){}
+}
+/* Jeden TRWAŁY element <video> na całą sesję plików: iOS trzyma
+   obraz w obrazie dla tego elementu, więc przy zmianie filmu
+   wymieniamy tylko src. Nowy element (albo usunięcie starego
+   z DOM) kończył PiP i następny film nie startował w okienku. */
+function ensureFileVideoEl(){
+  const wrap=$("playerWrap");
+  if(playerVideoEl&&wrap.contains(playerVideoEl)){
+    if(!$("fileErrorMsg")){
+      const box=document.createElement("div");
+      box.id="fileErrorMsg";box.className="hidden";
+      wrap.appendChild(box);
+    }
+    return playerVideoEl;
+  }
+  wrap.innerHTML="";
+  const video=document.createElement("video");
+  video.controls=true;
+  video.setAttribute("playsinline","");
+  video.setAttribute("preload","auto");
+  const box=document.createElement("div");
+  box.id="fileErrorMsg";box.className="hidden";
+  wrap.appendChild(video);
+  wrap.appendChild(box);
+  playerVideoEl=video;
+  video.addEventListener("ended",()=>{
+    if(playerVideoEl!==video) return;
+    if($("playerOverlay").classList.contains("hidden")) return;
+    if(queueIndex>=queue.length-1){
+      if(loopOn){startLoopRound();return;}
+      toast(T.queueEnd);return;
+    }
+    goToQueue(queueIndex+1);
+  });
+  video.addEventListener("error",()=>{
+    if(playerVideoEl!==video) return;
+    if($("playerOverlay").classList.contains("hidden")) return;
+    const errBox=$("fileErrorMsg");
+    if(errBox){errBox.textContent=T.fileError;errBox.classList.remove("hidden");}
+  },true);
+  video.addEventListener("playing",()=>{
+    if(playerVideoEl!==video) return;
+    playerSawPlaying=true;
+    const errBox=$("fileErrorMsg");
+    if(errBox) errBox.classList.add("hidden");
+    try{
+      if(navigator.mediaSession) navigator.mediaSession.playbackState="playing";
+    }catch(e){}
+  });
+  video.addEventListener("pause",()=>{
+    try{
+      if(navigator.mediaSession&&playerVideoEl===video)
+        navigator.mediaSession.playbackState="paused";
+    }catch(e){}
+  });
+  return video;
+}
+function attemptFilePlay(video,token,tryNo){
+  if(playerVideoEl!==video||token!==playerLoadToken) return;
+  if($("playerOverlay").classList.contains("hidden")) return;
+  let result=null;
+  try{result=video.play();}catch(e){result=null;}
+  if(result&&typeof result.catch==="function"){
+    result.catch(()=>{
+      if(playerVideoEl!==video||token!==playerLoadToken) return;
+      if($("playerOverlay").classList.contains("hidden")) return;
+      /* iOS czasem odrzuca pierwszy play() po zmianie src w PiP:
+         ponawiamy po krótkiej chwili, komunikat dopiero na końcu. */
+      if(tryNo<2){
+        setTimeout(()=>attemptFilePlay(video,token,tryNo+1),
+          tryNo===0?400:1200);
+      }else if(!video.error){
+        toast(T.playerHint,true);
+      }
+    });
+  }
+}
 function createFilePlayer(index){
   queueIndex=index;
   resetPlayerFlags();
@@ -2199,33 +2294,31 @@ function createFilePlayer(index){
   playlistMode=false;
   playerIframe=null;
   const v=queue[queueIndex];
-  $("playerWrap").innerHTML='<video controls playsinline preload="auto" src="'
-    +esc(v.url)+'"></video>'
-    +'<div id="fileErrorMsg" class="hidden"></div>';
-  playerVideoEl=$("playerWrap").querySelector("video");
-  const video=playerVideoEl;
-  video.addEventListener("ended",()=>{
-    if(playerVideoEl!==video) return;
-    if(queueIndex>=queue.length-1){
-      if(loopOn){startLoopRound();return;}
-      toast(T.queueEnd);return;
+  const video=ensureFileVideoEl();
+  const errBox=$("fileErrorMsg");
+  if(errBox) errBox.classList.add("hidden");
+  /* Tylko src się zmienia — element, PiP i sesja grają dalej.
+     Bez pauzy przed zmianą: pauza w PiP potrafi zatrzymać okienko. */
+  if(video.getAttribute("src")!==v.url){
+    video.setAttribute("src",v.url);
+  }else if(video.ended){
+    try{video.currentTime=0;}catch(e){}
+  }
+  try{
+    if(navigator.mediaSession&&window.MediaMetadata){
+      navigator.mediaSession.metadata=new MediaMetadata({title:v.title||""});
+      navigator.mediaSession.setActionHandler("nexttrack",()=>{
+        if(queueIndex<queue.length-1) goToQueue(queueIndex+1);
+        else if(loopOn) startLoopRound();
+      });
+      navigator.mediaSession.setActionHandler("previoustrack",()=>{
+        if(queueIndex>0) goToQueue(queueIndex-1);
+        else if(loopOn&&queue.length) goToQueue(queue.length-1);
+      });
     }
-    goToQueue(queueIndex+1);
-  });
-  video.addEventListener("error",()=>{
-    if(playerVideoEl!==video) return;
-    const box=$("fileErrorMsg");
-    if(box){box.textContent=T.fileError;box.classList.remove("hidden");}
-  },true);
-  video.addEventListener("playing",()=>{
-    playerSawPlaying=true;
-    const box=$("fileErrorMsg");
-    if(box) box.classList.add("hidden");
-  });
+  }catch(e){}
   updatePlayerInfo();
-  const playPromise=video.play();
-  if(playPromise&&typeof playPromise.catch==="function")
-    playPromise.catch(()=>{/* autoplay zablokowane: użytkownik kliknie ▶ */});
+  attemptFilePlay(video,playerLoadToken,0);
 }
 function sendPlayerCommand(func,args){
   if(!playerIframe||!playerIframe.contentWindow) return false;
@@ -2338,15 +2431,17 @@ function updatePlayerInfo(){
     +(i===queueIndex?"▶ ":"")+(i+1)+". "+esc(q.title)+"</button>").join("");
 }
 function closePlayer(){
+  playerLoadToken++;
   clearPendingStart();
   clearPlaylistWatchdog();
   clearAdvanceWatchdog();
-  if(playerVideoEl){try{playerVideoEl.pause();}catch(e){}}
+  if(playerVideoEl){
+    try{playerVideoEl.pause();}catch(e){}
+    exitPip(playerVideoEl);
+  }
   playerVideoEl=null;
   playerIframe=null;
   playerReady=false;
-  if(document.pictureInPictureElement&&document.exitPictureInPicture)
-    document.exitPictureInPicture().catch(()=>{});
   playlistSent=false;
   playlistMode=false;
   expectedLoopVideoId=null;expectedLoopUntil=0;
