@@ -1443,7 +1443,21 @@ async function addVideoFromForm(){
   let p=previewData;
   if(!p||p.videoId!==parseVideoId(url)) p=await doPreview();
   if(!p) return;
-  if(videos.some(v=>v.videoId===p.videoId)){toast(T.already,true);return;}
+  /* Wybraną playlistę czytamy przed zapisem filmu (re-render po
+     zapisie mógłby zresetować select). */
+  const plId=$("playlistSelect").value;
+  const pl=plId?accessiblePlaylists().find(x=>x.id===plId):null;
+  const existing=videos.find(v=>v.videoId===p.videoId);
+  if(existing){
+    /* Film już jest w bibliotece: jeśli wybrano playlistę, dodajemy
+       go na nią (np. ponowna próba po błędzie zapisu playlisty). */
+    if(pl&&!pl.items.some(i=>i.videoId===existing.videoId)){
+      try{await store.setPlaylistItems(pl.id,pl.items.concat(
+        playlistItemFromVideo(existing)));toast(T.addedToPlaylist);}
+      catch(e){toastError(e);}
+    }else toast(T.already,true);
+    return;
+  }
   const title=$("titleInput").value.trim()||p.title;
   const v={videoId:p.videoId,url:"https://www.youtube.com/watch?v="+p.videoId,
     title,youtubeTitle:p.title,author:p.author||"",
@@ -1452,11 +1466,9 @@ async function addVideoFromForm(){
   $("addBtn").disabled=true;
   try{
     const saved=await store.addVideo(v);
-    const plId=$("playlistSelect").value;
-    if(plId){const pl=accessiblePlaylists().find(x=>x.id===plId);
-      if(pl&&!pl.items.some(i=>i.videoId===saved.videoId))
-        await store.setPlaylistItems(plId,pl.items.concat(
-          {videoId:saved.videoId,title:saved.title,author:saved.author||""}));}
+    if(pl&&!pl.items.some(i=>i.videoId===saved.videoId))
+      await store.setPlaylistItems(pl.id,pl.items.concat(
+        {videoId:saved.videoId,title:saved.title,author:saved.author||""}));
     $("urlInput").value="";$("titleInput").value="";$("titleInput").dataset.auto="";
     setPanel("addPanel",false);
     $("categoryInput").value="";$("previewInfo").textContent="";previewData=null;
@@ -1720,11 +1732,11 @@ function bindEvents(){
   $("editAddPlaylistBtn").onclick=async()=>{
     const v=videoById(editingVideoId);if(!v)return;
     const pl=accessiblePlaylists().find(x=>x.id===$("editPlaylist").value);
-    if(pl&&pl.items.some(i=>i.videoId===v.videoId)){toast(T.sharedAlready,true);return;}
-    if(pl){
-      try{await store.setPlaylistItems(pl.id,pl.items.concat(playlistItemFromVideo(v)));toast(T.addedToPlaylist);}
-      catch(e){toastError(e);}
-    }
+    if(!pl){toast(T.choosePlaylist,true);return;}
+    if(pl.items.some(i=>i.videoId===v.videoId)){toast(T.sharedAlready,true);return;}
+    try{await store.setPlaylistItems(pl.id,pl.items.concat(playlistItemFromVideo(v)));
+      $("editPlaylist").value="";toast(T.addedToPlaylist);}
+    catch(e){toastError(e);}
   };
   $("tabFilms").onclick=()=>showTab("films");
   $("tabFolders").onclick=()=>showTab("folders");
@@ -1764,10 +1776,26 @@ function bindEvents(){
   $("editCancelBtn").onclick=()=>$("editModal").classList.add("hidden");
   $("editSaveBtn").onclick=async()=>{
     const v=videoById(editingVideoId);if(!v)return;
+    /* Wszystkie wartości czytamy PRZED zapisem: re-render po zapisie
+       filmu mógłby zresetować select playlisty. Wybrana playlista
+       zapisuje się razem z edycją — wcześniej „Zapisz” ją ignorował
+       i film nie lądował na playliście mimo komunikatu „Zapisano”. */
     const title=$("editTitle").value.trim()||v.youtubeTitle||v.title;
-    try{await store.updateVideo(v.id,{title,category:$("editCategory").value.trim(),
-      folderId:$("editFolder").value||null});
-      $("editModal").classList.add("hidden");toast(T.saved);}
+    const category=$("editCategory").value.trim();
+    const folderId=$("editFolder").value||null;
+    const plId=$("editPlaylist").value;
+    const pl=plId?accessiblePlaylists().find(x=>x.id===plId):null;
+    const alreadyOnPlaylist=!!(pl&&pl.items.some(i=>i.videoId===v.videoId));
+    try{
+      await store.updateVideo(v.id,{title,category,folderId});
+      if(pl&&!alreadyOnPlaylist)
+        await store.setPlaylistItems(pl.id,pl.items.concat(
+          playlistItemFromVideo(Object.assign({},v,{title}))));
+      $("editPlaylist").value="";
+      $("editModal").classList.add("hidden");
+      if(alreadyOnPlaylist) toast(T.sharedAlready,true);
+      else toast(pl?T.addedToPlaylist:T.saved);
+    }
     catch(e){toastError(e);}};
   $("loginBtn").onclick=async()=>{
     const provider=new firebase.auth.GoogleAuthProvider();
