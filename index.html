@@ -50,6 +50,8 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #countRow{display:flex;align-items:center;gap:10px;margin:8px 2px 2px}
 #countInfo{flex:1;color:var(--muted);font-size:16px}
 #playListBtn{flex:none;min-height:46px;font-size:18px;padding:8px 14px}
+.shufflebtn{flex:none;min-height:46px;font-size:17px;padding:8px 12px}
+.shufflebtn.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
 #activeFilterInfo{color:var(--yellow);font-weight:700;font-size:16px;margin:4px 2px 0;cursor:pointer}
 .card{display:flex;gap:11px;background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:9px;margin:9px 0}
 .card img.thumb{width:138px;height:78px;flex:none;object-fit:cover;border-radius:9px;display:block;background:#333;cursor:pointer}
@@ -211,6 +213,7 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     <div id="countRow">
       <span id="countInfo"></span>
       <button id="playListBtn" class="btn-red" type="button"></button>
+      <button id="shuffleListBtn" class="shufflebtn" type="button" aria-pressed="false"></button>
     </div>
     <div id="filmList"></div>
   </section>
@@ -429,13 +432,13 @@ queueEnd:"End of queue."}
 };
 Object.assign(STR.pl,{testBanner:"TRYB TESTOWY — dane tylko na tym urządzeniu.",
 filtersActive:"Aktywne filtry: ",clearFilters:"Wyczyść filtry",addToggle:"Dodaj",filterToggle:"Szukaj i filtruj",
-playShort:"▶ Lista",emptyFilms:"Brak filmów. Naciśnij ➕ u góry i wklej link z YouTube."});
+playShort:"▶ Lista",shuffle:"Losowo",emptyFilms:"Brak filmów. Naciśnij ➕ u góry i wklej link z YouTube."});
 Object.assign(STR.ja,{testBanner:"テストモード — データはこの端末だけです。",
 filtersActive:"有効なフィルター: ",clearFilters:"フィルターを消す",addToggle:"追加",filterToggle:"検索とフィルター",
-playShort:"▶ 再生",emptyFilms:"動画がありません。上の ➕ を押してYouTubeリンクを貼ってください。"});
+playShort:"▶ 再生",shuffle:"シャッフル",emptyFilms:"動画がありません。上の ➕ を押してYouTubeリンクを貼ってください。"});
 Object.assign(STR.en,{testBanner:"TEST MODE — data only on this device.",
 filtersActive:"Active filters: ",clearFilters:"Clear filters",addToggle:"Add",filterToggle:"Search and filter",
-playShort:"▶ Play",emptyFilms:"No videos yet. Press ➕ at the top and paste a YouTube link."});
+playShort:"▶ Play",shuffle:"Shuffle",emptyFilms:"No videos yet. Press ➕ at the top and paste a YouTube link."});
 const T = STR[LANG];
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -449,6 +452,31 @@ const TEST_MODE = !FIREBASE_CONFIG;
 let videos=[], folders=[], playlists=[];
 let currentUser=null, currentProfile=null, isAdmin=false;
 let previewData=null; // {videoId,title,author}
+/* Odtwarzanie losowe (🔀): ustawienie pamiętane na urządzeniu,
+   domyślnie wyłączone = odtwarzanie w kolejności. */
+const SHUFFLE_KEY="moje-filmy-shuffle";
+let shuffleOn=false;
+try{shuffleOn=localStorage.getItem(SHUFFLE_KEY)==="1";}catch(e){}
+function updateShuffleButtons(){
+  document.querySelectorAll(".shufflebtn").forEach(b=>{
+    b.classList.toggle("active",shuffleOn);
+    b.setAttribute("aria-pressed",shuffleOn?"true":"false");
+    b.textContent="🔀 "+T.shuffle;
+  });
+}
+function setShuffle(on){
+  shuffleOn=!!on;
+  try{localStorage.setItem(SHUFFLE_KEY,shuffleOn?"1":"0");}catch(e){}
+  updateShuffleButtons();
+}
+function shuffledCopy(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
 let editingVideoId=null;
 
 /* ---------- Warstwa danych: localStorage (test) / Firestore ---------- */
@@ -636,6 +664,7 @@ function renderFolders(){
     +'<div class="meta">'+esc(T.filmsCount(n))+"</div>"
     +'<div class="actions">'
     +'<button type="button" class="btn-red" data-fact="play" data-id="'+esc(f.id)+'" '+(n?"":"disabled")+">▶</button>"
+    +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'">🔀 '+esc(T.shuffle)+"</button>"
     +'<button type="button" data-fact="open" data-id="'+esc(f.id)+'">'+esc(T.openFolder)+"</button>"
     +'<button type="button" data-fact="delete" data-id="'+esc(f.id)+'" aria-label="'+esc(T.deleteFolder)+'">🗑</button></div>'
     +'<div class="row" style="margin-top:8px">'
@@ -654,6 +683,7 @@ function renderPlaylists(){
     +'<div class="actions">'
     +'<button type="button" class="btn-red" data-pact="play" data-id="'+esc(p.id)+'" '
       +(items.length?"":"disabled")+">"+esc(T.playPlaylist)+"</button>"
+    +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'">🔀 '+esc(T.shuffle)+"</button>"
     +'<button type="button" data-pact="delete" data-id="'+esc(p.id)+'" aria-label="'+esc(T.deletePlaylist)+'">🗑</button></div>'
     +(items.length?items.map((v,i)=>
       '<div class="plitem"><div class="t">'+(i+1)+". "+esc(v.title)+"</div>"
@@ -669,7 +699,7 @@ function renderPlaylists(){
     +"</div>";
   }).join("");
 }
-function renderAll(){renderSelects();renderFilms();renderFolders();renderPlaylists();}
+function renderAll(){renderSelects();renderFilms();renderFolders();renderPlaylists();updateShuffleButtons();}
 let currentTab="films";
 function showTab(name){
   currentTab=name;
@@ -703,10 +733,24 @@ function embedSrc(index){
   return "https://www.youtube.com/embed/"+encodeURIComponent(queue[index].videoId)
     +"?autoplay=1&playsinline=1&rel=0&loop=0&enablejsapi=1";
 }
-function openPlayer(list,startIndex){
-  queue=list.filter(Boolean);
-  if(queue.length===0) return;
-  queueIndex=Math.min(Math.max(startIndex||0,0),queue.length-1);
+function openPlayer(list,startIndex,keepFirst){
+  const items=list.filter(Boolean);
+  if(items.length===0) return;
+  const start=Math.min(Math.max(startIndex||0,0),items.length-1);
+  if(shuffleOn&&items.length>1){
+    if(keepFirst){
+      /* Kliknięty film gra pierwszy, reszta kolejki losowo. */
+      const rest=items.filter((_,i)=>i!==start);
+      queue=[items[start]].concat(shuffledCopy(rest));
+    }else{
+      /* Cała lista/playlista/folder od początku — cała kolejka losowo. */
+      queue=shuffledCopy(items);
+    }
+    queueIndex=0;
+  }else{
+    queue=items;
+    queueIndex=start;
+  }
   playlistFailed=false;
   $("playerOverlay").classList.remove("hidden");
   document.body.style.overflow="hidden";
@@ -1008,10 +1052,11 @@ function openEdit(v){
 document.addEventListener("click",async e=>{
   const btn=e.target.closest("button,[data-act]"); if(!btn) return;
   const act=btn.dataset.act, fact=btn.dataset.fact, pact=btn.dataset.pact;
+  if(btn.dataset.shuffle!==undefined){setShuffle(!shuffleOn);return;}
   try{
     if(act){
       const v=videoById(btn.dataset.id); if(!v) return;
-      if(act==="play"){const list=visibleVideos();openPlayer(list,Math.max(0,list.findIndex(x=>x.id===v.id)));}
+      if(act==="play"){const list=visibleVideos();openPlayer(list,Math.max(0,list.findIndex(x=>x.id===v.id)),true);}
       else if(act==="edit") openEdit(v);
       else if(act==="watched"){await store.updateVideo(v.id,{watched:!v.watched});toast(T.saved);}
       else if(act==="delete"){if(confirm(T.confirmDeleteFilm(v.title))){await store.deleteVideo(v.id);toast(T.deleted);}}
@@ -1033,7 +1078,7 @@ document.addEventListener("click",async e=>{
       const items=p.items.map(videoById).filter(Boolean);
       const idx=parseInt(btn.dataset.idx||"0",10);
       if(pact==="play") openPlayer(items,0);
-      else if(pact==="playfrom") openPlayer(items,idx);
+      else if(pact==="playfrom") openPlayer(items,idx,true);
       else if(pact==="up"&&idx>0){const it=p.items.slice();[it[idx-1],it[idx]]=[it[idx],it[idx-1]];
         await store.setPlaylistItems(p.id,it);}
       else if(pact==="down"&&idx<p.items.length-1){const it=p.items.slice();[it[idx+1],it[idx]]=[it[idx],it[idx+1]];
@@ -1136,6 +1181,7 @@ function applyTexts(){
   $("addToggleBtn").title=T.addToggle;$("addToggleBtn").setAttribute("aria-label",T.addToggle);
   $("filterToggleBtn").title=T.filterToggle;$("filterToggleBtn").setAttribute("aria-label",T.filterToggle);
   $("clearFiltersBtn").textContent=T.clearFilters;
+  updateShuffleButtons();
   $("editPlaylistLabel").textContent=T.addToPlaylist;
   $("loginText").textContent=T.loginText;
   $("loginBtn").textContent=T.loginBtn;
@@ -1217,6 +1263,7 @@ function bindEvents(){
   ["searchInput","sortSelect","dirSelect","filterCategory","filterAuthor","filterFolder","filterWatched"]
     .forEach(id=>{$(id).addEventListener("input",renderFilms);$(id).addEventListener("change",renderFilms);});
   $("playListBtn").onclick=()=>openPlayer(visibleVideos(),0);
+  $("shuffleListBtn").onclick=()=>setShuffle(!shuffleOn);
   $("createFolderBtn").onclick=async()=>{
     const name=$("newFolderInput").value.trim();
     if(!name){toast(T.needName,true);return;}
