@@ -125,6 +125,11 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plhead .plcount{flex:none;color:var(--muted);font-size:16px;font-weight:700}
 .plhead .plchev{flex:none;font-size:22px}
 .pldetails{border-top:2px solid var(--border);margin-top:8px;padding-top:4px}
+.chips{display:flex;gap:8px;margin:9px 0 2px}
+.chips button{flex:1;font-size:17px;padding:8px 4px;min-height:46px}
+.chips button.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
+.card .actions .fav{min-width:52px}
+#importProgress{margin-top:8px;font-weight:700;color:var(--yellow)}
 </style>
 </head>
 <body>
@@ -179,7 +184,6 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 <main id="app" class="hidden">
   <nav class="tabs">
     <button id="tabFilms" type="button"></button>
-    <button id="tabFolders" type="button"></button>
     <button id="tabPlaylists" type="button"></button>
   </nav>
 
@@ -192,20 +196,21 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       <div id="previewInfo" class="muted small" style="margin-top:7px"></div>
       <label for="titleInput" id="titleLabel"></label>
       <input id="titleInput" type="text" autocomplete="off">
-      <div class="grid2">
-        <div>
-          <label for="categoryInput" id="categoryLabel"></label>
-          <input id="categoryInput" type="text" list="categoryList" autocomplete="off">
-          <datalist id="categoryList"></datalist>
-        </div>
-        <div>
-          <label for="folderSelect" id="folderLabel"></label>
-          <select id="folderSelect"></select>
-        </div>
-      </div>
+      <label for="categoryInput" id="categoryLabel"></label>
+      <input id="categoryInput" type="text" list="categoryList" autocomplete="off">
+      <datalist id="categoryList"></datalist>
       <label for="playlistSelect" id="playlistLabel"></label>
       <select id="playlistSelect"></select>
       <button id="addBtn" class="big btn-yellow" type="button"></button>
+      <h3 id="importHeading"></h3>
+      <label for="importUrlInput" id="importUrlLabel"></label>
+      <input id="importUrlInput" type="url" inputmode="url" autocomplete="off">
+      <label for="importTargetSelect" id="importTargetLabel"></label>
+      <select id="importTargetSelect"></select>
+      <label for="importNameInput" id="importNameLabel"></label>
+      <input id="importNameInput" type="text" autocomplete="off">
+      <button id="importBtn" class="big btn-blue" type="button"></button>
+      <p id="importProgress" class="hidden" aria-live="polite"></p>
     </div>
 
     <div class="panel hidden" id="filterPanel">
@@ -220,7 +225,6 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
             <option value="title"></option>
             <option value="author"></option>
             <option value="category"></option>
-            <option value="folder"></option>
           </select>
         </div>
         <div>
@@ -238,14 +242,22 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
           <label for="filterAuthor" id="filterAuthorLabel"></label>
           <select id="filterAuthor"></select>
         </div>
-        <div>
-          <label for="filterFolder" id="filterFolderLabel"></label>
-          <select id="filterFolder"></select>
-        </div>
       </div>
       <button id="clearFiltersBtn" class="big" type="button"></button>
+      <h3 id="backupHeading"></h3>
+      <p id="backupHint" class="muted small"></p>
+      <div class="grid2">
+        <button id="exportBackupBtn" class="big" type="button"></button>
+        <button id="importBackupBtn" class="big" type="button"></button>
+      </div>
+      <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden">
     </div>
 
+    <div class="chips">
+      <button id="chipAll" type="button" class="active"></button>
+      <button id="chipFav" type="button"></button>
+      <button id="chipRecent" type="button"></button>
+    </div>
     <p id="activeFilterInfo" class="hidden"></p>
     <div id="countRow">
       <span id="countInfo"></span>
@@ -256,15 +268,6 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     <div id="filmList"></div>
   </section>
 
-  <section id="viewFolders" class="hidden">
-    <div class="panel hidden" id="newFolderPanel">
-      <h2 id="newFolderHeading"></h2>
-      <label for="newFolderInput" id="newFolderLabel"></label>
-      <input id="newFolderInput" type="text" autocomplete="off">
-      <button id="createFolderBtn" class="big btn-yellow" type="button"></button>
-    </div>
-    <div id="folderList"></div>
-  </section>
 
   <section id="viewPlaylists" class="hidden">
     <div class="sectionhead"><h2 id="playlistsHeading"></h2></div>
@@ -304,8 +307,6 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     <p id="editTitleHint" class="muted small"></p>
     <label for="editCategory" id="editCategoryLabel"></label>
     <input id="editCategory" type="text" list="categoryList" autocomplete="off">
-    <label for="editFolder" id="editFolderLabel"></label>
-    <select id="editFolder"></select>
     <label for="editPlaylist" id="editPlaylistLabel"></label>
     <select id="editPlaylist"></select>
     <button id="editSaveBtn" class="big btn-yellow" type="button"></button>
@@ -368,24 +369,24 @@ pl:{appTitle:"Moje filmy",logout:"Wyloguj",loginText:"Zaloguj się kontem Google
 loginBtn:"Zaloguj przez Google",pending:"Twoje konto czeka na zatwierdzenie.",
 pending2:"Administrator musi zatwierdzić Twój dostęp. Gdy to zrobi, biblioteka otworzy się sama.",
 rejected:"Administrator nie zatwierdził tego konta.",testBanner:"TRYB TESTOWY bez logowania — filmy zapisują się tylko na tym urządzeniu. Po podłączeniu Firebase zalogujesz się kontem Google i biblioteka będzie ta sama na każdym urządzeniu.",
-tabFilms:"Filmy",tabFolders:"Foldery",tabPlaylists:"Playlisty",addHeading:"Dodaj film",
+tabFilms:"Filmy",tabPlaylists:"Playlisty",addHeading:"Dodaj film",
 urlLabel:"Link z YouTube",urlPh:"Wklej link, np. https://youtu.be/…",previewBtn:"Pobierz tytuł z YouTube",
-titleLabel:"Tytuł (możesz zmienić)",categoryLabel:"Kategoria",folderLabel:"Folder",playlistLabel:"Playlista",
+titleLabel:"Tytuł (możesz zmienić)",categoryLabel:"Kategoria",playlistLabel:"Playlista",
 addBtn:"➕ Dodaj film",filterHeading:"Szukaj i sortuj",searchLabel:"Szukaj po tytule",
 sortLabel:"Sortuj według",dirLabel:"Kolejność",sortDate:"Data dodania",sortTitle:"Tytuł",sortAuthor:"Autor",
-sortCategory:"Kategoria",sortFolder:"Folder",filterCategory:"Kategoria",filterAuthor:"Autor",filterFolder:"Folder",
-all:"Wszystkie",allFolders:"Wszystkie foldery",noFolder:"— bez folderu —",
+sortCategory:"Kategoria",filterCategory:"Kategoria",filterAuthor:"Autor",
+all:"Wszystkie",
 noPlaylist:"— bez playlisty —",
 showing:(a,b)=>"Pokazuję "+a+" z "+b+" filmów.",playList:(n)=>"▶ Odtwórz tę listę od początku ("+n+")",
 emptyFilms:"Brak filmów. Wklej link z YouTube powyżej i naciśnij „Dodaj film”.",
 emptyFiltered:"Żaden film nie pasuje do filtrów.",play:"▶ Odtwórz tutaj — pełny ekran",edit:"✏️ Edytuj",
 
 deleteFilm:"🗑 Usuń film",channel:"Kanał",removeFromPlaylist:"Usuń z playlisty",
-newFolder:"Nowy folder",folderName:"Nazwa folderu",createFolder:"➕ Utwórz folder",
+
 newPlaylist:"Nowa playlista",playlistName:"Nazwa playlisty",createPlaylist:"➕ Utwórz playlistę",
-filmsCount:(n)=>n===1?"1 film":n+" filmów",openFolder:"Otwórz folder",playFolder:"▶ Odtwórz folder",
-rename:"Zmień nazwę",saveName:"Zapisz nazwę",deleteFolder:"🗑 Usuń folder",deletePlaylist:"🗑 Usuń playlistę",
-emptyFolders:"Nie masz jeszcze folderów.",emptyPlaylists:"Nie masz jeszcze playlist.",
+filmsCount:(n)=>n===1?"1 film":n+" filmów",
+rename:"Zmień nazwę",saveName:"Zapisz nazwę",deletePlaylist:"🗑 Usuń playlistę",
+emptyPlaylists:"Nie masz jeszcze playlist.",
 emptyPlaylist:"Playlista jest pusta. Filmy dodajesz w edycji filmu (✎) na zakładce Filmy.",
 playPlaylist:"▶ Odtwórz playlistę",up:"⬆ W górę",down:"⬇ W dół",remove:"Usuń",
 prev:"⏮ Poprzedni",next:"Następny ⏭",closeFilm:"✕ Zamknij film",
@@ -394,12 +395,11 @@ playerHint:"Jeśli film sam nie ruszy, naciśnij trójkąt ▶ w środku filmu. 
 editHeading:"Edytuj film",editTitleHint:"Pusty tytuł przywraca tytuł z YouTube.",
 save:"Zapisz",cancel:"Anuluj",users:"Użytkownicy",approve:"Zatwierdź",reject:"Odrzuć",revoke:"Cofnij dostęp",
 statusPending:"oczekuje",statusApproved:"zatwierdzony",statusRejected:"odrzucony",close:"Zamknij",
-added:"Film dodany ✔",saved:"Zapisano ✔",deleted:"Usunięto ✔",folderCreated:"Folder utworzony ✔",
+added:"Film dodany ✔",saved:"Zapisano ✔",deleted:"Usunięto ✔",
 playlistCreated:"Playlista utworzona ✔",addedToPlaylist:"Dodano do playlisty ✔",
 badLink:"To nie wygląda na link do filmu z YouTube.",already:"Ten film już jest w bibliotece.",
 previewOk:(a)=>"Autor: "+a,previewFail:"Nie udało się pobrać tytułu z YouTube — wpisz tytuł sam.",
 confirmDeleteFilm:(t)=>"Usunąć film „"+t+"” z biblioteki?",
-confirmDeleteFolder:(t)=>"Usunąć folder „"+t+"”? Filmy zostaną w bibliotece bez folderu.",
 confirmDeletePlaylist:(t)=>"Usunąć playlistę „"+t+"”? Filmy zostaną w bibliotece.",
 needName:"Wpisz nazwę.",needLink:"Najpierw wklej link z YouTube.",loginError:"Logowanie nie udało się. Spróbuj jeszcze raz.",
 queueEnd:"Koniec kolejki."},
@@ -407,24 +407,24 @@ ja:{appTitle:"私の映画",logout:"ログアウト",loginText:"Googleアカウ�
 loginBtn:"Googleでログイン",pending:"アカウントは承認待ちです。",
 pending2:"管理者が承認すると、ライブラリが自動で開きます。",
 rejected:"管理者はこのアカウントを承認しませんでした。",testBanner:"ログインなしのテストモード — 動画はこの端末にだけ保存されます。Firebase接続後はGoogleログインで、どの端末でも同じライブラリになります。",
-tabFilms:"動画",tabFolders:"フォルダ",tabPlaylists:"プレイリスト",addHeading:"動画を追加",
+tabFilms:"動画",tabPlaylists:"プレイリスト",addHeading:"動画を追加",
 urlLabel:"YouTubeリンク",urlPh:"リンクを貼る（例 https://youtu.be/…）",previewBtn:"YouTubeからタイトル取得",
-titleLabel:"タイトル（変更できます）",categoryLabel:"カテゴリ",folderLabel:"フォルダ",playlistLabel:"プレイリスト",
+titleLabel:"タイトル（変更できます）",categoryLabel:"カテゴリ",playlistLabel:"プレイリスト",
 addBtn:"➕ 動画を追加",filterHeading:"検索と並び替え",searchLabel:"タイトルで検索",
 sortLabel:"並び替え",dirLabel:"順序",sortDate:"追加日",sortTitle:"タイトル",sortAuthor:"作者",
-sortCategory:"カテゴリ",sortFolder:"フォルダ",filterCategory:"カテゴリ",filterAuthor:"作者",filterFolder:"フォルダ",
-all:"すべて",allFolders:"すべてのフォルダ",noFolder:"— フォルダなし —",
+sortCategory:"カテゴリ",filterCategory:"カテゴリ",filterAuthor:"作者",
+all:"すべて",
 noPlaylist:"— プレイリストなし —",
 showing:(a,b)=>b+"本中"+a+"本を表示。",playList:(n)=>"▶ このリストを最初から再生 ("+n+")",
 emptyFilms:"動画がありません。上の欄にYouTubeリンクを貼って「動画を追加」を押してください。",
 emptyFiltered:"条件に合う動画がありません。",play:"▶ ここで再生 — 全画面",edit:"✏️ 編集",
 
 deleteFilm:"🗑 動画を削除",channel:"チャンネル",removeFromPlaylist:"プレイリストから削除",
-newFolder:"新しいフォルダ",folderName:"フォルダ名",createFolder:"➕ フォルダを作成",
+
 newPlaylist:"新しいプレイリスト",playlistName:"プレイリスト名",createPlaylist:"➕ プレイリストを作成",
-filmsCount:(n)=>n+"本",openFolder:"フォルダを開く",playFolder:"▶ フォルダを再生",
-rename:"名前を変更",saveName:"名前を保存",deleteFolder:"🗑 フォルダを削除",deletePlaylist:"🗑 プレイリストを削除",
-emptyFolders:"フォルダはまだありません。",emptyPlaylists:"プレイリストはまだありません。",
+filmsCount:(n)=>n+"本",
+rename:"名前を変更",saveName:"名前を保存",deletePlaylist:"🗑 プレイリストを削除",
+emptyPlaylists:"プレイリストはまだありません。",
 emptyPlaylist:"プレイリストは空です。動画は「動画」タブで動画の編集（✎）から追加してください。",
 playPlaylist:"▶ プレイリストを再生",up:"⬆ 上へ",down:"⬇ 下へ",remove:"削除",
 prev:"⏮ 前へ",next:"次へ ⏭",closeFilm:"✕ 閉じる",
@@ -433,12 +433,11 @@ playerHint:"自動で始まらないときは、動画中央の ▶ を押して
 editHeading:"動画を編集",editTitleHint:"タイトルを空にするとYouTubeのタイトルに戻ります。",
 save:"保存",cancel:"キャンセル",users:"ユーザー",approve:"承認",reject:"拒否",revoke:"アクセス取消",
 statusPending:"承認待ち",statusApproved:"承認済み",statusRejected:"拒否済み",close:"閉じる",
-added:"動画を追加しました ✔",saved:"保存しました ✔",deleted:"削除しました ✔",folderCreated:"フォルダを作成しました ✔",
+added:"動画を追加しました ✔",saved:"保存しました ✔",deleted:"削除しました ✔",
 playlistCreated:"プレイリストを作成しました ✔",addedToPlaylist:"プレイリストに追加しました ✔",
 badLink:"YouTube動画のリンクではないようです。",already:"この動画はすでにライブラリにあります。",
 previewOk:(a)=>"作者: "+a,previewFail:"タイトルを取得できませんでした。自分で入力してください。",
 confirmDeleteFilm:(t)=>"「"+t+"」をライブラリから削除しますか？",
-confirmDeleteFolder:(t)=>"フォルダ「"+t+"」を削除しますか？動画はフォルダなしで残ります。",
 confirmDeletePlaylist:(t)=>"プレイリスト「"+t+"」を削除しますか？動画はライブラリに残ります。",
 needName:"名前を入力してください。",needLink:"まずYouTubeリンクを貼ってください。",loginError:"ログインに失敗しました。もう一度お試しください。",
 queueEnd:"キューの終わりです。"},
@@ -446,24 +445,24 @@ en:{appTitle:"My Movies",logout:"Log out",loginText:"Sign in with your Google ac
 loginBtn:"Sign in with Google",pending:"Your account is waiting for approval.",
 pending2:"The administrator must approve your access. The library will open by itself once approved.",
 rejected:"The administrator did not approve this account.",testBanner:"TEST MODE without sign-in — videos are saved only on this device. Once Firebase is connected you will sign in with Google and see the same library on every device.",
-tabFilms:"Videos",tabFolders:"Folders",tabPlaylists:"Playlists",addHeading:"Add a video",
+tabFilms:"Videos",tabPlaylists:"Playlists",addHeading:"Add a video",
 urlLabel:"YouTube link",urlPh:"Paste a link, e.g. https://youtu.be/…",previewBtn:"Get title from YouTube",
-titleLabel:"Title (you can change it)",categoryLabel:"Category",folderLabel:"Folder",playlistLabel:"Playlist",
+titleLabel:"Title (you can change it)",categoryLabel:"Category",playlistLabel:"Playlist",
 addBtn:"➕ Add video",filterHeading:"Search and sort",searchLabel:"Search by title",
 sortLabel:"Sort by",dirLabel:"Order",sortDate:"Date added",sortTitle:"Title",sortAuthor:"Author",
-sortCategory:"Category",sortFolder:"Folder",filterCategory:"Category",filterAuthor:"Author",filterFolder:"Folder",
-all:"All",allFolders:"All folders",noFolder:"— no folder —",
+sortCategory:"Category",filterCategory:"Category",filterAuthor:"Author",
+all:"All",
 noPlaylist:"— no playlist —",
 showing:(a,b)=>"Showing "+a+" of "+b+" videos.",playList:(n)=>"▶ Play this list from the start ("+n+")",
 emptyFilms:"No videos yet. Paste a YouTube link above and press “Add video”.",
 emptyFiltered:"No video matches the filters.",play:"▶ Play here — full screen",edit:"✏️ Edit",
 
 deleteFilm:"🗑 Delete video",channel:"Channel",removeFromPlaylist:"Remove from playlist",
-newFolder:"New folder",folderName:"Folder name",createFolder:"➕ Create folder",
+
 newPlaylist:"New playlist",playlistName:"Playlist name",createPlaylist:"➕ Create playlist",
-filmsCount:(n)=>n===1?"1 video":n+" videos",openFolder:"Open folder",playFolder:"▶ Play folder",
-rename:"Rename",saveName:"Save name",deleteFolder:"🗑 Delete folder",deletePlaylist:"🗑 Delete playlist",
-emptyFolders:"You have no folders yet.",emptyPlaylists:"You have no playlists yet.",
+filmsCount:(n)=>n===1?"1 video":n+" videos",
+rename:"Rename",saveName:"Save name",deletePlaylist:"🗑 Delete playlist",
+emptyPlaylists:"You have no playlists yet.",
 emptyPlaylist:"This playlist is empty. Add videos in the video edit (✎) on the Videos tab.",
 playPlaylist:"▶ Play playlist",up:"⬆ Up",down:"⬇ Down",remove:"Remove",
 prev:"⏮ Previous",next:"Next ⏭",closeFilm:"✕ Close video",
@@ -472,12 +471,11 @@ playerHint:"If the video does not start by itself, press the ▶ triangle in the
 editHeading:"Edit video",editTitleHint:"An empty title restores the YouTube title.",
 save:"Save",cancel:"Cancel",users:"Users",approve:"Approve",reject:"Reject",revoke:"Revoke access",
 statusPending:"pending",statusApproved:"approved",statusRejected:"rejected",close:"Close",
-added:"Video added ✔",saved:"Saved ✔",deleted:"Deleted ✔",folderCreated:"Folder created ✔",
+added:"Video added ✔",saved:"Saved ✔",deleted:"Deleted ✔",
 playlistCreated:"Playlist created ✔",addedToPlaylist:"Added to playlist ✔",
 badLink:"This does not look like a YouTube video link.",already:"This video is already in the library.",
 previewOk:(a)=>"Author: "+a,previewFail:"Could not get the title from YouTube — type the title yourself.",
 confirmDeleteFilm:(t)=>"Delete “"+t+"” from the library?",
-confirmDeleteFolder:(t)=>"Delete folder “"+t+"”? Videos stay in the library without a folder.",
 confirmDeletePlaylist:(t)=>"Delete playlist “"+t+"”? Videos stay in the library.",
 needName:"Type a name.",needLink:"Paste a YouTube link first.",loginError:"Sign-in failed. Please try again.",
 queueEnd:"End of queue."}
@@ -533,22 +531,22 @@ es:{appTitle:"Mis películas",logout:"Cerrar sesión",loginText:"Inicia sesión 
 loginBtn:"Iniciar sesión con Google",pending:"Tu cuenta está esperando aprobación.",
 pending2:"El administrador debe aprobar tu acceso. Cuando lo haga, la biblioteca se abrirá sola.",
 rejected:"El administrador no aprobó esta cuenta.",testBanner:"MODO DE PRUEBA — datos solo en este dispositivo.",
-tabFilms:"Vídeos",tabFolders:"Carpetas",tabPlaylists:"Listas",addHeading:"Añadir vídeo",
+tabFilms:"Vídeos",tabPlaylists:"Listas",addHeading:"Añadir vídeo",
 urlLabel:"Enlace de YouTube",urlPh:"Pega un enlace, p. ej. https://youtu.be/…",previewBtn:"Obtener título de YouTube",
-titleLabel:"Título (puedes cambiarlo)",categoryLabel:"Categoría",folderLabel:"Carpeta",playlistLabel:"Lista",
+titleLabel:"Título (puedes cambiarlo)",categoryLabel:"Categoría",playlistLabel:"Lista",
 addBtn:"➕ Añadir vídeo",filterHeading:"Buscar y ordenar",searchLabel:"Buscar por título",
 sortLabel:"Ordenar por",dirLabel:"Orden",sortDate:"Fecha de añadido",sortTitle:"Título",sortAuthor:"Autor",
-sortCategory:"Categoría",sortFolder:"Carpeta",filterCategory:"Categoría",filterAuthor:"Autor",filterFolder:"Carpeta",
-all:"Todos",allFolders:"Todas las carpetas",noFolder:"— sin carpeta —",noPlaylist:"— sin lista —",
+sortCategory:"Categoría",filterCategory:"Categoría",filterAuthor:"Autor",
+all:"Todos",noPlaylist:"— sin lista —",
 showing:(a,b)=>"Mostrando "+a+" de "+b+" vídeos.",playList:(n)=>"▶ Reproducir esta lista desde el principio ("+n+")",
 emptyFilms:"No hay vídeos. Pulsa ➕ arriba y pega un enlace de YouTube.",
 emptyFiltered:"Ningún vídeo coincide con los filtros.",play:"▶ Reproducir aquí — pantalla completa",edit:"✏️ Editar",
 deleteFilm:"🗑 Eliminar vídeo",channel:"Canal",removeFromPlaylist:"Quitar de la lista",
-newFolder:"Nueva carpeta",folderName:"Nombre de la carpeta",createFolder:"➕ Crear carpeta",
+
 newPlaylist:"Nueva lista",playlistName:"Nombre de la lista",createPlaylist:"➕ Crear lista",
-filmsCount:(n)=>n===1?"1 vídeo":n+" vídeos",openFolder:"Abrir carpeta",playFolder:"▶ Reproducir carpeta",
-rename:"Cambiar nombre",saveName:"Guardar nombre",deleteFolder:"🗑 Eliminar carpeta",deletePlaylist:"🗑 Eliminar lista",
-emptyFolders:"Aún no tienes carpetas.",emptyPlaylists:"Aún no tienes listas.",
+filmsCount:(n)=>n===1?"1 vídeo":n+" vídeos",
+rename:"Cambiar nombre",saveName:"Guardar nombre",deletePlaylist:"🗑 Eliminar lista",
+emptyPlaylists:"Aún no tienes listas.",
 emptyPlaylist:"La lista está vacía. Añade vídeos en la edición del vídeo (✎) en la pestaña Vídeos.",
 playPlaylist:"▶ Reproducir lista",up:"⬆ Subir",down:"⬇ Bajar",remove:"Quitar",
 prev:"⏮ Anterior",next:"Siguiente ⏭",closeFilm:"✕ Cerrar vídeo",
@@ -557,12 +555,11 @@ playerHint:"Si el vídeo no empieza solo, pulsa el triángulo ▶ en el centro d
 editHeading:"Editar vídeo",editTitleHint:"Un título vacío restaura el título de YouTube.",
 save:"Guardar",cancel:"Cancelar",users:"Usuarios",approve:"Aprobar",reject:"Rechazar",revoke:"Retirar acceso",
 statusPending:"pendiente",statusApproved:"aprobado",statusRejected:"rechazado",close:"Cerrar",
-added:"Vídeo añadido ✔",saved:"Guardado ✔",deleted:"Eliminado ✔",folderCreated:"Carpeta creada ✔",
+added:"Vídeo añadido ✔",saved:"Guardado ✔",deleted:"Eliminado ✔",
 playlistCreated:"Lista creada ✔",addedToPlaylist:"Añadido a la lista ✔",
 badLink:"Esto no parece un enlace de vídeo de YouTube.",already:"Este vídeo ya está en la biblioteca.",
 previewOk:(a)=>"Autor: "+a,previewFail:"No se pudo obtener el título de YouTube; escribe el título tú mismo.",
 confirmDeleteFilm:(t)=>"¿Eliminar el vídeo «"+t+"» de la biblioteca?",
-confirmDeleteFolder:(t)=>"¿Eliminar la carpeta «"+t+"»? Los vídeos quedarán en la biblioteca sin carpeta.",
 confirmDeletePlaylist:(t)=>"¿Eliminar la lista «"+t+"»? Los vídeos quedarán en la biblioteca.",
 needName:"Escribe un nombre.",needLink:"Primero pega un enlace de YouTube.",loginError:"No se pudo iniciar sesión. Inténtalo de nuevo.",
 queueEnd:"Fin de la cola.",filtersActive:"Filtros activos: ",clearFilters:"Borrar filtros",addToggle:"Añadir",
@@ -581,22 +578,22 @@ de:{appTitle:"Meine Filme",logout:"Abmelden",loginText:"Melde dich mit deinem Go
 loginBtn:"Mit Google anmelden",pending:"Dein Konto wartet auf Freigabe.",
 pending2:"Der Administrator muss deinen Zugang freigeben. Danach öffnet sich die Bibliothek von selbst.",
 rejected:"Der Administrator hat dieses Konto nicht freigegeben.",testBanner:"TESTMODUS — Daten nur auf diesem Gerät.",
-tabFilms:"Videos",tabFolders:"Ordner",tabPlaylists:"Playlists",addHeading:"Video hinzufügen",
+tabFilms:"Videos",tabPlaylists:"Playlists",addHeading:"Video hinzufügen",
 urlLabel:"YouTube-Link",urlPh:"Link einfügen, z. B. https://youtu.be/…",previewBtn:"Titel von YouTube holen",
-titleLabel:"Titel (kannst du ändern)",categoryLabel:"Kategorie",folderLabel:"Ordner",playlistLabel:"Playlist",
+titleLabel:"Titel (kannst du ändern)",categoryLabel:"Kategorie",playlistLabel:"Playlist",
 addBtn:"➕ Video hinzufügen",filterHeading:"Suchen und sortieren",searchLabel:"Nach Titel suchen",
 sortLabel:"Sortieren nach",dirLabel:"Reihenfolge",sortDate:"Hinzugefügt am",sortTitle:"Titel",sortAuthor:"Autor",
-sortCategory:"Kategorie",sortFolder:"Ordner",filterCategory:"Kategorie",filterAuthor:"Autor",filterFolder:"Ordner",
-all:"Alle",allFolders:"Alle Ordner",noFolder:"— kein Ordner —",noPlaylist:"— keine Playlist —",
+sortCategory:"Kategorie",filterCategory:"Kategorie",filterAuthor:"Autor",
+all:"Alle",noPlaylist:"— keine Playlist —",
 showing:(a,b)=>a+" von "+b+" Videos werden gezeigt.",playList:(n)=>"▶ Diese Liste von Anfang an abspielen ("+n+")",
 emptyFilms:"Keine Videos. Tippe oben auf ➕ und füge einen YouTube-Link ein.",
 emptyFiltered:"Kein Video passt zu den Filtern.",play:"▶ Hier abspielen — Vollbild",edit:"✏️ Bearbeiten",
 deleteFilm:"🗑 Video löschen",channel:"Kanal",removeFromPlaylist:"Aus Playlist entfernen",
-newFolder:"Neuer Ordner",folderName:"Ordnername",createFolder:"➕ Ordner erstellen",
+
 newPlaylist:"Neue Playlist",playlistName:"Playlistname",createPlaylist:"➕ Playlist erstellen",
-filmsCount:(n)=>n===1?"1 Video":n+" Videos",openFolder:"Ordner öffnen",playFolder:"▶ Ordner abspielen",
-rename:"Umbenennen",saveName:"Namen speichern",deleteFolder:"🗑 Ordner löschen",deletePlaylist:"🗑 Playlist löschen",
-emptyFolders:"Du hast noch keine Ordner.",emptyPlaylists:"Du hast noch keine Playlists.",
+filmsCount:(n)=>n===1?"1 Video":n+" Videos",
+rename:"Umbenennen",saveName:"Namen speichern",deletePlaylist:"🗑 Playlist löschen",
+emptyPlaylists:"Du hast noch keine Playlists.",
 emptyPlaylist:"Die Playlist ist leer. Videos fügst du in der Video-Bearbeitung (✎) im Tab Videos hinzu.",
 playPlaylist:"▶ Playlist abspielen",up:"⬆ Nach oben",down:"⬇ Nach unten",remove:"Entfernen",
 prev:"⏮ Zurück",next:"Weiter ⏭",closeFilm:"✕ Video schließen",
@@ -605,12 +602,11 @@ playerHint:"Wenn das Video nicht von selbst startet, tippe auf das Dreieck ▶ i
 editHeading:"Video bearbeiten",editTitleHint:"Ein leerer Titel stellt den YouTube-Titel wieder her.",
 save:"Speichern",cancel:"Abbrechen",users:"Benutzer",approve:"Freigeben",reject:"Ablehnen",revoke:"Zugang entziehen",
 statusPending:"wartet",statusApproved:"freigegeben",statusRejected:"abgelehnt",close:"Schließen",
-added:"Video hinzugefügt ✔",saved:"Gespeichert ✔",deleted:"Gelöscht ✔",folderCreated:"Ordner erstellt ✔",
+added:"Video hinzugefügt ✔",saved:"Gespeichert ✔",deleted:"Gelöscht ✔",
 playlistCreated:"Playlist erstellt ✔",addedToPlaylist:"Zur Playlist hinzugefügt ✔",
 badLink:"Das sieht nicht nach einem YouTube-Videolink aus.",already:"Dieses Video ist schon in der Bibliothek.",
 previewOk:(a)=>"Autor: "+a,previewFail:"Titel konnte nicht von YouTube geholt werden — gib den Titel selbst ein.",
 confirmDeleteFilm:(t)=>"Video „"+t+"“ aus der Bibliothek löschen?",
-confirmDeleteFolder:(t)=>"Ordner „"+t+"“ löschen? Die Videos bleiben ohne Ordner in der Bibliothek.",
 confirmDeletePlaylist:(t)=>"Playlist „"+t+"“ löschen? Die Videos bleiben in der Bibliothek.",
 needName:"Gib einen Namen ein.",needLink:"Füge zuerst einen YouTube-Link ein.",loginError:"Anmeldung fehlgeschlagen. Bitte versuch es noch einmal.",
 queueEnd:"Ende der Wiedergabeliste.",filtersActive:"Aktive Filter: ",clearFilters:"Filter löschen",addToggle:"Hinzufügen",
@@ -629,22 +625,22 @@ fr:{appTitle:"Mes films",logout:"Se déconnecter",loginText:"Connecte-toi avec t
 loginBtn:"Se connecter avec Google",pending:"Ton compte attend une approbation.",
 pending2:"L'administrateur doit approuver ton accès. Ensuite, la bibliothèque s'ouvrira toute seule.",
 rejected:"L'administrateur n'a pas approuvé ce compte.",testBanner:"MODE TEST — données uniquement sur cet appareil.",
-tabFilms:"Vidéos",tabFolders:"Dossiers",tabPlaylists:"Playlists",addHeading:"Ajouter une vidéo",
+tabFilms:"Vidéos",tabPlaylists:"Playlists",addHeading:"Ajouter une vidéo",
 urlLabel:"Lien YouTube",urlPh:"Colle un lien, p. ex. https://youtu.be/…",previewBtn:"Récupérer le titre depuis YouTube",
-titleLabel:"Titre (tu peux le changer)",categoryLabel:"Catégorie",folderLabel:"Dossier",playlistLabel:"Playlist",
+titleLabel:"Titre (tu peux le changer)",categoryLabel:"Catégorie",playlistLabel:"Playlist",
 addBtn:"➕ Ajouter la vidéo",filterHeading:"Rechercher et trier",searchLabel:"Rechercher par titre",
 sortLabel:"Trier par",dirLabel:"Ordre",sortDate:"Date d'ajout",sortTitle:"Titre",sortAuthor:"Auteur",
-sortCategory:"Catégorie",sortFolder:"Dossier",filterCategory:"Catégorie",filterAuthor:"Auteur",filterFolder:"Dossier",
-all:"Tous",allFolders:"Tous les dossiers",noFolder:"— sans dossier —",noPlaylist:"— sans playlist —",
+sortCategory:"Catégorie",filterCategory:"Catégorie",filterAuthor:"Auteur",
+all:"Tous",noPlaylist:"— sans playlist —",
 showing:(a,b)=>a+" vidéos sur "+b+" affichées.",playList:(n)=>"▶ Lire cette liste depuis le début ("+n+")",
 emptyFilms:"Aucune vidéo. Appuie sur ➕ en haut et colle un lien YouTube.",
 emptyFiltered:"Aucune vidéo ne correspond aux filtres.",play:"▶ Lire ici — plein écran",edit:"✏️ Modifier",
 deleteFilm:"🗑 Supprimer la vidéo",channel:"Chaîne",removeFromPlaylist:"Retirer de la playlist",
-newFolder:"Nouveau dossier",folderName:"Nom du dossier",createFolder:"➕ Créer le dossier",
+
 newPlaylist:"Nouvelle playlist",playlistName:"Nom de la playlist",createPlaylist:"➕ Créer la playlist",
-filmsCount:(n)=>n===1?"1 vidéo":n+" vidéos",openFolder:"Ouvrir le dossier",playFolder:"▶ Lire le dossier",
-rename:"Renommer",saveName:"Enregistrer le nom",deleteFolder:"🗑 Supprimer le dossier",deletePlaylist:"🗑 Supprimer la playlist",
-emptyFolders:"Tu n'as pas encore de dossiers.",emptyPlaylists:"Tu n'as pas encore de playlists.",
+filmsCount:(n)=>n===1?"1 vidéo":n+" vidéos",
+rename:"Renommer",saveName:"Enregistrer le nom",deletePlaylist:"🗑 Supprimer la playlist",
+emptyPlaylists:"Tu n'as pas encore de playlists.",
 emptyPlaylist:"La playlist est vide. Ajoute des vidéos dans la modification de la vidéo (✎), onglet Vidéos.",
 playPlaylist:"▶ Lire la playlist",up:"⬆ Monter",down:"⬇ Descendre",remove:"Retirer",
 prev:"⏮ Précédent",next:"Suivant ⏭",closeFilm:"✕ Fermer la vidéo",
@@ -653,12 +649,11 @@ playerHint:"Si la vidéo ne démarre pas toute seule, appuie sur le triangle ▶
 editHeading:"Modifier la vidéo",editTitleHint:"Un titre vide restaure le titre YouTube.",
 save:"Enregistrer",cancel:"Annuler",users:"Utilisateurs",approve:"Approuver",reject:"Refuser",revoke:"Retirer l'accès",
 statusPending:"en attente",statusApproved:"approuvé",statusRejected:"refusé",close:"Fermer",
-added:"Vidéo ajoutée ✔",saved:"Enregistré ✔",deleted:"Supprimé ✔",folderCreated:"Dossier créé ✔",
+added:"Vidéo ajoutée ✔",saved:"Enregistré ✔",deleted:"Supprimé ✔",
 playlistCreated:"Playlist créée ✔",addedToPlaylist:"Ajouté à la playlist ✔",
 badLink:"Cela ne ressemble pas à un lien de vidéo YouTube.",already:"Cette vidéo est déjà dans la bibliothèque.",
 previewOk:(a)=>"Auteur : "+a,previewFail:"Impossible de récupérer le titre depuis YouTube — saisis le titre toi-même.",
 confirmDeleteFilm:(t)=>"Supprimer la vidéo « "+t+" » de la bibliothèque ?",
-confirmDeleteFolder:(t)=>"Supprimer le dossier « "+t+" » ? Les vidéos resteront dans la bibliothèque sans dossier.",
 confirmDeletePlaylist:(t)=>"Supprimer la playlist « "+t+" » ? Les vidéos resteront dans la bibliothèque.",
 needName:"Saisis un nom.",needLink:"Colle d'abord un lien YouTube.",loginError:"La connexion a échoué. Réessaie.",
 queueEnd:"Fin de la file.",filtersActive:"Filtres actifs : ",clearFilters:"Effacer les filtres",addToggle:"Ajouter",
@@ -677,22 +672,22 @@ pt:{appTitle:"Meus filmes",logout:"Sair",loginText:"Entre com sua conta do Googl
 loginBtn:"Entrar com o Google",pending:"Sua conta está aguardando aprovação.",
 pending2:"O administrador precisa aprovar seu acesso. Depois disso, a biblioteca abrirá sozinha.",
 rejected:"O administrador não aprovou esta conta.",testBanner:"MODO DE TESTE — dados apenas neste aparelho.",
-tabFilms:"Vídeos",tabFolders:"Pastas",tabPlaylists:"Playlists",addHeading:"Adicionar vídeo",
+tabFilms:"Vídeos",tabPlaylists:"Playlists",addHeading:"Adicionar vídeo",
 urlLabel:"Link do YouTube",urlPh:"Cole um link, ex. https://youtu.be/…",previewBtn:"Pegar título do YouTube",
-titleLabel:"Título (você pode mudar)",categoryLabel:"Categoria",folderLabel:"Pasta",playlistLabel:"Playlist",
+titleLabel:"Título (você pode mudar)",categoryLabel:"Categoria",playlistLabel:"Playlist",
 addBtn:"➕ Adicionar vídeo",filterHeading:"Buscar e ordenar",searchLabel:"Buscar pelo título",
 sortLabel:"Ordenar por",dirLabel:"Ordem",sortDate:"Data de adição",sortTitle:"Título",sortAuthor:"Autor",
-sortCategory:"Categoria",sortFolder:"Pasta",filterCategory:"Categoria",filterAuthor:"Autor",filterFolder:"Pasta",
-all:"Todos",allFolders:"Todas as pastas",noFolder:"— sem pasta —",noPlaylist:"— sem playlist —",
+sortCategory:"Categoria",filterCategory:"Categoria",filterAuthor:"Autor",
+all:"Todos",noPlaylist:"— sem playlist —",
 showing:(a,b)=>"Mostrando "+a+" de "+b+" vídeos.",playList:(n)=>"▶ Reproduzir esta lista do início ("+n+")",
 emptyFilms:"Nenhum vídeo. Toque em ➕ no topo e cole um link do YouTube.",
 emptyFiltered:"Nenhum vídeo combina com os filtros.",play:"▶ Reproduzir aqui — tela cheia",edit:"✏️ Editar",
 deleteFilm:"🗑 Excluir vídeo",channel:"Canal",removeFromPlaylist:"Remover da playlist",
-newFolder:"Nova pasta",folderName:"Nome da pasta",createFolder:"➕ Criar pasta",
+
 newPlaylist:"Nova playlist",playlistName:"Nome da playlist",createPlaylist:"➕ Criar playlist",
-filmsCount:(n)=>n===1?"1 vídeo":n+" vídeos",openFolder:"Abrir pasta",playFolder:"▶ Reproduzir pasta",
-rename:"Renomear",saveName:"Salvar nome",deleteFolder:"🗑 Excluir pasta",deletePlaylist:"🗑 Excluir playlist",
-emptyFolders:"Você ainda não tem pastas.",emptyPlaylists:"Você ainda não tem playlists.",
+filmsCount:(n)=>n===1?"1 vídeo":n+" vídeos",
+rename:"Renomear",saveName:"Salvar nome",deletePlaylist:"🗑 Excluir playlist",
+emptyPlaylists:"Você ainda não tem playlists.",
 emptyPlaylist:"A playlist está vazia. Adicione vídeos na edição do vídeo (✎), na aba Vídeos.",
 playPlaylist:"▶ Reproduzir playlist",up:"⬆ Subir",down:"⬇ Descer",remove:"Remover",
 prev:"⏮ Anterior",next:"Próximo ⏭",closeFilm:"✕ Fechar vídeo",
@@ -701,12 +696,11 @@ playerHint:"Se o vídeo não começar sozinho, toque no triângulo ▶ no meio d
 editHeading:"Editar vídeo",editTitleHint:"Um título vazio restaura o título do YouTube.",
 save:"Salvar",cancel:"Cancelar",users:"Usuários",approve:"Aprovar",reject:"Recusar",revoke:"Retirar acesso",
 statusPending:"aguardando",statusApproved:"aprovado",statusRejected:"recusado",close:"Fechar",
-added:"Vídeo adicionado ✔",saved:"Salvo ✔",deleted:"Excluído ✔",folderCreated:"Pasta criada ✔",
+added:"Vídeo adicionado ✔",saved:"Salvo ✔",deleted:"Excluído ✔",
 playlistCreated:"Playlist criada ✔",addedToPlaylist:"Adicionado à playlist ✔",
 badLink:"Isso não parece um link de vídeo do YouTube.",already:"Este vídeo já está na biblioteca.",
 previewOk:(a)=>"Autor: "+a,previewFail:"Não foi possível pegar o título do YouTube — digite o título você mesmo.",
 confirmDeleteFilm:(t)=>"Excluir o vídeo “"+t+"” da biblioteca?",
-confirmDeleteFolder:(t)=>"Excluir a pasta “"+t+"”? Os vídeos ficarão na biblioteca sem pasta.",
 confirmDeletePlaylist:(t)=>"Excluir a playlist “"+t+"”? Os vídeos ficarão na biblioteca.",
 needName:"Digite um nome.",needLink:"Primeiro cole um link do YouTube.",loginError:"Não foi possível entrar. Tente de novo.",
 queueEnd:"Fim da fila.",filtersActive:"Filtros ativos: ",clearFilters:"Limpar filtros",addToggle:"Adicionar",
@@ -729,6 +723,155 @@ Object.assign(STR.es,{signingIn:"Iniciando sesión…",authCheckError:"No se pud
 Object.assign(STR.de,{signingIn:"Anmeldung läuft…",authCheckError:"Die Anmeldung konnte nicht geprüft werden. Prüfe deine Internetverbindung und versuch es noch einmal.",retry:"Noch einmal versuchen"});
 Object.assign(STR.fr,{signingIn:"Connexion en cours…",authCheckError:"Impossible de vérifier ta connexion. Vérifie ta connexion internet et réessaie.",retry:"Réessayer"});
 Object.assign(STR.pt,{signingIn:"Entrando…",authCheckError:"Não foi possível verificar seu login. Verifique sua internet e tente de novo.",retry:"Tentar de novo"});
+
+/* ---------- Ulubione / Ostatnio / import playlisty / kopia ---------- */
+Object.assign(STR.pl,{favorites:"❤️ Ulubione",recent:"🕘 Ostatnio oglądane",
+favAdd:"Dodaj do ulubionych",favRemove:"Usuń z ulubionych",
+emptyFavorites:"Nie masz jeszcze ulubionych filmów. Naciśnij 🤍 przy filmie, aby dodać go do ulubionych.",
+emptyRecent:"Nie oglądałeś jeszcze żadnego filmu.",
+importHeading:"Importuj playlistę z YouTube",importUrlLabel:"Link do playlisty YouTube",
+importUrlPh:"Wklej link do playlisty, np. https://www.youtube.com/playlist?list=…",
+importTargetLabel:"Playlista docelowa",importNewPlaylist:"— nowa playlista —",
+importNameLabel:"Nazwa nowej playlisty",importNamePh:"np. Kolędy",
+importBtn:"⬇ Importuj playlistę",importedPlaylistName:"Importowana playlista",
+importNeedLink:"Najpierw wklej link do playlisty YouTube.",
+importBadLink:"To nie wygląda na link do playlisty YouTube.",
+importingList:"Pobieram listę filmów z playlisty…",
+importing:(a,b)=>"Importuję… "+a+"/"+b,
+importDone:(a,b)=>"Import zakończony: dodano "+a+", pominięto "+b+".",
+importLimit:(n)=>"Playlista jest dłuższa — zaimportowano tylko pierwsze "+n+" filmów.",
+importFail:"Nie udało się pobrać tej playlisty. Sprawdź, czy jest publiczna i link jest poprawny.",
+backupHeading:"Kopia zapasowa",backupHint:"Pobierz kopię biblioteki do pliku albo wczytaj kopię z pliku. Wczytanie niczego nie usuwa.",
+exportBackup:"💾 Pobierz kopię",importBackup:"📂 Wczytaj kopię",
+backupDone:"Kopia zapasowa pobrana ✔",
+backupImportDone:(a,b,c)=>"Kopia wczytana: dodano filmów "+a+", playlist "+b+", pominięto "+c+".",
+backupBadFile:"To nie jest poprawny plik kopii zapasowej Moje filmy."});
+Object.assign(STR.ja,{favorites:"❤️ お気に入り",recent:"🕘 最近見た動画",
+favAdd:"お気に入りに追加",favRemove:"お気に入りから外す",
+emptyFavorites:"お気に入りはまだありません。動画の 🤍 を押すと追加できます。",
+emptyRecent:"まだ動画を見ていません。",
+importHeading:"YouTubeプレイリストをインポート",importUrlLabel:"YouTubeプレイリストのリンク",
+importUrlPh:"プレイリストのリンクを貼る（例 https://www.youtube.com/playlist?list=…）",
+importTargetLabel:"保存先プレイリスト",importNewPlaylist:"— 新しいプレイリスト —",
+importNameLabel:"新しいプレイリスト名",importNamePh:"例：お気に入り曲",
+importBtn:"⬇ プレイリストをインポート",importedPlaylistName:"インポートしたプレイリスト",
+importNeedLink:"まずYouTubeプレイリストのリンクを貼ってください。",
+importBadLink:"YouTubeプレイリストのリンクではないようです。",
+importingList:"プレイリストの動画一覧を取得しています…",
+importing:(a,b)=>"インポート中… "+a+"/"+b,
+importDone:(a,b)=>"インポート完了：追加 "+a+"、スキップ "+b+"。",
+importLimit:(n)=>"プレイリストが長いため、最初の "+n+" 本だけインポートしました。",
+importFail:"このプレイリストを取得できませんでした。公開されているか、リンクが正しいか確認してください。",
+backupHeading:"バックアップ",backupHint:"ライブラリのコピーをファイルに保存したり、ファイルから読み込んだりできます。読み込みで何も削除されません。",
+exportBackup:"💾 コピーを保存",importBackup:"📂 コピーを読み込む",
+backupDone:"バックアップを保存しました ✔",
+backupImportDone:(a,b,c)=>"コピーを読み込みました：動画 "+a+"、プレイリスト "+b+"、スキップ "+c+"。",
+backupBadFile:"これは「私の映画」の正しいバックアップファイルではありません。"});
+Object.assign(STR.en,{favorites:"❤️ Favourites",recent:"🕘 Recently watched",
+favAdd:"Add to favourites",favRemove:"Remove from favourites",
+emptyFavorites:"No favourite videos yet. Press 🤍 on a video to add it to favourites.",
+emptyRecent:"You have not watched any video yet.",
+importHeading:"Import a YouTube playlist",importUrlLabel:"YouTube playlist link",
+importUrlPh:"Paste a playlist link, e.g. https://www.youtube.com/playlist?list=…",
+importTargetLabel:"Target playlist",importNewPlaylist:"— new playlist —",
+importNameLabel:"New playlist name",importNamePh:"e.g. Carols",
+importBtn:"⬇ Import playlist",importedPlaylistName:"Imported playlist",
+importNeedLink:"Paste a YouTube playlist link first.",
+importBadLink:"This does not look like a YouTube playlist link.",
+importingList:"Fetching the video list from the playlist…",
+importing:(a,b)=>"Importing… "+a+"/"+b,
+importDone:(a,b)=>"Import finished: added "+a+", skipped "+b+".",
+importLimit:(n)=>"The playlist is longer — only the first "+n+" videos were imported.",
+importFail:"Could not fetch this playlist. Check that it is public and the link is correct.",
+backupHeading:"Backup",backupHint:"Download a copy of your library to a file, or load a copy from a file. Loading never deletes anything.",
+exportBackup:"💾 Download backup",importBackup:"📂 Load backup",
+backupDone:"Backup downloaded ✔",
+backupImportDone:(a,b,c)=>"Backup loaded: added "+a+" videos, "+b+" playlists, skipped "+c+".",
+backupBadFile:"This is not a valid My Movies backup file."});
+Object.assign(STR.es,{favorites:"❤️ Favoritos",recent:"🕘 Vistos recientemente",
+favAdd:"Añadir a favoritos",favRemove:"Quitar de favoritos",
+emptyFavorites:"Aún no tienes vídeos favoritos. Pulsa 🤍 en un vídeo para añadirlo a favoritos.",
+emptyRecent:"Aún no has visto ningún vídeo.",
+importHeading:"Importar una lista de YouTube",importUrlLabel:"Enlace de la lista de YouTube",
+importUrlPh:"Pega un enlace de lista, p. ej. https://www.youtube.com/playlist?list=…",
+importTargetLabel:"Lista de destino",importNewPlaylist:"— lista nueva —",
+importNameLabel:"Nombre de la lista nueva",importNamePh:"p. ej. Villancicos",
+importBtn:"⬇ Importar lista",importedPlaylistName:"Lista importada",
+importNeedLink:"Primero pega un enlace de lista de YouTube.",
+importBadLink:"Esto no parece un enlace de lista de YouTube.",
+importingList:"Obteniendo la lista de vídeos…",
+importing:(a,b)=>"Importando… "+a+"/"+b,
+importDone:(a,b)=>"Importación terminada: añadidos "+a+", omitidos "+b+".",
+importLimit:(n)=>"La lista es más larga: solo se importaron los primeros "+n+" vídeos.",
+importFail:"No se pudo obtener esta lista. Comprueba que sea pública y que el enlace sea correcto.",
+backupHeading:"Copia de seguridad",backupHint:"Descarga una copia de tu biblioteca a un archivo o carga una copia desde un archivo. Cargar nunca borra nada.",
+exportBackup:"💾 Descargar copia",importBackup:"📂 Cargar copia",
+backupDone:"Copia de seguridad descargada ✔",
+backupImportDone:(a,b,c)=>"Copia cargada: vídeos añadidos "+a+", listas "+b+", omitidos "+c+".",
+backupBadFile:"Este no es un archivo de copia válido de Mis películas."});
+Object.assign(STR.de,{favorites:"❤️ Favoriten",recent:"🕘 Zuletzt angesehen",
+favAdd:"Zu Favoriten hinzufügen",favRemove:"Aus Favoriten entfernen",
+emptyFavorites:"Noch keine Lieblingsvideos. Tippe auf 🤍 bei einem Video, um es zu den Favoriten hinzuzufügen.",
+emptyRecent:"Du hast noch kein Video angesehen.",
+importHeading:"YouTube-Playlist importieren",importUrlLabel:"Link zur YouTube-Playlist",
+importUrlPh:"Playlist-Link einfügen, z. B. https://www.youtube.com/playlist?list=…",
+importTargetLabel:"Ziel-Playlist",importNewPlaylist:"— neue Playlist —",
+importNameLabel:"Name der neuen Playlist",importNamePh:"z. B. Weihnachtslieder",
+importBtn:"⬇ Playlist importieren",importedPlaylistName:"Importierte Playlist",
+importNeedLink:"Füge zuerst einen Link zu einer YouTube-Playlist ein.",
+importBadLink:"Das sieht nicht nach einem Link zu einer YouTube-Playlist aus.",
+importingList:"Videoliste der Playlist wird geladen…",
+importing:(a,b)=>"Import läuft… "+a+"/"+b,
+importDone:(a,b)=>"Import fertig: hinzugefügt "+a+", übersprungen "+b+".",
+importLimit:(n)=>"Die Playlist ist länger — nur die ersten "+n+" Videos wurden importiert.",
+importFail:"Diese Playlist konnte nicht geladen werden. Prüfe, ob sie öffentlich ist und der Link stimmt.",
+backupHeading:"Sicherungskopie",backupHint:"Lade eine Kopie deiner Bibliothek als Datei herunter oder lade eine Kopie aus einer Datei. Laden löscht nie etwas.",
+exportBackup:"💾 Kopie herunterladen",importBackup:"📂 Kopie laden",
+backupDone:"Sicherungskopie heruntergeladen ✔",
+backupImportDone:(a,b,c)=>"Kopie geladen: Videos hinzugefügt "+a+", Playlists "+b+", übersprungen "+c+".",
+backupBadFile:"Das ist keine gültige Sicherungsdatei von Meine Filme."});
+Object.assign(STR.fr,{favorites:"❤️ Favoris",recent:"🕘 Récemment regardées",
+favAdd:"Ajouter aux favoris",favRemove:"Retirer des favoris",
+emptyFavorites:"Aucune vidéo favorite pour l'instant. Appuie sur 🤍 sur une vidéo pour l'ajouter aux favoris.",
+emptyRecent:"Tu n'as encore regardé aucune vidéo.",
+importHeading:"Importer une playlist YouTube",importUrlLabel:"Lien de la playlist YouTube",
+importUrlPh:"Colle un lien de playlist, p. ex. https://www.youtube.com/playlist?list=…",
+importTargetLabel:"Playlist de destination",importNewPlaylist:"— nouvelle playlist —",
+importNameLabel:"Nom de la nouvelle playlist",importNamePh:"p. ex. Chants de Noël",
+importBtn:"⬇ Importer la playlist",importedPlaylistName:"Playlist importée",
+importNeedLink:"Colle d'abord un lien de playlist YouTube.",
+importBadLink:"Cela ne ressemble pas à un lien de playlist YouTube.",
+importingList:"Récupération de la liste des vidéos…",
+importing:(a,b)=>"Import en cours… "+a+"/"+b,
+importDone:(a,b)=>"Import terminé : ajoutées "+a+", ignorées "+b+".",
+importLimit:(n)=>"La playlist est plus longue — seules les "+n+" premières vidéos ont été importées.",
+importFail:"Impossible de récupérer cette playlist. Vérifie qu'elle est publique et que le lien est correct.",
+backupHeading:"Sauvegarde",backupHint:"Télécharge une copie de ta bibliothèque dans un fichier, ou charge une copie depuis un fichier. Le chargement ne supprime jamais rien.",
+exportBackup:"💾 Télécharger la copie",importBackup:"📂 Charger la copie",
+backupDone:"Sauvegarde téléchargée ✔",
+backupImportDone:(a,b,c)=>"Copie chargée : vidéos ajoutées "+a+", playlists "+b+", ignorées "+c+".",
+backupBadFile:"Ce n'est pas un fichier de sauvegarde valide de Mes films."});
+Object.assign(STR.pt,{favorites:"❤️ Favoritos",recent:"🕘 Assistidos recentemente",
+favAdd:"Adicionar aos favoritos",favRemove:"Remover dos favoritos",
+emptyFavorites:"Ainda não há vídeos favoritos. Toque em 🤍 em um vídeo para adicioná-lo aos favoritos.",
+emptyRecent:"Você ainda não assistiu a nenhum vídeo.",
+importHeading:"Importar playlist do YouTube",importUrlLabel:"Link da playlist do YouTube",
+importUrlPh:"Cole um link de playlist, ex. https://www.youtube.com/playlist?list=…",
+importTargetLabel:"Playlist de destino",importNewPlaylist:"— nova playlist —",
+importNameLabel:"Nome da nova playlist",importNamePh:"ex. Canções de Natal",
+importBtn:"⬇ Importar playlist",importedPlaylistName:"Playlist importada",
+importNeedLink:"Primeiro cole um link de playlist do YouTube.",
+importBadLink:"Isso não parece um link de playlist do YouTube.",
+importingList:"Buscando a lista de vídeos da playlist…",
+importing:(a,b)=>"Importando… "+a+"/"+b,
+importDone:(a,b)=>"Importação concluída: adicionados "+a+", ignorados "+b+".",
+importLimit:(n)=>"A playlist é mais longa — só os primeiros "+n+" vídeos foram importados.",
+importFail:"Não foi possível buscar esta playlist. Verifique se ela é pública e se o link está correto.",
+backupHeading:"Cópia de segurança",backupHint:"Baixe uma cópia da sua biblioteca para um arquivo ou carregue uma cópia de um arquivo. Carregar nunca apaga nada.",
+exportBackup:"💾 Baixar cópia",importBackup:"📂 Carregar cópia",
+backupDone:"Cópia de segurança baixada ✔",
+backupImportDone:(a,b,c)=>"Cópia carregada: vídeos adicionados "+a+", playlists "+b+", ignorados "+c+".",
+backupBadFile:"Este não é um arquivo de cópia válido do Meus filmes."});
 const T = STR[LANG];
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -751,7 +894,9 @@ function newId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():"
 
 /* ---------- Stan ---------- */
 const TEST_MODE = !FIREBASE_CONFIG;
-let videos=[], folders=[];
+let videos=[], folders=[]; /* folders: tylko do jednorazowej migracji na playlisty */
+let foldersLoaded=false, migratingFolders=false;
+let viewMode="all"; /* all | fav | recent — chipy na zakładce Filmy */
 /* Playlisty: JEDNA lista. Wszystkie żyją w kolekcji sharedPlaylists;
    memberUids=[] znaczy prywatna 🔒, z osobami wspólna 👥.
    legacyPlaylists to stare prywatne playlisty z users/{uid}/playlists,
@@ -803,7 +948,7 @@ function setLoop(on){
    urządzeniu po zalogowaniu; każdy ma własne. W trybie testowym
    (bez logowania) zapisywane w localStorage. Domyślnie data
    dodania rosnąco (najstarszy na górze). */
-const SORT_KEYS=["date","title","author","category","folder"];
+const SORT_KEYS=["date","title","author","category"];
 const SORT_LS_KEY="moje-filmy-sort";
 let sortAppliedUid=null; /* preferencja z konta zastosowana raz na sesję */
 function validSortKey(k){return SORT_KEYS.includes(k)?k:"date";}
@@ -867,14 +1012,6 @@ const store={
     if(v)for(const p of ownPlaylists()){
       if(p.items.some(i=>i.videoId===v.videoId))
         await store.updatePlaylist(p.id,{items:p.items.filter(i=>i.videoId!==v.videoId)}); } },
-  async addFolder(name){ if(TEST_MODE){const f={id:newId(),name};folders.push(f);saveLocal();renderAll();return f;}
-    const ref=await userCol("folders").add({name}); return {id:ref.id,name}; },
-  async renameFolder(id,name){ if(TEST_MODE){const f=folders.find(x=>x.id===id);if(f)f.name=name;saveLocal();renderAll();return;}
-    await userCol("folders").doc(id).update({name}); },
-  async deleteFolder(id){ if(TEST_MODE){folders=folders.filter(x=>x.id!==id);
-      videos.forEach(v=>{if(v.folderId===id)v.folderId=null;});saveLocal();renderAll();return;}
-    await userCol("folders").doc(id).delete();
-    for(const v of videos){ if(v.folderId===id) await userCol("videos").doc(v.id).update({folderId:null}); } },
   /* Playlisty: jedna kolekcja sharedPlaylists. Nowa playlista jest
      prywatna (memberUids=[]); dodanie osób robi z niej wspólną. */
   async addPlaylist(name){
@@ -945,7 +1082,6 @@ async function doPreview(){
 }
 
 /* ---------- Pomocnicze ---------- */
-function folderName(id){const f=folders.find(x=>x.id===id);return f?f.name:"";}
 function videoById(id){return videos.find(v=>v.id===id);}
 function uniqueSorted(vals){return [...new Set(vals.filter(Boolean))].sort((a,b)=>a.localeCompare(b,LANG));}
 function fillSelect(sel,options,current){
@@ -954,19 +1090,23 @@ function fillSelect(sel,options,current){
 }
 function visibleVideos(){
   const q=$("searchInput").value.trim().toLowerCase();
-  const fc=$("filterCategory").value, fa=$("filterAuthor").value,
-        ff=$("filterFolder").value;
+  const fc=$("filterCategory").value, fa=$("filterAuthor").value;
   let list=videos.filter(v=>{
+    if(viewMode==="fav"&&!v.favorite) return false;
+    if(viewMode==="recent"&&!v.lastWatchedAt) return false;
     if(q && !(v.title||"").toLowerCase().includes(q)) return false;
     if(fc && (v.category||"")!==fc) return false;
     if(fa && (v.author||"")!==fa) return false;
-    if(ff==="__none" && v.folderId) return false;
-    if(ff && ff!=="__none" && v.folderId!==ff) return false;
     return true;
   });
+  /* Ostatnio oglądane ma własną kolejność: od ostatnio oglądanego. */
+  if(viewMode==="recent"){
+    list.sort((a,b)=>(b.lastWatchedAt||0)-(a.lastWatchedAt||0));
+    return list;
+  }
   const key=$("sortSelect").value, dir=$("dirSelect").value==="desc"?-1:1;
   const val=v=>key==="title"?(v.title||""):key==="author"?(v.author||""):
-    key==="category"?(v.category||""):key==="folder"?folderName(v.folderId):"";
+    key==="category"?(v.category||""):"";
   list.sort((a,b)=>{
     if(key==="date") return dir*((a.createdAt||0)-(b.createdAt||0));
     return dir*val(a).localeCompare(val(b),LANG,{sensitivity:"base"});
@@ -978,9 +1118,6 @@ function visibleVideos(){
 function renderSelects(){
   const cats=uniqueSorted(videos.map(v=>v.category));
   $("categoryList").innerHTML=cats.map(c=>'<option value="'+esc(c)+'">').join("");
-  fillSelect($("folderSelect"),
-    [{value:"",label:T.noFolder}].concat(folders.map(f=>({value:f.id,label:f.name}))),
-    $("folderSelect").value);
   fillSelect($("playlistSelect"),
     [{value:"",label:T.noPlaylist}].concat(accessiblePlaylists().map(p=>({value:p.id,label:playlistIcon(p)+" "+p.name}))),
     $("playlistSelect").value);
@@ -989,9 +1126,9 @@ function renderSelects(){
   fillSelect($("filterAuthor"),
     [{value:"",label:T.all}].concat(uniqueSorted(videos.map(v=>v.author)).map(a=>({value:a,label:a}))),
     $("filterAuthor").value);
-  fillSelect($("filterFolder"),
-    [{value:"",label:T.allFolders},{value:"__none",label:T.noFolder}]
-      .concat(folders.map(f=>({value:f.id,label:f.name}))),$("filterFolder").value);
+  fillSelect($("importTargetSelect"),
+    [{value:"__new",label:T.importNewPlaylist}].concat(accessiblePlaylists().map(p=>({value:p.id,label:playlistIcon(p)+" "+p.name}))),
+    $("importTargetSelect").value||"__new");
 }
 function activeFilterText(){
   const parts=[];
@@ -999,8 +1136,6 @@ function activeFilterText(){
   if(q) parts.push("„"+q+"”");
   if($("filterCategory").value) parts.push($("filterCategory").value);
   if($("filterAuthor").value) parts.push($("filterAuthor").value);
-  if($("filterFolder").value==="__none") parts.push(T.noFolder);
-  else if($("filterFolder").value) parts.push("📁 "+folderName($("filterFolder").value));
   return parts.join(" · ");
 }
 function renderFilms(){
@@ -1015,11 +1150,12 @@ function renderFilms(){
   $("filterToggleBtn").classList.toggle("active",!!af||!$("filterPanel").classList.contains("hidden"));
   const box=$("filmList");
   if(videos.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFilms)+"</div>";return;}
-  if(list.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFiltered)+"</div>";return;}
+  if(list.length===0){
+    const msg=viewMode==="fav"?T.emptyFavorites:viewMode==="recent"?T.emptyRecent:T.emptyFiltered;
+    box.innerHTML='<div class="empty">'+esc(msg)+"</div>";return;}
   box.innerHTML=list.map(v=>{
     const pls=accessiblePlaylists().filter(p=>p.items.some(i=>i.videoId===v.videoId)).slice(0,1);
-    const meta=[v.author,v.category,v.folderId?("📁 "+folderName(v.folderId)):""]
-      .filter(Boolean).join(" · ");
+    const meta=[v.author,v.category].filter(Boolean).join(" · ");
     return '<article class="card">'
     +'<img class="thumb" alt="" loading="lazy" data-act="play" data-id="'+esc(v.id)
       +'" src="https://i.ytimg.com/vi/'+esc(v.videoId)+'/hqdefault.jpg">'
@@ -1033,28 +1169,10 @@ function renderFilms(){
       +"</div>":"")
     +'<div class="actions">'
     +'<button type="button" class="play" data-act="play" data-id="'+esc(v.id)+'" aria-label="'+esc(T.play)+'">▶</button>'
+    +'<button type="button" class="fav" data-act="fav" data-id="'+esc(v.id)+'" aria-pressed="'+(v.favorite?"true":"false")+'" aria-label="'+esc(v.favorite?T.favRemove:T.favAdd)+'" title="'+esc(v.favorite?T.favRemove:T.favAdd)+'">'+(v.favorite?"❤️":"🤍")+'</button>'
     +'<button type="button" data-act="edit" data-id="'+esc(v.id)+'" aria-label="'+esc(T.edit)+'">✎</button>'
     +'<button type="button" data-act="delete" data-id="'+esc(v.id)+'" aria-label="'+esc(T.deleteFilm)+'">🗑</button>'
     +"</div></div></article>";
-  }).join("");
-}
-function renderFolders(){
-  const box=$("folderList");
-  if(folders.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFolders)+"</div>";return;}
-  box.innerHTML=folders.map(f=>{
-    const n=videos.filter(v=>v.folderId===f.id).length;
-    return '<div class="listitem"><div class="name">📁 '+esc(f.name)+'</div>'
-    +'<div class="meta">'+esc(T.filmsCount(n))+"</div>"
-    +'<div class="actions">'
-    +'<button type="button" class="btn-red" data-fact="play" data-id="'+esc(f.id)+'" '+(n?"":"disabled")+' aria-label="'+esc(T.playFolder)+'" title="'+esc(T.playFolder)+'">▶</button>'
-    +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'" aria-label="'+esc(T.shuffle)+'" title="'+esc(T.shuffle)+'">🔀</button>'
-    +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'" aria-label="'+esc(T.loop)+'" title="'+esc(T.loop)+'">🔁</button>'
-    +'<button type="button" data-fact="open" data-id="'+esc(f.id)+'">'+esc(T.openFolder)+"</button>"
-    +'<button type="button" data-fact="delete" data-id="'+esc(f.id)+'" aria-label="'+esc(T.deleteFolder)+'">🗑</button></div>'
-    +'<div class="row" style="margin-top:8px">'
-    +'<input type="text" id="fname-'+esc(f.id)+'" value="'+esc(f.name)+'" aria-label="'+esc(T.rename)+'">'
-    +'<button type="button" data-fact="rename" data-id="'+esc(f.id)+'" style="flex:none">'+esc(T.saveName)+"</button></div>"
-    +"</div>";
   }).join("");
 }
 /* ---------- Playlisty: jedna lista 🔒/👥 ---------- */
@@ -1185,6 +1303,81 @@ async function migrateLegacyPlaylists(){
     }
   }finally{migratingLegacy=false;}
 }
+
+/* ---------- Migracja folderów na playlisty ----------
+   Foldery usunięte z interfejsu. Przy pierwszym wczytaniu każdy
+   istniejący folder zamienia się w prywatną playlistę 🔒 o tej samej
+   nazwie (istniejąca playlista o tej nazwie jest używana ponownie),
+   a filmy z folderu, które nie są jeszcze w żadnej playliście,
+   trafiają do niej. Film już będący w playliście zostaje tam, gdzie
+   jest. Dokument folderu zostaje w bazie jako ukryta kopia ze
+   znacznikiem migratedToPlaylistId, więc migracja nie powtarza się
+   (nie przywraca filmów usuniętych później z playlisty). Błąd
+   migracji nie blokuje biblioteki. */
+function folderPlaylistId(uid,folderId){
+  return ("folder-"+uid+"-"+folderId).replace(/\//g,"-");
+}
+async function migrateFoldersToPlaylists(){
+  if(migratingFolders) return;
+  if(TEST_MODE){
+    let changed=false;
+    for(const folder of folders){
+      if(!folder||folder.migratedToPlaylistId||!folder.name) continue;
+      let target=playlists.find(pl=>pl.name===folder.name);
+      if(!target){
+        const now=Date.now();
+        target={id:newId(),name:folder.name,ownerUid:"local",ownerEmail:"",
+          memberUids:[],items:[],createdAt:now,updatedAt:now};
+        playlists.push(target);
+      }
+      const inAny=new Set(playlists.flatMap(pl=>pl.items.map(i=>i.videoId)));
+      for(const v of videos){
+        if(v.folderId===folder.id&&!inAny.has(v.videoId))
+          target.items.push(playlistItemFromVideo(v));
+      }
+      folder.migratedToPlaylistId=target.id;
+      changed=true;
+    }
+    if(changed){saveLocal();renderAll();}
+    return;
+  }
+  if(!currentUser||!videosLoaded||!foldersLoaded||!legacyLoaded
+    ||!playlistsOwnerLoaded||!playlistsMemberLoaded) return;
+  const todo=folders.filter(f=>f&&!f.migratedToPlaylistId&&f.name);
+  if(todo.length===0) return;
+  migratingFolders=true;
+  try{
+    for(const folder of todo){
+      try{
+        const inAny=new Set(unifiedPlaylists()
+          .flatMap(pl=>pl.items.map(i=>i.videoId)));
+        const eligible=videos
+          .filter(v=>v.folderId===folder.id&&!inAny.has(v.videoId))
+          .map(playlistItemFromVideo);
+        let target=ownPlaylists().find(pl=>pl.name===folder.name)
+          ||playlists.find(pl=>pl.id===folderPlaylistId(currentUser.uid,folder.id));
+        let targetId;
+        if(target){
+          targetId=target.id;
+          const have=new Set(target.items.map(i=>i.videoId));
+          const merged=target.items.concat(eligible.filter(i=>!have.has(i.videoId)));
+          if(merged.length!==target.items.length)
+            await store.setPlaylistItems(target.id,merged);
+        }else{
+          targetId=folderPlaylistId(currentUser.uid,folder.id);
+          /* createdAt stabilne (1), żeby ponowny set() po błędzie
+             znacznika przeszedł regułę update właściciela. */
+          await db.collection("sharedPlaylists").doc(targetId).set({
+            name:String(folder.name),ownerUid:currentUser.uid,
+            ownerEmail:currentUser.email||"",memberUids:[],
+            items:eligible,createdAt:1,updatedAt:Date.now()});
+        }
+        await userCol("folders").doc(folder.id)
+          .update({migratedToPlaylistId:targetId});
+      }catch(e){try{console.warn("Migracja folderu",folder.id,e);}catch(_){}}
+    }
+  }finally{migratingFolders=false;}
+}
 function approvedOthers(){
   return approvedUsers.filter(u=>!currentUser||u.uid!==currentUser.uid)
     .sort((a,b)=>(a.displayName||a.email||"").localeCompare(b.displayName||b.email||"",LANG));
@@ -1289,15 +1482,13 @@ function renderPlaylists(){
   updateShuffleButtons();updateLoopButtons();
 }
 
-function renderAll(){renderSelects();renderFilms();renderFolders();renderPlaylists();updateShuffleButtons();updateLoopButtons();}
+function renderAll(){renderSelects();renderFilms();renderPlaylists();updateShuffleButtons();updateLoopButtons();}
 let currentTab="films";
 function showTab(name){
   currentTab=name;
   $("viewFilms").classList.toggle("hidden",name!=="films");
-  $("viewFolders").classList.toggle("hidden",name!=="folders");
   $("viewPlaylists").classList.toggle("hidden",name!=="playlists");
   $("tabFilms").classList.toggle("active",name==="films");
-  $("tabFolders").classList.toggle("active",name==="folders");
   $("tabPlaylists").classList.toggle("active",name==="playlists");
   window.scrollTo(0,0);
 }
@@ -1341,7 +1532,7 @@ function openPlayer(list,startIndex,keepFirst){
       const rest=items.filter((_,i)=>i!==start);
       queue=[items[start]].concat(shuffledCopy(rest));
     }else{
-      /* Cała lista/playlista/folder od początku — cała kolejka losowo. */
+      /* Cała lista/playlista od początku — cała kolejka losowo. */
       queue=shuffledCopy(items);
     }
     queueIndex=0;
@@ -1350,12 +1541,13 @@ function openPlayer(list,startIndex,keepFirst){
        pierwszy (indeks 0), po nim następne, a na końcu filmy sprzed
        klikniętego — nic nie znika z kolejki, a mechanizm jest taki
        sam jak przy „▶ Lista” (start 0, loadPlaylist z indeksem 0).
-       Dla Lista/playlista/folder od początku start=0, bez obrotu. */
+       Dla Lista/playlista od początku start=0, bez obrotu. */
     queue=items.slice(start).concat(items.slice(0,start));
     queueIndex=0;
   }
   playlistFailed=false;
   expectedLoopVideoId=null;expectedLoopUntil=0;
+  markWatched(queue[queueIndex].videoId);
   $("playerOverlay").classList.remove("hidden");
   document.body.style.overflow="hidden";
   createPlayerIframe(queueIndex);
@@ -1445,6 +1637,7 @@ function startInternalPlaylist(){
    sam zaczyna kolejny film po tej komendzie. */
 function goToQueue(index){
   if(index<0||index>=queue.length) return;
+  markWatched(queue[index].videoId);
   if(!playerReady||!playerIframe){createPlayerIframe(index);return;}
   clearAdvanceWatchdog();
   if(playlistMode){
@@ -1528,6 +1721,7 @@ function startLoopRound(){
   if(!(shuffleOn&&queue.length>1)){goToQueue(0);return;}
   queue=shuffledCopy(queue);
   queueIndex=0;
+  markWatched(queue[0].videoId);
   clearAdvanceWatchdog();
   clearPlaylistWatchdog();
   clearPendingStart();
@@ -1594,6 +1788,7 @@ function syncQueueToVideoId(vid){
   else idx=queue.findIndex(v=>v.videoId===vid);
   if(idx<0||idx===queueIndex) return idx;
   queueIndex=idx;
+  markWatched(queue[queueIndex].videoId);
   resetPlayerFlags();
   clearPendingStart();
   clearAdvanceWatchdog();
@@ -1678,8 +1873,283 @@ window.addEventListener("message",e=>{
   else if(nearEnd&&playerSawPlaying&&state!==1) handlePlayerEnded();
 });
 
+
+/* ---------- Import całej playlisty z YouTube ----------
+   Bez klucza API: ukryty odtwarzacz IFrame API z listType playlist,
+   getPlaylist() zwraca ID filmów; tytuł/autor każdego filmu przez
+   oEmbed. Limit 200 filmów z jednej playlisty. */
+const IMPORT_LIMIT=200;
+function parsePlaylistId(url){
+  if(!url) return null;
+  const text=String(url).trim();
+  const m=text.match(/[?&]list=([A-Za-z0-9_-]{6,})/);
+  if(m) return m[1];
+  if(/^(PL|UU|OL|RD|LL|FL)[A-Za-z0-9_-]{8,}$/.test(text)) return text;
+  return null;
+}
+async function fetchPreviewStrict(videoId){
+  try{
+    const r=await fetch("https://www.youtube.com/oembed?url="
+      +encodeURIComponent("https://www.youtube.com/watch?v="+videoId)+"&format=json");
+    if(!r.ok) return null;
+    const d=await r.json();
+    if(!d.title) return null;
+    return {videoId,title:d.title,author:d.author_name||""};
+  }catch(e){return null;}
+}
+let ytApiPromise=null;
+function loadYouTubeIframeApi(){
+  if(window.YT&&window.YT.Player) return Promise.resolve();
+  if(ytApiPromise) return ytApiPromise;
+  ytApiPromise=new Promise((resolve,reject)=>{
+    const prev=window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady=()=>{
+      if(prev)try{prev();}catch(e){}
+      resolve();
+    };
+    const sc=document.createElement("script");
+    sc.src="https://www.youtube.com/iframe_api";
+    sc.onerror=()=>reject(new Error("iframe_api"));
+    document.head.appendChild(sc);
+    setTimeout(()=>{if(window.YT&&window.YT.Player)resolve();},10000);
+  });
+  return ytApiPromise;
+}
+async function fetchPlaylistVideoIds(listId){
+  await loadYouTubeIframeApi();
+  return new Promise((resolve,reject)=>{
+    const box=document.createElement("div");
+    box.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden";
+    document.body.appendChild(box);
+    let player=null,done=false,poll=null;
+    const cleanup=()=>{
+      if(poll)clearInterval(poll);
+      try{if(player&&player.destroy)player.destroy();}catch(e){}
+      box.remove();
+    };
+    const finish=(fn,val)=>{if(done)return;done=true;cleanup();fn(val);};
+    const deadline=Date.now()+20000;
+    const check=()=>{
+      try{
+        const ids=player&&player.getPlaylist?player.getPlaylist():null;
+        if(Array.isArray(ids)&&ids.length){
+          finish(resolve,ids.filter(id=>/^[A-Za-z0-9_-]{6,}$/.test(String(id))));
+          return;
+        }
+      }catch(e){}
+      if(Date.now()>deadline) finish(reject,new Error("playlist timeout"));
+    };
+    try{
+      player=new window.YT.Player(box,{
+        height:"1",width:"1",
+        playerVars:{listType:"playlist",list:listId,autoplay:0,playsinline:1},
+        events:{
+          onReady:e=>{
+            if(!player&&e&&e.target)player=e.target;
+            try{if(player&&player.cuePlaylist)
+              player.cuePlaylist({listType:"playlist",list:listId});}catch(err){}
+            check();
+            poll=setInterval(check,500);
+          },
+          onError:()=>finish(reject,new Error("playlist error"))
+        }});
+    }catch(e){finish(reject,e);return;}
+    /* Gdyby onReady nie przyszło, i tak próbujemy odczytać listę. */
+    setTimeout(()=>{if(!done&&!poll)poll=setInterval(check,500);},1500);
+  });
+}
+async function importPlaylistFromForm(){
+  const url=$("importUrlInput").value.trim();
+  if(!url){toast(T.importNeedLink,true);return;}
+  const listId=parsePlaylistId(url);
+  if(!listId){toast(T.importBadLink,true);return;}
+  const targetSel=$("importTargetSelect").value;
+  const newName=$("importNameInput").value.trim();
+  const progress=$("importProgress");
+  progress.classList.remove("hidden");
+  progress.textContent=T.importingList;
+  $("importBtn").disabled=true;
+  let added=0,skipped=0,truncated=false,importError=null;
+  const moveItems=new Map(); /* videoId -> pozycja playlisty */
+  try{
+    let ids=await fetchPlaylistVideoIds(listId);
+    if(!ids||ids.length===0) throw new Error("empty playlist");
+    if(ids.length>IMPORT_LIMIT){truncated=true;ids=ids.slice(0,IMPORT_LIMIT);}
+    /* Playlista docelowa: istniejąca albo nowa prywatna 🔒. */
+    let target=targetSel&&targetSel!=="__new"
+      ?accessiblePlaylists().find(p=>p.id===targetSel):null;
+    if(!target) target=await store.addPlaylist(newName||T.importedPlaylistName);
+    const known=new Map(videos.map(v=>[v.videoId,v]));
+    const base=Date.now();
+    for(let i=0;i<ids.length;i++){
+      progress.textContent=T.importing(i+1,ids.length);
+      const videoId=ids[i];
+      if(moveItems.has(videoId)){skipped++;continue;}
+      const existing=known.get(videoId);
+      if(existing){
+        skipped++;
+        moveItems.set(videoId,playlistItemFromVideo(existing));
+        continue;
+      }
+      const p=await fetchPreviewStrict(videoId);
+      if(!p){skipped++;continue;}
+      const v={videoId,url:"https://www.youtube.com/watch?v="+videoId,
+        title:p.title,youtubeTitle:p.title,author:p.author||"",
+        category:"",createdAt:base+i};
+      const saved=await store.addVideo(v);
+      known.set(videoId,saved);
+      added++;
+      moveItems.set(videoId,playlistItemFromVideo(saved));
+    }
+    /* Zasada jednej playlisty: importowane filmy lądują tylko
+       w playliście docelowej, znikają z pozostałych. */
+    for(const pl of accessiblePlaylists()){
+      if(pl.id===target.id) continue;
+      if(pl.items.some(i=>moveItems.has(i.videoId)))
+        await store.setPlaylistItems(pl.id,
+          pl.items.filter(i=>!moveItems.has(i.videoId)));
+    }
+    const have=new Set((target.items||[]).map(i=>i.videoId));
+    const merged=(target.items||[]).concat(
+      [...moveItems.values()].filter(i=>!have.has(i.videoId)));
+    if(merged.length!==(target.items||[]).length)
+      await store.setPlaylistItems(target.id,merged);
+    $("importUrlInput").value="";
+  }catch(e){
+    importError=e;
+    try{console.warn("Import playlisty",e);}catch(_){}
+  }
+  $("importBtn").disabled=false;
+  if(importError&&added===0&&moveItems.size===0){
+    progress.textContent=T.importFail;
+    toast(T.importFail,true);
+    return;
+  }
+  let summary=T.importDone(added,skipped);
+  if(truncated) summary+=" "+T.importLimit(IMPORT_LIMIT);
+  progress.textContent=summary;
+  if(importError) toastError(importError); else toast(summary);
+}
+
+/* ---------- Kopia zapasowa biblioteki (JSON) ---------- */
+function buildBackup(){
+  return {
+    app:"moje-filmy",version:1,exportedAt:new Date().toISOString(),
+    videos:videos.map(v=>({videoId:v.videoId,title:v.title||"",
+      author:v.author||"",category:v.category||"",
+      favorite:!!v.favorite,createdAt:v.createdAt||null,
+      lastWatchedAt:v.lastWatchedAt||null})),
+    playlists:unifiedPlaylists().map(p=>({name:p.name,
+      shared:isShared(p),ownerEmail:p.ownerEmail||"",
+      items:p.items.map(i=>({videoId:i.videoId,title:i.title,author:i.author||""}))}))
+  };
+}
+function downloadBackup(){
+  const data=JSON.stringify(buildBackup(),null,2);
+  const d=new Date();
+  const pad=n=>String(n).padStart(2,"0");
+  const name="moje-filmy-kopia-"+d.getFullYear()+"-"+pad(d.getMonth()+1)
+    +"-"+pad(d.getDate())+".json";
+  const blob=new Blob([data],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>{try{URL.revokeObjectURL(url);}catch(e){}},2000);
+  toast(T.backupDone);
+}
+/* Wczytanie kopii: tylko dodaje brakujące filmy i playlisty,
+   niczego nie usuwa; duplikaty pomijane, playlisty o tej samej
+   nazwie łączone pozycjami. Wspólna playlista z kopii wraca jako
+   prywatna 🔒 (składu współedytorów nie odtwarzamy). */
+async function importBackupData(data){
+  if(!data||typeof data!=="object"
+    ||(!Array.isArray(data.videos)&&!Array.isArray(data.playlists)))
+    throw new Error("bad backup");
+  let addedVideos=0,addedPlaylists=0,skipped=0;
+  const known=new Set(videos.map(v=>v.videoId));
+  const base=Date.now();
+  const list=Array.isArray(data.videos)?data.videos:[];
+  for(let i=0;i<list.length;i++){
+    const v=list[i];
+    if(!v||!/^[A-Za-z0-9_-]{6,}$/.test(String(v.videoId||""))){skipped++;continue;}
+    if(known.has(v.videoId)){skipped++;continue;}
+    const doc={videoId:v.videoId,
+      url:"https://www.youtube.com/watch?v="+v.videoId,
+      title:String(v.title||v.videoId),youtubeTitle:String(v.title||v.videoId),
+      author:String(v.author||""),category:String(v.category||""),
+      favorite:!!v.favorite,
+      createdAt:typeof v.createdAt==="number"?v.createdAt:base+i};
+    if(typeof v.lastWatchedAt==="number") doc.lastWatchedAt=v.lastWatchedAt;
+    await store.addVideo(doc);
+    known.add(v.videoId);
+    addedVideos++;
+  }
+  const own=ownPlaylists().slice();
+  const pls=Array.isArray(data.playlists)?data.playlists:[];
+  for(const pl of pls){
+    if(!pl||!String(pl.name||"").trim()||!Array.isArray(pl.items)){skipped++;continue;}
+    const items=[];const seen=new Set();
+    for(const it of pl.items){
+      const norm=normalizePlaylistItem(it);
+      if(norm&&!seen.has(norm.videoId)){seen.add(norm.videoId);items.push(norm);}
+    }
+    let target=own.find(p=>p.name===pl.name);
+    if(!target){
+      target=await store.addPlaylist(String(pl.name));
+      own.push(target);
+      if(items.length) await store.setPlaylistItems(target.id,items);
+      addedPlaylists++;
+    }else{
+      const have=new Set(target.items.map(i=>i.videoId));
+      const merged=target.items.concat(items.filter(i=>!have.has(i.videoId)));
+      if(merged.length!==target.items.length){
+        await store.setPlaylistItems(target.id,merged);
+        addedPlaylists++;
+      }else skipped++;
+    }
+  }
+  return {addedVideos,addedPlaylists,skipped};
+}
+async function handleBackupFile(file){
+  if(!file) return;
+  let data=null;
+  try{data=JSON.parse(await file.text());}
+  catch(e){toast(T.backupBadFile,true);return;}
+  try{
+    const r=await importBackupData(data);
+    toast(T.backupImportDone(r.addedVideos,r.addedPlaylists,r.skipped));
+  }catch(e){
+    if(e&&e.message==="bad backup") toast(T.backupBadFile,true);
+    else toastError(e);
+  }
+}
+
+/* ---------- Ulubione i ostatnio oglądane ---------- */
+function setViewMode(mode){
+  viewMode=mode;
+  $("chipAll").classList.toggle("active",mode==="all");
+  $("chipFav").classList.toggle("active",mode==="fav");
+  $("chipRecent").classList.toggle("active",mode==="recent");
+  renderFilms();
+}
+const lastWatchedMark={};
+function markWatched(videoId){
+  if(!videoId) return;
+  const now=Date.now();
+  if(lastWatchedMark[videoId]&&now-lastWatchedMark[videoId]<5000) return;
+  lastWatchedMark[videoId]=now;
+  const v=videos.find(x=>x.videoId===videoId);
+  if(!v) return; /* film tylko na cudzej playliście — pomijamy */
+  v.lastWatchedAt=now;
+  Promise.resolve(store.updateVideo(v.id,{lastWatchedAt:now}))
+    .catch(e=>{try{console.warn(e);}catch(_){}});
+}
+
 /* ---------- Akcje: filmy ---------- */
-/* Film należy tylko do JEDNEJ playlisty, jak do jednego folderu.
+/* Film należy tylko do JEDNEJ playlisty.
    Zwraca listę zmian items: wybrana playlista dostaje film (jeśli go
    nie ma), wszystkie pozostałe dostępne playlisty go tracą.
    selectedId pusty = bez playlisty (usuń ze wszystkich). */
@@ -1726,8 +2196,7 @@ async function addVideoFromForm(){
   const title=$("titleInput").value.trim()||p.title;
   const v={videoId:p.videoId,url:"https://www.youtube.com/watch?v="+p.videoId,
     title,youtubeTitle:p.title,author:p.author||"",
-    category:$("categoryInput").value.trim(),
-    folderId:$("folderSelect").value||null,createdAt:Date.now()};
+    category:$("categoryInput").value.trim(),createdAt:Date.now()};
   $("addBtn").disabled=true;
   try{
     const saved=await store.addVideo(v);
@@ -1744,10 +2213,7 @@ function openEdit(v){
   editingVideoId=v.id;
   $("editTitle").value=v.title||"";
   $("editCategory").value=v.category||"";
-  fillSelect($("editFolder"),
-    [{value:"",label:T.noFolder}].concat(folders.map(f=>({value:f.id,label:f.name}))),
-    v.folderId||"");
-  /* Playlista jak folder: rozwijana lista pokazuje bieżącą playlistę
+  /* Playlista: rozwijana lista pokazuje bieżącą playlistę
      filmu (pierwszą, gdyby stare dane miały go w kilku). */
   const current=accessiblePlaylists()
     .find(p=>p.items.some(i=>i.videoId===v.videoId));
@@ -1759,25 +2225,22 @@ function openEdit(v){
 }
 document.addEventListener("click",async e=>{
   const btn=e.target.closest("button,[data-act]"); if(!btn) return;
-  const act=btn.dataset.act, fact=btn.dataset.fact, pact=btn.dataset.pact;
+  const act=btn.dataset.act, pact=btn.dataset.pact;
   if(btn.dataset.shuffle!==undefined){setShuffle(!shuffleOn);return;}
   if(btn.dataset.loop!==undefined){setLoop(!loopOn);return;}
   try{
     if(act){
       const v=videoById(btn.dataset.id); if(!v) return;
       if(act==="play"){const list=visibleVideos();openPlayer(list,Math.max(0,list.findIndex(x=>x.id===v.id)),true);}
+      else if(act==="fav"){
+        const old=!!v.favorite;
+        v.favorite=!old;renderFilms();
+        try{await store.updateVideo(v.id,{favorite:!old});}
+        catch(e){v.favorite=old;renderFilms();throw e;}}
       else if(act==="edit") openEdit(v);
       else if(act==="delete"){if(confirm(T.confirmDeleteFilm(v.title))){await store.deleteVideo(v.id);toast(T.deleted);}}
       else if(act==="rmpl"){const pl=accessiblePlaylists().find(x=>x.id===btn.dataset.pl);
         if(pl) await store.setPlaylistItems(pl.id,pl.items.filter(i=>i.videoId!==v.videoId));}
-    }
-    if(fact){
-      const f=folders.find(x=>x.id===btn.dataset.id); if(!f) return;
-      if(fact==="play") openPlayer(videos.filter(v=>v.folderId===f.id),0);
-      else if(fact==="open"){showTab("films");$("filterFolder").value=f.id;renderFilms();}
-      else if(fact==="rename"){const name=$("fname-"+f.id).value.trim();
-        if(!name){toast(T.needName,true);return;} await store.renameFolder(f.id,name);toast(T.saved);}
-      else if(fact==="delete"){if(confirm(T.confirmDeleteFolder(f.name))){await store.deleteFolder(f.id);toast(T.deleted);}}
     }
     if(pact){
       const p=unifiedPlaylists().find(x=>x.id===btn.dataset.id); if(!p) return;
@@ -1849,18 +2312,19 @@ async function renderUsersPanel(){
 }
 function subscribeLibrary(){
   libraryUnsubscribers.forEach(u=>u());libraryUnsubscribers=[];
-  videosLoaded=false;legacyLoaded=false;
+  videosLoaded=false;legacyLoaded=false;foldersLoaded=false;
   playlistsOwnerLoaded=false;playlistsMemberLoaded=false;
   const sub=(name,setter)=>libraryUnsubscribers.push(userCol(name).onSnapshot(snap=>{
     setter(snap.docs.map(d=>Object.assign({id:d.id},d.data())));renderAll();
   },err=>toastError(err)));
-  sub("videos",d=>{videos=d;videosLoaded=true;migrateLegacyPlaylists();});
-  sub("folders",d=>{folders=d;});
+  sub("videos",d=>{videos=d;videosLoaded=true;migrateLegacyPlaylists();migrateFoldersToPlaylists();});
+  /* Foldery czytamy tylko do jednorazowej migracji na playlisty. */
+  sub("folders",d=>{folders=d;foldersLoaded=true;migrateFoldersToPlaylists();});
   /* Stare prywatne playlisty: tylko do automatycznej migracji na
      jedną listę (deterministyczne ID, bez dubli). */
   sub("playlists",d=>{
     legacyPlaylists=d.map(pl=>Object.assign({},pl,{items:Array.isArray(pl.items)?pl.items:[]}));
-    legacyLoaded=true;migrateLegacyPlaylists();});
+    legacyLoaded=true;migrateLegacyPlaylists();migrateFoldersToPlaylists();});
   /* Lista zaakceptowanych osób do wyboru współedytorów. */
   libraryUnsubscribers.push(db.collection("users").where("status","==","approved").onSnapshot(snap=>{
     approvedUsers=snap.docs.map(d=>Object.assign({uid:d.id},d.data()));
@@ -1872,7 +2336,7 @@ function subscribeLibrary(){
   const applyPlaylists=()=>{
     const ids=new Set([...plSets.owner,...plSets.member]);
     playlists=[...ids].map(id=>plDocs[id]).filter(Boolean);
-    renderAll();migrateLegacyPlaylists();};
+    renderAll();migrateLegacyPlaylists();migrateFoldersToPlaylists();};
   const subPlaylists=(query,tag)=>libraryUnsubscribers.push(query.onSnapshot(snap=>{
     if(tag==="owner")playlistsOwnerLoaded=true;else playlistsMemberLoaded=true;
     plSets[tag]=new Set(snap.docs.map(d=>d.id));
@@ -1907,8 +2371,8 @@ async function initFirebase(){
     libraryUnsubscribers.forEach(u=>u());libraryUnsubscribers=[];
     currentUser=user;currentProfile=null;isAdmin=false;
     sortAppliedUid=null;applySortPref(null);
-    playlists=[];legacyPlaylists=[];approvedUsers=[];
-    videosLoaded=false;legacyLoaded=false;
+    playlists=[];legacyPlaylists=[];approvedUsers=[];folders=[];
+    videosLoaded=false;legacyLoaded=false;foldersLoaded=false;
     playlistsOwnerLoaded=false;playlistsMemberLoaded=false;
     if(!user){showScreen("login");return;}
     /* Zalogowany: dalej „Trwa logowanie…”, aż poznamy status konta. */
@@ -1985,23 +2449,37 @@ function applyTexts(){
   $("loginText").textContent=T.loginText;
   $("loginBtn").textContent=T.loginBtn;
   $("testBanner").textContent="⚠ "+T.testBanner;$("testBanner").title=T.testBanner;
-  $("tabFilms").textContent=T.tabFilms;$("tabFolders").textContent=T.tabFolders;
+  $("tabFilms").textContent=T.tabFilms;
   $("tabPlaylists").textContent=T.tabPlaylists;
+  $("chipAll").textContent=T.all;$("chipFav").textContent=T.favorites;
+  $("chipRecent").textContent=T.recent;
+  $("importHeading").textContent=T.importHeading;
+  $("importUrlLabel").textContent=T.importUrlLabel;
+  $("importUrlInput").placeholder=T.importUrlPh;
+  $("importTargetLabel").textContent=T.importTargetLabel;
+  $("importNameLabel").textContent=T.importNameLabel;
+  $("importNameInput").placeholder=T.importNamePh;
+  $("importBtn").textContent=T.importBtn;
+  $("backupHeading").textContent=T.backupHeading;
+  $("backupHint").textContent=T.backupHint;
+  $("exportBackupBtn").textContent=T.exportBackup;
+  $("exportBackupBtn").title=T.backupHeading;
+  $("exportBackupBtn").setAttribute("aria-label",T.exportBackup);
+  $("importBackupBtn").textContent=T.importBackup;
+  $("importBackupBtn").title=T.backupHeading;
+  $("importBackupBtn").setAttribute("aria-label",T.importBackup);
   $("addHeading").textContent=T.addHeading;$("urlLabel").textContent=T.urlLabel;
   $("urlInput").placeholder=T.urlPh;$("previewBtn").textContent=T.previewBtn;
   $("titleLabel").textContent=T.titleLabel;$("categoryLabel").textContent=T.categoryLabel;
-  $("folderLabel").textContent=T.folderLabel;$("playlistLabel").textContent=T.playlistLabel;
+  $("playlistLabel").textContent=T.playlistLabel;
   $("addBtn").textContent=T.addBtn;
   $("filterHeading").textContent=T.filterHeading;$("searchLabel").textContent=T.searchLabel;
   $("sortLabel").textContent=T.sortLabel;$("dirLabel").textContent=T.dirLabel;
   const so=$("sortSelect").options;
   so[0].textContent=T.sortDate;so[1].textContent=T.sortTitle;so[2].textContent=T.sortAuthor;
-  so[3].textContent=T.sortCategory;so[4].textContent=T.sortFolder;
+  so[3].textContent=T.sortCategory;
   $("filterCategoryLabel").textContent=T.filterCategory;
   $("filterAuthorLabel").textContent=T.filterAuthor;
-  $("filterFolderLabel").textContent=T.filterFolder;
-  $("newFolderHeading").textContent=T.newFolder;$("newFolderLabel").textContent=T.folderName;
-  $("createFolderBtn").textContent=T.createFolder;
   $("newPlaylistHeading").textContent=T.newPlaylist;$("newPlaylistLabel").textContent=T.playlistName;
   $("createPlaylistBtn").textContent=T.createPlaylist;
   $("playlistsHeading").textContent=T.tabPlaylists;
@@ -2011,13 +2489,12 @@ function applyTexts(){
   $("playerHint").textContent=T.playerHint;$("queueHeading").textContent=T.queue;
   $("editHeading").textContent=T.editHeading;$("editTitleLabel").textContent=T.titleLabel;
   $("editTitleHint").textContent=T.editTitleHint;$("editCategoryLabel").textContent=T.categoryLabel;
-  $("editFolderLabel").textContent=T.folderLabel;
   $("editSaveBtn").textContent=T.save;$("editCancelBtn").textContent=T.cancel;
   $("usersHeading").textContent=T.users;$("usersCloseBtn").textContent=T.close;
 }
 function setPanel(id,open){
   $(id).classList.toggle("hidden",!open);
-  const btnId={addPanel:"addToggleBtn",newFolderPanel:"addToggleBtn",
+  const btnId={addPanel:"addToggleBtn",
     newPlaylistPanel:"addToggleBtn",filterPanel:"filterToggleBtn"}[id];
   if(btnId){$(btnId).classList.toggle("active",open);
     $(btnId).setAttribute("aria-expanded",open?"true":"false");}
@@ -2026,8 +2503,7 @@ function setPanel(id,open){
 function togglePanel(id){setPanel(id,$(id).classList.contains("hidden"));}
 function bindEvents(){
   $("addToggleBtn").onclick=()=>{
-    if(currentTab==="folders") togglePanel("newFolderPanel");
-    else if(currentTab==="playlists") togglePanel("newPlaylistPanel");
+    if(currentTab==="playlists") togglePanel("newPlaylistPanel");
     else togglePanel("addPanel");
   };
   $("filterToggleBtn").onclick=()=>{
@@ -2037,11 +2513,21 @@ function bindEvents(){
   $("activeFilterInfo").onclick=()=>setPanel("filterPanel",true);
   $("clearFiltersBtn").onclick=()=>{
     $("searchInput").value="";$("filterCategory").value="";$("filterAuthor").value="";
-    $("filterFolder").value="";renderFilms();
+    renderFilms();
   };
   $("tabFilms").onclick=()=>showTab("films");
-  $("tabFolders").onclick=()=>showTab("folders");
   $("tabPlaylists").onclick=()=>showTab("playlists");
+  $("chipAll").onclick=()=>setViewMode("all");
+  $("chipFav").onclick=()=>setViewMode("fav");
+  $("chipRecent").onclick=()=>setViewMode("recent");
+  $("importBtn").onclick=importPlaylistFromForm;
+  $("exportBackupBtn").onclick=downloadBackup;
+  $("importBackupBtn").onclick=()=>$("backupFileInput").click();
+  $("backupFileInput").addEventListener("change",e=>{
+    const file=e.target.files&&e.target.files[0];
+    e.target.value="";
+    handleBackupFile(file);
+  });
   $("previewBtn").onclick=doPreview;
   let previewTimer=null;
   $("urlInput").addEventListener("input",()=>{
@@ -2050,18 +2536,13 @@ function bindEvents(){
   });
   $("titleInput").addEventListener("input",()=>{$("titleInput").dataset.auto="";});
   $("addBtn").onclick=addVideoFromForm;
-  ["searchInput","sortSelect","dirSelect","filterCategory","filterAuthor","filterFolder"]
+  ["searchInput","sortSelect","dirSelect","filterCategory","filterAuthor"]
     .forEach(id=>{$(id).addEventListener("input",renderFilms);$(id).addEventListener("change",renderFilms);});
   /* Zmiana sortowania zapisuje się na koncie (albo lokalnie w teście). */
   ["sortSelect","dirSelect"].forEach(id=>$(id).addEventListener("change",saveSortPref));
   $("playListBtn").onclick=()=>openPlayer(visibleVideos(),0);
   $("shuffleListBtn").onclick=()=>setShuffle(!shuffleOn);
   $("loopListBtn").onclick=()=>setLoop(!loopOn);
-  $("createFolderBtn").onclick=async()=>{
-    const name=$("newFolderInput").value.trim();
-    if(!name){toast(T.needName,true);return;}
-    try{await store.addFolder(name);$("newFolderInput").value="";setPanel("newFolderPanel",false);toast(T.folderCreated);}
-    catch(e){toastError(e);}};
   $("createPlaylistBtn").onclick=async()=>{
     const name=$("newPlaylistInput").value.trim();
     if(!name){toast(T.needName,true);return;}
@@ -2079,14 +2560,13 @@ function bindEvents(){
     const v=videoById(editingVideoId);if(!v)return;
     /* Wszystkie wartości czytamy PRZED zapisem: re-render po zapisie
        filmu mógłby zresetować select playlisty. Film należy tylko do
-       jednej playlisty, jak do folderu: wybrana dostaje film,
+       jednej playlisty: wybrana dostaje film,
        pozostałe go tracą (też przy starych danych z kilku playlist). */
     const title=$("editTitle").value.trim()||v.youtubeTitle||v.title;
     const category=$("editCategory").value.trim();
-    const folderId=$("editFolder").value||null;
     const changes=singlePlaylistChanges(v,$("editPlaylist").value,title);
     try{
-      await store.updateVideo(v.id,{title,category,folderId});
+      await store.updateVideo(v.id,{title,category});
       await applyPlaylistChanges(changes);
       $("editModal").classList.add("hidden");
       toast(T.saved);
@@ -2123,7 +2603,9 @@ function bindEvents(){
 window.__mojeFilmyLogic={normalizePlaylist,normalizePlaylistItem,playlistItemFromVideo,
   movePlaylistItem,playlistIcon,isShared,isMine,
   migratedPlaylistId,legacyPlaylistData,unifiedPlaylists,ownPlaylists,accessiblePlaylists,
-  migrateLegacyPlaylists,parseVideoId,singlePlaylistChanges,
+  migrateLegacyPlaylists,migrateFoldersToPlaylists,parseVideoId,parsePlaylistId,
+  fetchPlaylistVideoIds,importPlaylistFromForm,buildBackup,importBackupData,
+  visibleVideos,setViewMode,markWatched,singlePlaylistChanges,
   validSortKey,validSortDir,applySortPref,saveSortPref};
 applyTexts();
 bindEvents();
@@ -2132,6 +2614,7 @@ if(TEST_MODE){
   $("testBanner").classList.remove("hidden");
   loadSortPrefLocal();
   loadLocal();
+  migrateFoldersToPlaylists();
   showScreen("app");
   renderAll();
 }else{
