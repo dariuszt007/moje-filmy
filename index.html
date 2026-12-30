@@ -79,7 +79,7 @@ header.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflo
 .card{display:flex;gap:11px;background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:9px;margin:9px 0}
 .card img.thumb,.card .filethumb{width:138px;height:78px;flex:none;object-fit:cover;border-radius:9px;display:block;background:var(--thumb-bg);cursor:pointer}
 .card .filethumb{display:flex;align-items:center;justify-content:center;font-size:44px;position:relative;overflow:hidden}
-.card .filethumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card .filethumb img,.card .filethumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .card .body{flex:1;min-width:0}
 .card .title{font-size:calc(19px * var(--font-scale));font-weight:800;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;word-break:break-word}
 .card .meta{color:var(--muted);font-size:calc(15px * var(--font-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
@@ -1493,13 +1493,14 @@ function renderFilms(){
   setupFileThumbs(box);
 }
 /* ---------- Miniaturki własnych plików (kadr z filmu) ---------- */
-/* Karta pliku własnego pokazuje prawdziwy kadr zamiast 🎬: ukryte
-   wideo przewija się do ~5 s, kadr trafia na canvas 320x180 i do
-   cache IndexedDB (klucz videoId+url), więc po odświeżeniu pokazuje
-   się od razu. Generowanie leniwe: tylko widoczne karty
-   (IntersectionObserver), najwyżej 2 równolegle. Błąd CORS albo
-   wczytania zostawia placeholder 🎬. Miniaturki NIE trafiają do
-   Firestore. */
+/* Karta pliku własnego pokazuje prawdziwy kadr zamiast 🎬: sam
+   element <video> (bez crossorigin i bez canvas — przekierowanie
+   Box bez nagłówka CORS psuło kadr na iOS Safari) przewija się do
+   ~5 s i zatrzymany kadr zostaje widoczną miniaturką. Generowanie
+   leniwe: tylko widoczne karty (IntersectionObserver), najwyżej 2
+   równolegle wczytywane. Cache IndexedDB to tylko dodatek: trafienie
+   pokazuje obraz, brak cache nie blokuje wideo-kadru. Błąd albo
+   timeout zostawia placeholder 🎬. */
 const thumbMemCache=new Map();   /* klucz -> data URL */
 const thumbFailed=new Set();     /* klucze, dla których kadr się nie udał */
 const thumbQueue=[];
@@ -1554,7 +1555,8 @@ function setupFileThumbs(root){
     const key=thumbKey(vid,url);
     if(thumbMemCache.has(key)){applyThumb(el,thumbMemCache.get(key));return;}
     if(thumbFailed.has(key))return;
-    thumbCacheGet(key).then(cached=>{
+    Promise.race([thumbCacheGet(key),
+      new Promise(r=>setTimeout(()=>r(null),400))]).then(cached=>{
       if(cached){thumbMemCache.set(key,cached);applyThumb(el,cached);return;}
       if(!el.isConnected||el.dataset.thumbDone)return;
       observeThumb(el);
@@ -1593,19 +1595,48 @@ function generateThumb(el){
   return new Promise(resolve=>{
     const url=el.dataset.url,vid=el.dataset.vid||"";
     const key=thumbKey(vid,url);
+    if(el.dataset.thumbDone){resolve();return;}
     if(thumbMemCache.has(key)){applyThumb(el,thumbMemCache.get(key));resolve();return;}
+    if(!el.isConnected){delete el.dataset.thumbQueued;resolve();return;}
     let done=false;
     const video=document.createElement("video");
+    video.muted=true;video.playsInline=true;
+    video.preload="metadata";
+    video.setAttribute("muted","");
+    video.setAttribute("playsinline","");
+    video.setAttribute("disablepictureinpicture","");
+    video.setAttribute("aria-hidden","true");
+    /* BEZ crossorigin: pierwszy adres Box przekierowuje bez CORS,
+       a kadr bierzemy wprost z elementu, nie przez canvas. */
     const finish=ok=>{
       if(done)return;done=true;
       clearTimeout(timer);
-      try{video.removeAttribute("src");video.load();}catch(e){}
-      if(!ok)thumbFailed.add(key);
+      if(ok){
+        el.dataset.thumbDone="1";
+        try{video.pause();}catch(e){}
+      }else{
+        thumbFailed.add(key);
+        try{video.removeAttribute("src");video.load();}catch(e){}
+        video.remove(); /* wraca placeholder 🎬 */
+      }
       resolve();
     };
     const timer=setTimeout(()=>finish(false),20000);
-    video.muted=true;video.playsInline=true;
-    video.preload="metadata";video.crossOrigin="anonymous";
+    /* iOS Safari czasem nie rysuje kadru po samym seek: krótkie
+       muted play() i pauza po pierwszej wyrenderowanej klatce. */
+    const showFrame=()=>{
+      let paused=false;
+      const pauseNow=()=>{if(paused)return;paused=true;finish(true);};
+      try{
+        if(typeof video.requestVideoFrameCallback==="function")
+          video.requestVideoFrameCallback(()=>pauseNow());
+        video.addEventListener("playing",()=>setTimeout(pauseNow,60),{once:true});
+        video.addEventListener("timeupdate",()=>pauseNow(),{once:true});
+        const pr=video.play();
+        if(pr&&pr.catch)pr.catch(()=>pauseNow());
+        setTimeout(pauseNow,900); /* kadr z seeked i tak zostaje */
+      }catch(e){pauseNow();}
+    };
     video.addEventListener("loadedmetadata",()=>{
       const dur=video.duration;
       let t=5;
@@ -1614,29 +1645,9 @@ function generateThumb(el){
       if(isFinite(dur)&&dur>0)t=Math.min(t,Math.max(0,dur-0.1));
       try{video.currentTime=t;}catch(e){finish(false);}
     });
-    video.addEventListener("seeked",()=>{
-      try{
-        const canvas=document.createElement("canvas");
-        canvas.width=320;canvas.height=180;
-        const ctx=canvas.getContext("2d");
-        const vw=video.videoWidth,vh=video.videoHeight;
-        if(!vw||!vh){finish(false);return;}
-        /* cover: przytnij kadr do proporcji 16:9 */
-        const scale=Math.max(320/vw,180/vh);
-        const sw=320/scale,sh=180/scale;
-        ctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,320,180);
-        const dataUrl=canvas.toDataURL("image/jpeg",0.72);
-        thumbMemCache.set(key,dataUrl);
-        thumbCacheSet(key,dataUrl);
-        /* zastosuj też na innych kartach tego samego filmu */
-        document.querySelectorAll(".filethumb").forEach(other=>{
-          if(thumbKey(other.dataset.vid||"",other.dataset.url||"")===key)
-            applyThumb(other,dataUrl);
-        });
-        finish(true);
-      }catch(e){finish(false);} /* np. skażony canvas (CORS) */
-    });
+    video.addEventListener("seeked",showFrame,{once:true});
     video.addEventListener("error",()=>finish(false));
+    el.appendChild(video); /* wideo-kadr w miejscu placeholdera */
     video.src=url;
   });
 }
