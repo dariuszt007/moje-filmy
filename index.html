@@ -61,7 +61,6 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .title{font-size:19px;font-weight:800;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;word-break:break-word}
 .card .meta{color:var(--muted);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .badge{display:inline-block;border:1.5px solid var(--border);border-radius:999px;padding:1px 8px;margin:3px 4px 0 0;font-size:14px;background:var(--panel2)}
-.badge.watched{border-color:var(--green);color:#8dffb8}
 .badge button{min-height:0;padding:0 6px;border-radius:999px;font-size:14px}
 .card .actions{display:flex;gap:7px;margin-top:7px}
 .card .actions button{min-height:44px;padding:5px 12px;font-size:19px}
@@ -206,14 +205,6 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
           <label for="filterFolder" id="filterFolderLabel"></label>
           <select id="filterFolder"></select>
         </div>
-        <div>
-          <label for="filterWatched" id="filterWatchedLabel"></label>
-          <select id="filterWatched">
-            <option value="all"></option>
-            <option value="unwatched"></option>
-            <option value="watched"></option>
-          </select>
-        </div>
       </div>
       <button id="clearFiltersBtn" class="big" type="button"></button>
     </div>
@@ -348,12 +339,12 @@ titleLabel:"Tytuł (możesz zmienić)",categoryLabel:"Kategoria",folderLabel:"Fo
 addBtn:"➕ Dodaj film",filterHeading:"Szukaj i sortuj",searchLabel:"Szukaj po tytule",
 sortLabel:"Sortuj według",dirLabel:"Kolejność",sortDate:"Data dodania",sortTitle:"Tytuł",sortAuthor:"Autor",
 sortCategory:"Kategoria",sortFolder:"Folder",filterCategory:"Kategoria",filterAuthor:"Autor",filterFolder:"Folder",
-filterWatched:"Obejrzenie",all:"Wszystkie",allFolders:"Wszystkie foldery",noFolder:"— bez folderu —",
-noPlaylist:"— bez playlisty —",watchedAll:"Wszystkie",watchedNo:"Do obejrzenia",watchedYes:"Obejrzane",
+all:"Wszystkie",allFolders:"Wszystkie foldery",noFolder:"— bez folderu —",
+noPlaylist:"— bez playlisty —",
 showing:(a,b)=>"Pokazuję "+a+" z "+b+" filmów.",playList:(n)=>"▶ Odtwórz tę listę od początku ("+n+")",
 emptyFilms:"Brak filmów. Wklej link z YouTube powyżej i naciśnij „Dodaj film”.",
 emptyFiltered:"Żaden film nie pasuje do filtrów.",play:"▶ Odtwórz tutaj — pełny ekran",edit:"✏️ Edytuj",
-markWatched:"Oznacz jako obejrzany",markUnwatched:"Oznacz jako do obejrzenia",watchedBadge:"✔ Obejrzany",
+
 deleteFilm:"🗑 Usuń film",channel:"Kanał",addToPlaylist:"Dodaj do playlisty",choosePlaylist:"— wybierz playlistę —",
 inPlaylist:"Playlista",removeFromPlaylist:"Usuń z playlisty",
 newFolder:"Nowy folder",folderName:"Nazwa folderu",createFolder:"➕ Utwórz folder",
@@ -388,12 +379,12 @@ titleLabel:"タイトル（変更できます）",categoryLabel:"カテゴリ",f
 addBtn:"➕ 動画を追加",filterHeading:"検索と並び替え",searchLabel:"タイトルで検索",
 sortLabel:"並び替え",dirLabel:"順序",sortDate:"追加日",sortTitle:"タイトル",sortAuthor:"作者",
 sortCategory:"カテゴリ",sortFolder:"フォルダ",filterCategory:"カテゴリ",filterAuthor:"作者",filterFolder:"フォルダ",
-filterWatched:"視聴",all:"すべて",allFolders:"すべてのフォルダ",noFolder:"— フォルダなし —",
-noPlaylist:"— プレイリストなし —",watchedAll:"すべて",watchedNo:"未視聴",watchedYes:"視聴済み",
+all:"すべて",allFolders:"すべてのフォルダ",noFolder:"— フォルダなし —",
+noPlaylist:"— プレイリストなし —",
 showing:(a,b)=>b+"本中"+a+"本を表示。",playList:(n)=>"▶ このリストを最初から再生 ("+n+")",
 emptyFilms:"動画がありません。上の欄にYouTubeリンクを貼って「動画を追加」を押してください。",
 emptyFiltered:"条件に合う動画がありません。",play:"▶ ここで再生 — 全画面",edit:"✏️ 編集",
-markWatched:"視聴済みにする",markUnwatched:"未視聴に戻す",watchedBadge:"✔ 視聴済み",
+
 deleteFilm:"🗑 動画を削除",channel:"チャンネル",addToPlaylist:"プレイリストに追加",choosePlaylist:"— プレイリストを選ぶ —",
 inPlaylist:"プレイリスト",removeFromPlaylist:"プレイリストから削除",
 newFolder:"新しいフォルダ",folderName:"フォルダ名",createFolder:"➕ フォルダを作成",
@@ -428,12 +419,12 @@ titleLabel:"Title (you can change it)",categoryLabel:"Category",folderLabel:"Fol
 addBtn:"➕ Add video",filterHeading:"Search and sort",searchLabel:"Search by title",
 sortLabel:"Sort by",dirLabel:"Order",sortDate:"Date added",sortTitle:"Title",sortAuthor:"Author",
 sortCategory:"Category",sortFolder:"Folder",filterCategory:"Category",filterAuthor:"Author",filterFolder:"Folder",
-filterWatched:"Watched",all:"All",allFolders:"All folders",noFolder:"— no folder —",
-noPlaylist:"— no playlist —",watchedAll:"All",watchedNo:"To watch",watchedYes:"Watched",
+all:"All",allFolders:"All folders",noFolder:"— no folder —",
+noPlaylist:"— no playlist —",
 showing:(a,b)=>"Showing "+a+" of "+b+" videos.",playList:(n)=>"▶ Play this list from the start ("+n+")",
 emptyFilms:"No videos yet. Paste a YouTube link above and press “Add video”.",
 emptyFiltered:"No video matches the filters.",play:"▶ Play here — full screen",edit:"✏️ Edit",
-markWatched:"Mark as watched",markUnwatched:"Mark as to watch",watchedBadge:"✔ Watched",
+
 deleteFilm:"🗑 Delete video",channel:"Channel",addToPlaylist:"Add to playlist",choosePlaylist:"— choose a playlist —",
 inPlaylist:"Playlist",removeFromPlaylist:"Remove from playlist",
 newFolder:"New folder",folderName:"Folder name",createFolder:"➕ Create folder",
@@ -666,15 +657,13 @@ function fillSelect(sel,options,current){
 function visibleVideos(){
   const q=$("searchInput").value.trim().toLowerCase();
   const fc=$("filterCategory").value, fa=$("filterAuthor").value,
-        ff=$("filterFolder").value, fw=$("filterWatched").value;
+        ff=$("filterFolder").value;
   let list=videos.filter(v=>{
     if(q && !(v.title||"").toLowerCase().includes(q)) return false;
     if(fc && (v.category||"")!==fc) return false;
     if(fa && (v.author||"")!==fa) return false;
     if(ff==="__none" && v.folderId) return false;
     if(ff && ff!=="__none" && v.folderId!==ff) return false;
-    if(fw==="watched" && !v.watched) return false;
-    if(fw==="unwatched" && v.watched) return false;
     return true;
   });
   const key=$("sortSelect").value, dir=$("dirSelect").value==="desc"?-1:1;
@@ -714,8 +703,6 @@ function activeFilterText(){
   if($("filterAuthor").value) parts.push($("filterAuthor").value);
   if($("filterFolder").value==="__none") parts.push(T.noFolder);
   else if($("filterFolder").value) parts.push("📁 "+folderName($("filterFolder").value));
-  if($("filterWatched").value==="watched") parts.push(T.watchedYes);
-  if($("filterWatched").value==="unwatched") parts.push(T.watchedNo);
   return parts.join(" · ");
 }
 function renderFilms(){
@@ -741,16 +728,13 @@ function renderFilms(){
     +'<div class="body">'
     +'<div class="title" data-act="play" data-id="'+esc(v.id)+'">'+esc(v.title)+"</div>"
     +(meta?'<div class="meta">'+esc(meta)+"</div>":"")
-    +((v.watched||pls.length)?"<div>"
-      +(v.watched?'<span class="badge watched">'+esc(T.watchedBadge)+"</span>":"")
+    +(pls.length?"<div>"
       +pls.map(p=>'<span class="badge">🎵 '+esc(p.name)
         +' <button type="button" data-act="rmpl" data-id="'+esc(v.id)+'" data-pl="'+esc(p.id)
         +'" aria-label="'+esc(T.removeFromPlaylist)+'">✕</button></span>').join("")
       +"</div>":"")
     +'<div class="actions">'
     +'<button type="button" class="play" data-act="play" data-id="'+esc(v.id)+'" aria-label="'+esc(T.play)+'">▶</button>'
-    +'<button type="button" data-act="watched" data-id="'+esc(v.id)+'" aria-label="'
-      +esc(v.watched?T.markUnwatched:T.markWatched)+'">'+(v.watched?"✔":"○")+"</button>"
     +'<button type="button" data-act="edit" data-id="'+esc(v.id)+'" aria-label="'+esc(T.edit)+'">✎</button>'
     +'<button type="button" data-act="delete" data-id="'+esc(v.id)+'" aria-label="'+esc(T.deleteFilm)+'">🗑</button>'
     +"</div></div></article>";
@@ -1342,7 +1326,7 @@ async function addVideoFromForm(){
   const v={videoId:p.videoId,url:"https://www.youtube.com/watch?v="+p.videoId,
     title,youtubeTitle:p.title,author:p.author||"",
     category:$("categoryInput").value.trim(),
-    folderId:$("folderSelect").value||null,watched:false,createdAt:Date.now()};
+    folderId:$("folderSelect").value||null,createdAt:Date.now()};
   $("addBtn").disabled=true;
   try{
     const saved=await store.addVideo(v);
@@ -1377,7 +1361,6 @@ document.addEventListener("click",async e=>{
       const v=videoById(btn.dataset.id); if(!v) return;
       if(act==="play"){const list=visibleVideos();openPlayer(list,Math.max(0,list.findIndex(x=>x.id===v.id)),true);}
       else if(act==="edit") openEdit(v);
-      else if(act==="watched"){await store.updateVideo(v.id,{watched:!v.watched});toast(T.saved);}
       else if(act==="delete"){if(confirm(T.confirmDeleteFilm(v.title))){await store.deleteVideo(v.id);toast(T.deleted);}}
       else if(act==="addpl"){const sel=$("plsel-"+v.id);const pl=playlists.find(x=>x.id===(sel&&sel.value));
         if(pl&&!pl.items.includes(v.id)){await store.setPlaylistItems(pl.id,pl.items.concat(v.id));toast(T.addedToPlaylist);}}
@@ -1588,9 +1571,6 @@ function applyTexts(){
   $("filterCategoryLabel").textContent=T.filterCategory;
   $("filterAuthorLabel").textContent=T.filterAuthor;
   $("filterFolderLabel").textContent=T.filterFolder;
-  $("filterWatchedLabel").textContent=T.filterWatched;
-  const wo=$("filterWatched").options;
-  wo[0].textContent=T.watchedAll;wo[1].textContent=T.watchedNo;wo[2].textContent=T.watchedYes;
   $("newFolderHeading").textContent=T.newFolder;$("newFolderLabel").textContent=T.folderName;
   $("createFolderBtn").textContent=T.createFolder;
   $("newPlaylistHeading").textContent=T.newPlaylist;$("newPlaylistLabel").textContent=T.playlistName;
@@ -1634,7 +1614,7 @@ function bindEvents(){
   $("activeFilterInfo").onclick=()=>setPanel("filterPanel",true);
   $("clearFiltersBtn").onclick=()=>{
     $("searchInput").value="";$("filterCategory").value="";$("filterAuthor").value="";
-    $("filterFolder").value="";$("filterWatched").value="all";renderFilms();
+    $("filterFolder").value="";renderFilms();
   };
   $("editAddPlaylistBtn").onclick=async()=>{
     const v=videoById(editingVideoId);if(!v)return;
@@ -1655,7 +1635,7 @@ function bindEvents(){
   });
   $("titleInput").addEventListener("input",()=>{$("titleInput").dataset.auto="";});
   $("addBtn").onclick=addVideoFromForm;
-  ["searchInput","sortSelect","dirSelect","filterCategory","filterAuthor","filterFolder","filterWatched"]
+  ["searchInput","sortSelect","dirSelect","filterCategory","filterAuthor","filterFolder"]
     .forEach(id=>{$(id).addEventListener("input",renderFilms);$(id).addEventListener("change",renderFilms);});
   $("playListBtn").onclick=()=>openPlayer(visibleVideos(),0);
   $("shuffleListBtn").onclick=()=>setShuffle(!shuffleOn);
