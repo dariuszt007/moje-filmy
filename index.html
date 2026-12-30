@@ -258,7 +258,6 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     </div>
 
     <div class="chips">
-      <button id="chipAll" type="button" class="active"></button>
       <button id="chipFav" type="button"></button>
       <button id="chipRecent" type="button"></button>
     </div>
@@ -2226,7 +2225,6 @@ async function handleBackupFile(file){
 /* ---------- Ulubione i ostatnio oglądane ---------- */
 function setViewMode(mode){
   viewMode=mode;
-  $("chipAll").classList.toggle("active",mode==="all");
   $("chipFav").classList.toggle("active",mode==="fav");
   $("chipRecent").classList.toggle("active",mode==="recent");
   renderFilms();
@@ -2599,7 +2597,7 @@ function applyTexts(){
   $("testBanner").textContent="⚠ "+T.testBanner;$("testBanner").title=T.testBanner;
   $("tabFilms").textContent=T.tabFilms;
   $("tabPlaylists").textContent=T.tabPlaylists;
-  $("chipAll").textContent=T.all;$("chipFav").textContent=T.favorites;
+  $("chipFav").textContent=T.favorites;
   $("chipRecent").textContent=T.recent;
   $("importHeading").textContent=T.importHeading;
   $("importUrlLabel").textContent=T.importUrlLabel;
@@ -2665,11 +2663,10 @@ function bindEvents(){
     $("filterPlaylist").value="";
     renderFilms();
   };
-  $("tabFilms").onclick=()=>showTab("films");
+  $("tabFilms").onclick=()=>{setViewMode("all");showTab("films");};
   $("tabPlaylists").onclick=()=>showTab("playlists");
-  $("chipAll").onclick=()=>setViewMode("all");
-  $("chipFav").onclick=()=>setViewMode("fav");
-  $("chipRecent").onclick=()=>setViewMode("recent");
+  $("chipFav").onclick=()=>setViewMode(viewMode==="fav"?"all":"fav");
+  $("chipRecent").onclick=()=>setViewMode(viewMode==="recent"?"all":"recent");
   $("importBtn").onclick=importPlaylistFromForm;
   $("exportBackupBtn").onclick=downloadBackup;
   $("importBackupBtn").onclick=()=>$("backupFileInput").click();
