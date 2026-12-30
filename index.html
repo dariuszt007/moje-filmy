@@ -317,9 +317,21 @@ const FIREBASE_CONFIG = {
 };
 const ADMIN_EMAIL = "dariusz.warsaw@gmail.com";
 
-/* ---------- Język interfejsu: PL / JA / EN wg przeglądarki ---------- */
-const LANG = (navigator.language || "pl").toLowerCase().startsWith("ja") ? "ja"
-  : (navigator.language || "pl").toLowerCase().startsWith("pl") ? "pl" : "en";
+/* ---------- Język interfejsu wg przeglądarki ----------
+   Obsługiwane: pl, ja, en, es, de, fr, pt. Bierzemy pierwszy
+   obsługiwany z navigator.languages (kolejność preferencji
+   użytkownika, po prefiksie: es-ES, pt-BR, de-AT, fr-CA…).
+   Brak obsługiwanej => angielski. Bez ręcznego przełącznika. */
+const SUPPORTED_LANGS = ["pl","ja","en","es","de","fr","pt"];
+const LANG = (() => {
+  const prefs = (navigator.languages && navigator.languages.length)
+    ? navigator.languages : [navigator.language || "en"];
+  for (const pref of prefs) {
+    const code = String(pref || "").toLowerCase().split("-")[0];
+    if (SUPPORTED_LANGS.includes(code)) return code;
+  }
+  return "en";
+})();
 document.documentElement.lang = LANG;
 const STR = {
 pl:{appTitle:"Moje filmy",logout:"Wyloguj",loginText:"Zaloguj się kontem Google, aby zobaczyć swoją bibliotekę filmów.",
@@ -361,7 +373,7 @@ confirmDeleteFolder:(t)=>"Usunąć folder „"+t+"”? Filmy zostaną w bibliote
 confirmDeletePlaylist:(t)=>"Usunąć playlistę „"+t+"”? Filmy zostaną w bibliotece.",
 needName:"Wpisz nazwę.",needLink:"Najpierw wklej link z YouTube.",loginError:"Logowanie nie udało się. Spróbuj jeszcze raz.",
 queueEnd:"Koniec kolejki."},
-ja:{appTitle:"マイ動画",logout:"ログアウト",loginText:"Googleアカウントでログインして、自分の動画ライブラリを開きます。",
+ja:{appTitle:"Moje filmy",logout:"ログアウト",loginText:"Googleアカウントでログインして、自分の動画ライブラリを開きます。",
 loginBtn:"Googleでログイン",pending:"アカウントは承認待ちです。",
 pending2:"管理者が承認すると、ライブラリが自動で開きます。",
 rejected:"管理者はこのアカウントを承認しませんでした。",testBanner:"ログインなしのテストモード — 動画はこの端末にだけ保存されます。Firebase接続後はGoogleログインで、どの端末でも同じライブラリになります。",
@@ -400,7 +412,7 @@ confirmDeleteFolder:(t)=>"フォルダ「"+t+"」を削除しますか？動画�
 confirmDeletePlaylist:(t)=>"プレイリスト「"+t+"」を削除しますか？動画はライブラリに残ります。",
 needName:"名前を入力してください。",needLink:"まずYouTubeリンクを貼ってください。",loginError:"ログインに失敗しました。もう一度お試しください。",
 queueEnd:"キューの終わりです。"},
-en:{appTitle:"My Videos",logout:"Log out",loginText:"Sign in with your Google account to open your video library.",
+en:{appTitle:"Moje filmy",logout:"Log out",loginText:"Sign in with your Google account to open your video library.",
 loginBtn:"Sign in with Google",pending:"Your account is waiting for approval.",
 pending2:"The administrator must approve your access. The library will open by itself once approved.",
 rejected:"The administrator did not approve this account.",testBanner:"TEST MODE without sign-in — videos are saved only on this device. Once Firebase is connected you will sign in with Google and see the same library on every device.",
@@ -485,6 +497,201 @@ Object.assign(STR.ja,{genericError:"うまくいきませんでした。もう�
 permissionError:"このデータへのアクセス権がありません。ページを再読み込みするか、もう一度ログインしてください。"});
 Object.assign(STR.en,{genericError:"Something went wrong. Please try again.",
 permissionError:"No access to this data. Refresh the page or sign in again."});
+/* ---------- ES / DE / FR / PT (komplet kluczy jak PL/JA/EN) ---------- */
+Object.assign(STR,{
+es:{appTitle:"Moje filmy",logout:"Cerrar sesión",loginText:"Inicia sesión con tu cuenta de Google para ver tu biblioteca de vídeos.",
+loginBtn:"Iniciar sesión con Google",pending:"Tu cuenta está esperando aprobación.",
+pending2:"El administrador debe aprobar tu acceso. Cuando lo haga, la biblioteca se abrirá sola.",
+rejected:"El administrador no aprobó esta cuenta.",testBanner:"MODO DE PRUEBA — datos solo en este dispositivo.",
+tabFilms:"Vídeos",tabFolders:"Carpetas",tabPlaylists:"Listas",addHeading:"Añadir vídeo",
+urlLabel:"Enlace de YouTube",urlPh:"Pega un enlace, p. ej. https://youtu.be/…",previewBtn:"Obtener título de YouTube",
+titleLabel:"Título (puedes cambiarlo)",categoryLabel:"Categoría",folderLabel:"Carpeta",playlistLabel:"Lista",
+addBtn:"➕ Añadir vídeo",filterHeading:"Buscar y ordenar",searchLabel:"Buscar por título",
+sortLabel:"Ordenar por",dirLabel:"Orden",sortDate:"Fecha de añadido",sortTitle:"Título",sortAuthor:"Autor",
+sortCategory:"Categoría",sortFolder:"Carpeta",filterCategory:"Categoría",filterAuthor:"Autor",filterFolder:"Carpeta",
+all:"Todos",allFolders:"Todas las carpetas",noFolder:"— sin carpeta —",noPlaylist:"— sin lista —",
+showing:(a,b)=>"Mostrando "+a+" de "+b+" vídeos.",playList:(n)=>"▶ Reproducir esta lista desde el principio ("+n+")",
+emptyFilms:"No hay vídeos. Pulsa ➕ arriba y pega un enlace de YouTube.",
+emptyFiltered:"Ningún vídeo coincide con los filtros.",play:"▶ Reproducir aquí — pantalla completa",edit:"✏️ Editar",
+deleteFilm:"🗑 Eliminar vídeo",channel:"Canal",removeFromPlaylist:"Quitar de la lista",
+newFolder:"Nueva carpeta",folderName:"Nombre de la carpeta",createFolder:"➕ Crear carpeta",
+newPlaylist:"Nueva lista",playlistName:"Nombre de la lista",createPlaylist:"➕ Crear lista",
+filmsCount:(n)=>n===1?"1 vídeo":n+" vídeos",openFolder:"Abrir carpeta",playFolder:"▶ Reproducir carpeta",
+rename:"Cambiar nombre",saveName:"Guardar nombre",deleteFolder:"🗑 Eliminar carpeta",deletePlaylist:"🗑 Eliminar lista",
+emptyFolders:"Aún no tienes carpetas.",emptyPlaylists:"Aún no tienes listas.",
+emptyPlaylist:"La lista está vacía. Añade vídeos en la edición del vídeo (✎) en la pestaña Vídeos.",
+playPlaylist:"▶ Reproducir lista",up:"⬆ Subir",down:"⬇ Bajar",remove:"Quitar",
+prev:"⏮ Anterior",next:"Siguiente ⏭",closeFilm:"✕ Cerrar vídeo",
+queue:"Cola de reproducción",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"Siguiente: "+t,
+playerHint:"Si el vídeo no empieza solo, pulsa el triángulo ▶ en el centro del vídeo. El siguiente vídeo de la cola empezará solo.",
+editHeading:"Editar vídeo",editTitleHint:"Un título vacío restaura el título de YouTube.",
+save:"Guardar",cancel:"Cancelar",users:"Usuarios",approve:"Aprobar",reject:"Rechazar",revoke:"Retirar acceso",
+statusPending:"pendiente",statusApproved:"aprobado",statusRejected:"rechazado",close:"Cerrar",
+added:"Vídeo añadido ✔",saved:"Guardado ✔",deleted:"Eliminado ✔",folderCreated:"Carpeta creada ✔",
+playlistCreated:"Lista creada ✔",addedToPlaylist:"Añadido a la lista ✔",
+badLink:"Esto no parece un enlace de vídeo de YouTube.",already:"Este vídeo ya está en la biblioteca.",
+previewOk:(a)=>"Autor: "+a,previewFail:"No se pudo obtener el título de YouTube; escribe el título tú mismo.",
+confirmDeleteFilm:(t)=>"¿Eliminar el vídeo «"+t+"» de la biblioteca?",
+confirmDeleteFolder:(t)=>"¿Eliminar la carpeta «"+t+"»? Los vídeos quedarán en la biblioteca sin carpeta.",
+confirmDeletePlaylist:(t)=>"¿Eliminar la lista «"+t+"»? Los vídeos quedarán en la biblioteca.",
+needName:"Escribe un nombre.",needLink:"Primero pega un enlace de YouTube.",loginError:"No se pudo iniciar sesión. Inténtalo de nuevo.",
+queueEnd:"Fin de la cola.",filtersActive:"Filtros activos: ",clearFilters:"Borrar filtros",addToggle:"Añadir",
+filterToggle:"Buscar y filtrar",playShort:"▶ Lista",shuffle:"Aleatorio",loop:"Repetir",
+privatePlaylist:"Lista privada",sharedPlaylist:"Lista compartida",sharedMembers:"Personas que pueden coeditar",
+sharedTestInfo:"Compartir listas funciona después de iniciar sesión con Google. En modo de prueba las listas son privadas y solo están en este dispositivo.",
+noApprovedUsers:"No hay otras personas aprobadas. El administrador debe aprobar primero la cuenta de esa persona.",
+owner:"Propietario",coeditors:"Coeditan",nobody:"nadie todavía",you:"Tú",
+membersBtn:"Personas",saveMembers:"Guardar personas",leaveShared:"Salir",showPlaylist:"Mostrar vídeos de la lista",hidePlaylist:"Ocultar vídeos de la lista",
+confirmLeaveShared:(t)=>"¿Salir de la lista compartida «"+t+"»? Ya no la verás.",
+confirmDeleteShared:(t)=>"¿Eliminar la lista compartida «"+t+"» para todos?",
+sharedLeft:"Has salido de la lista ✔",sharedAlready:"Este vídeo ya está en esta lista.",
+genericError:"Algo salió mal. Inténtalo de nuevo.",
+permissionError:"Sin acceso a estos datos. Actualiza la página o inicia sesión de nuevo."},
+de:{appTitle:"Moje filmy",logout:"Abmelden",loginText:"Melde dich mit deinem Google-Konto an, um deine Videobibliothek zu sehen.",
+loginBtn:"Mit Google anmelden",pending:"Dein Konto wartet auf Freigabe.",
+pending2:"Der Administrator muss deinen Zugang freigeben. Danach öffnet sich die Bibliothek von selbst.",
+rejected:"Der Administrator hat dieses Konto nicht freigegeben.",testBanner:"TESTMODUS — Daten nur auf diesem Gerät.",
+tabFilms:"Videos",tabFolders:"Ordner",tabPlaylists:"Playlists",addHeading:"Video hinzufügen",
+urlLabel:"YouTube-Link",urlPh:"Link einfügen, z. B. https://youtu.be/…",previewBtn:"Titel von YouTube holen",
+titleLabel:"Titel (kannst du ändern)",categoryLabel:"Kategorie",folderLabel:"Ordner",playlistLabel:"Playlist",
+addBtn:"➕ Video hinzufügen",filterHeading:"Suchen und sortieren",searchLabel:"Nach Titel suchen",
+sortLabel:"Sortieren nach",dirLabel:"Reihenfolge",sortDate:"Hinzugefügt am",sortTitle:"Titel",sortAuthor:"Autor",
+sortCategory:"Kategorie",sortFolder:"Ordner",filterCategory:"Kategorie",filterAuthor:"Autor",filterFolder:"Ordner",
+all:"Alle",allFolders:"Alle Ordner",noFolder:"— kein Ordner —",noPlaylist:"— keine Playlist —",
+showing:(a,b)=>a+" von "+b+" Videos werden gezeigt.",playList:(n)=>"▶ Diese Liste von Anfang an abspielen ("+n+")",
+emptyFilms:"Keine Videos. Tippe oben auf ➕ und füge einen YouTube-Link ein.",
+emptyFiltered:"Kein Video passt zu den Filtern.",play:"▶ Hier abspielen — Vollbild",edit:"✏️ Bearbeiten",
+deleteFilm:"🗑 Video löschen",channel:"Kanal",removeFromPlaylist:"Aus Playlist entfernen",
+newFolder:"Neuer Ordner",folderName:"Ordnername",createFolder:"➕ Ordner erstellen",
+newPlaylist:"Neue Playlist",playlistName:"Playlistname",createPlaylist:"➕ Playlist erstellen",
+filmsCount:(n)=>n===1?"1 Video":n+" Videos",openFolder:"Ordner öffnen",playFolder:"▶ Ordner abspielen",
+rename:"Umbenennen",saveName:"Namen speichern",deleteFolder:"🗑 Ordner löschen",deletePlaylist:"🗑 Playlist löschen",
+emptyFolders:"Du hast noch keine Ordner.",emptyPlaylists:"Du hast noch keine Playlists.",
+emptyPlaylist:"Die Playlist ist leer. Videos fügst du in der Video-Bearbeitung (✎) im Tab Videos hinzu.",
+playPlaylist:"▶ Playlist abspielen",up:"⬆ Nach oben",down:"⬇ Nach unten",remove:"Entfernen",
+prev:"⏮ Zurück",next:"Weiter ⏭",closeFilm:"✕ Video schließen",
+queue:"Wiedergabeliste",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"Als Nächstes: "+t,
+playerHint:"Wenn das Video nicht von selbst startet, tippe auf das Dreieck ▶ in der Mitte des Videos. Das nächste Video startet automatisch.",
+editHeading:"Video bearbeiten",editTitleHint:"Ein leerer Titel stellt den YouTube-Titel wieder her.",
+save:"Speichern",cancel:"Abbrechen",users:"Benutzer",approve:"Freigeben",reject:"Ablehnen",revoke:"Zugang entziehen",
+statusPending:"wartet",statusApproved:"freigegeben",statusRejected:"abgelehnt",close:"Schließen",
+added:"Video hinzugefügt ✔",saved:"Gespeichert ✔",deleted:"Gelöscht ✔",folderCreated:"Ordner erstellt ✔",
+playlistCreated:"Playlist erstellt ✔",addedToPlaylist:"Zur Playlist hinzugefügt ✔",
+badLink:"Das sieht nicht nach einem YouTube-Videolink aus.",already:"Dieses Video ist schon in der Bibliothek.",
+previewOk:(a)=>"Autor: "+a,previewFail:"Titel konnte nicht von YouTube geholt werden — gib den Titel selbst ein.",
+confirmDeleteFilm:(t)=>"Video „"+t+"“ aus der Bibliothek löschen?",
+confirmDeleteFolder:(t)=>"Ordner „"+t+"“ löschen? Die Videos bleiben ohne Ordner in der Bibliothek.",
+confirmDeletePlaylist:(t)=>"Playlist „"+t+"“ löschen? Die Videos bleiben in der Bibliothek.",
+needName:"Gib einen Namen ein.",needLink:"Füge zuerst einen YouTube-Link ein.",loginError:"Anmeldung fehlgeschlagen. Bitte versuch es noch einmal.",
+queueEnd:"Ende der Wiedergabeliste.",filtersActive:"Aktive Filter: ",clearFilters:"Filter löschen",addToggle:"Hinzufügen",
+filterToggle:"Suchen und filtern",playShort:"▶ Liste",shuffle:"Zufällig",loop:"Wiederholen",
+privatePlaylist:"Private Playlist",sharedPlaylist:"Gemeinsame Playlist",sharedMembers:"Personen, die mitbearbeiten können",
+sharedTestInfo:"Playlists teilen geht nach der Anmeldung mit Google. Im Testmodus sind Playlists privat und nur auf diesem Gerät.",
+noApprovedUsers:"Es gibt keine weiteren freigegebenen Personen. Der Administrator muss das Konto dieser Person zuerst freigeben.",
+owner:"Eigentümer",coeditors:"Bearbeiten mit",nobody:"noch niemand",you:"Du",
+membersBtn:"Personen",saveMembers:"Personen speichern",leaveShared:"Verlassen",showPlaylist:"Videos der Playlist zeigen",hidePlaylist:"Videos der Playlist ausblenden",
+confirmLeaveShared:(t)=>"Gemeinsame Playlist „"+t+"“ verlassen? Du wirst sie nicht mehr sehen.",
+confirmDeleteShared:(t)=>"Gemeinsame Playlist „"+t+"“ für alle löschen?",
+sharedLeft:"Playlist verlassen ✔",sharedAlready:"Dieses Video ist schon in dieser Playlist.",
+genericError:"Etwas ist schiefgegangen. Bitte versuch es noch einmal.",
+permissionError:"Kein Zugriff auf diese Daten. Lade die Seite neu oder melde dich noch einmal an."},
+fr:{appTitle:"Moje filmy",logout:"Se déconnecter",loginText:"Connecte-toi avec ton compte Google pour voir ta bibliothèque de vidéos.",
+loginBtn:"Se connecter avec Google",pending:"Ton compte attend une approbation.",
+pending2:"L'administrateur doit approuver ton accès. Ensuite, la bibliothèque s'ouvrira toute seule.",
+rejected:"L'administrateur n'a pas approuvé ce compte.",testBanner:"MODE TEST — données uniquement sur cet appareil.",
+tabFilms:"Vidéos",tabFolders:"Dossiers",tabPlaylists:"Playlists",addHeading:"Ajouter une vidéo",
+urlLabel:"Lien YouTube",urlPh:"Colle un lien, p. ex. https://youtu.be/…",previewBtn:"Récupérer le titre depuis YouTube",
+titleLabel:"Titre (tu peux le changer)",categoryLabel:"Catégorie",folderLabel:"Dossier",playlistLabel:"Playlist",
+addBtn:"➕ Ajouter la vidéo",filterHeading:"Rechercher et trier",searchLabel:"Rechercher par titre",
+sortLabel:"Trier par",dirLabel:"Ordre",sortDate:"Date d'ajout",sortTitle:"Titre",sortAuthor:"Auteur",
+sortCategory:"Catégorie",sortFolder:"Dossier",filterCategory:"Catégorie",filterAuthor:"Auteur",filterFolder:"Dossier",
+all:"Tous",allFolders:"Tous les dossiers",noFolder:"— sans dossier —",noPlaylist:"— sans playlist —",
+showing:(a,b)=>a+" vidéos sur "+b+" affichées.",playList:(n)=>"▶ Lire cette liste depuis le début ("+n+")",
+emptyFilms:"Aucune vidéo. Appuie sur ➕ en haut et colle un lien YouTube.",
+emptyFiltered:"Aucune vidéo ne correspond aux filtres.",play:"▶ Lire ici — plein écran",edit:"✏️ Modifier",
+deleteFilm:"🗑 Supprimer la vidéo",channel:"Chaîne",removeFromPlaylist:"Retirer de la playlist",
+newFolder:"Nouveau dossier",folderName:"Nom du dossier",createFolder:"➕ Créer le dossier",
+newPlaylist:"Nouvelle playlist",playlistName:"Nom de la playlist",createPlaylist:"➕ Créer la playlist",
+filmsCount:(n)=>n===1?"1 vidéo":n+" vidéos",openFolder:"Ouvrir le dossier",playFolder:"▶ Lire le dossier",
+rename:"Renommer",saveName:"Enregistrer le nom",deleteFolder:"🗑 Supprimer le dossier",deletePlaylist:"🗑 Supprimer la playlist",
+emptyFolders:"Tu n'as pas encore de dossiers.",emptyPlaylists:"Tu n'as pas encore de playlists.",
+emptyPlaylist:"La playlist est vide. Ajoute des vidéos dans la modification de la vidéo (✎), onglet Vidéos.",
+playPlaylist:"▶ Lire la playlist",up:"⬆ Monter",down:"⬇ Descendre",remove:"Retirer",
+prev:"⏮ Précédent",next:"Suivant ⏭",closeFilm:"✕ Fermer la vidéo",
+queue:"File de lecture",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"Suivant : "+t,
+playerHint:"Si la vidéo ne démarre pas toute seule, appuie sur le triangle ▶ au centre de la vidéo. La vidéo suivante démarrera automatiquement.",
+editHeading:"Modifier la vidéo",editTitleHint:"Un titre vide restaure le titre YouTube.",
+save:"Enregistrer",cancel:"Annuler",users:"Utilisateurs",approve:"Approuver",reject:"Refuser",revoke:"Retirer l'accès",
+statusPending:"en attente",statusApproved:"approuvé",statusRejected:"refusé",close:"Fermer",
+added:"Vidéo ajoutée ✔",saved:"Enregistré ✔",deleted:"Supprimé ✔",folderCreated:"Dossier créé ✔",
+playlistCreated:"Playlist créée ✔",addedToPlaylist:"Ajouté à la playlist ✔",
+badLink:"Cela ne ressemble pas à un lien de vidéo YouTube.",already:"Cette vidéo est déjà dans la bibliothèque.",
+previewOk:(a)=>"Auteur : "+a,previewFail:"Impossible de récupérer le titre depuis YouTube — saisis le titre toi-même.",
+confirmDeleteFilm:(t)=>"Supprimer la vidéo « "+t+" » de la bibliothèque ?",
+confirmDeleteFolder:(t)=>"Supprimer le dossier « "+t+" » ? Les vidéos resteront dans la bibliothèque sans dossier.",
+confirmDeletePlaylist:(t)=>"Supprimer la playlist « "+t+" » ? Les vidéos resteront dans la bibliothèque.",
+needName:"Saisis un nom.",needLink:"Colle d'abord un lien YouTube.",loginError:"La connexion a échoué. Réessaie.",
+queueEnd:"Fin de la file.",filtersActive:"Filtres actifs : ",clearFilters:"Effacer les filtres",addToggle:"Ajouter",
+filterToggle:"Rechercher et filtrer",playShort:"▶ Liste",shuffle:"Aléatoire",loop:"Répéter",
+privatePlaylist:"Playlist privée",sharedPlaylist:"Playlist partagée",sharedMembers:"Personnes pouvant co-éditer",
+sharedTestInfo:"Le partage de playlists fonctionne après la connexion avec Google. En mode test, les playlists sont privées et uniquement sur cet appareil.",
+noApprovedUsers:"Il n'y a pas d'autres personnes approuvées. L'administrateur doit d'abord approuver le compte de cette personne.",
+owner:"Propriétaire",coeditors:"Co-éditent",nobody:"personne pour l'instant",you:"Toi",
+membersBtn:"Personnes",saveMembers:"Enregistrer les personnes",leaveShared:"Quitter",showPlaylist:"Afficher les vidéos de la playlist",hidePlaylist:"Masquer les vidéos de la playlist",
+confirmLeaveShared:(t)=>"Quitter la playlist partagée « "+t+" » ? Tu ne la verras plus.",
+confirmDeleteShared:(t)=>"Supprimer la playlist partagée « "+t+" » pour tout le monde ?",
+sharedLeft:"Playlist quittée ✔",sharedAlready:"Cette vidéo est déjà dans cette playlist.",
+genericError:"Quelque chose s'est mal passé. Réessaie.",
+permissionError:"Pas d'accès à ces données. Actualise la page ou reconnecte-toi."},
+pt:{appTitle:"Moje filmy",logout:"Sair",loginText:"Entre com sua conta do Google para ver sua biblioteca de vídeos.",
+loginBtn:"Entrar com o Google",pending:"Sua conta está aguardando aprovação.",
+pending2:"O administrador precisa aprovar seu acesso. Depois disso, a biblioteca abrirá sozinha.",
+rejected:"O administrador não aprovou esta conta.",testBanner:"MODO DE TESTE — dados apenas neste aparelho.",
+tabFilms:"Vídeos",tabFolders:"Pastas",tabPlaylists:"Playlists",addHeading:"Adicionar vídeo",
+urlLabel:"Link do YouTube",urlPh:"Cole um link, ex. https://youtu.be/…",previewBtn:"Pegar título do YouTube",
+titleLabel:"Título (você pode mudar)",categoryLabel:"Categoria",folderLabel:"Pasta",playlistLabel:"Playlist",
+addBtn:"➕ Adicionar vídeo",filterHeading:"Buscar e ordenar",searchLabel:"Buscar pelo título",
+sortLabel:"Ordenar por",dirLabel:"Ordem",sortDate:"Data de adição",sortTitle:"Título",sortAuthor:"Autor",
+sortCategory:"Categoria",sortFolder:"Pasta",filterCategory:"Categoria",filterAuthor:"Autor",filterFolder:"Pasta",
+all:"Todos",allFolders:"Todas as pastas",noFolder:"— sem pasta —",noPlaylist:"— sem playlist —",
+showing:(a,b)=>"Mostrando "+a+" de "+b+" vídeos.",playList:(n)=>"▶ Reproduzir esta lista do início ("+n+")",
+emptyFilms:"Nenhum vídeo. Toque em ➕ no topo e cole um link do YouTube.",
+emptyFiltered:"Nenhum vídeo combina com os filtros.",play:"▶ Reproduzir aqui — tela cheia",edit:"✏️ Editar",
+deleteFilm:"🗑 Excluir vídeo",channel:"Canal",removeFromPlaylist:"Remover da playlist",
+newFolder:"Nova pasta",folderName:"Nome da pasta",createFolder:"➕ Criar pasta",
+newPlaylist:"Nova playlist",playlistName:"Nome da playlist",createPlaylist:"➕ Criar playlist",
+filmsCount:(n)=>n===1?"1 vídeo":n+" vídeos",openFolder:"Abrir pasta",playFolder:"▶ Reproduzir pasta",
+rename:"Renomear",saveName:"Salvar nome",deleteFolder:"🗑 Excluir pasta",deletePlaylist:"🗑 Excluir playlist",
+emptyFolders:"Você ainda não tem pastas.",emptyPlaylists:"Você ainda não tem playlists.",
+emptyPlaylist:"A playlist está vazia. Adicione vídeos na edição do vídeo (✎), na aba Vídeos.",
+playPlaylist:"▶ Reproduzir playlist",up:"⬆ Subir",down:"⬇ Descer",remove:"Remover",
+prev:"⏮ Anterior",next:"Próximo ⏭",closeFilm:"✕ Fechar vídeo",
+queue:"Fila de reprodução",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"Próximo: "+t,
+playerHint:"Se o vídeo não começar sozinho, toque no triângulo ▶ no meio do vídeo. O próximo vídeo da fila começará sozinho.",
+editHeading:"Editar vídeo",editTitleHint:"Um título vazio restaura o título do YouTube.",
+save:"Salvar",cancel:"Cancelar",users:"Usuários",approve:"Aprovar",reject:"Recusar",revoke:"Retirar acesso",
+statusPending:"aguardando",statusApproved:"aprovado",statusRejected:"recusado",close:"Fechar",
+added:"Vídeo adicionado ✔",saved:"Salvo ✔",deleted:"Excluído ✔",folderCreated:"Pasta criada ✔",
+playlistCreated:"Playlist criada ✔",addedToPlaylist:"Adicionado à playlist ✔",
+badLink:"Isso não parece um link de vídeo do YouTube.",already:"Este vídeo já está na biblioteca.",
+previewOk:(a)=>"Autor: "+a,previewFail:"Não foi possível pegar o título do YouTube — digite o título você mesmo.",
+confirmDeleteFilm:(t)=>"Excluir o vídeo “"+t+"” da biblioteca?",
+confirmDeleteFolder:(t)=>"Excluir a pasta “"+t+"”? Os vídeos ficarão na biblioteca sem pasta.",
+confirmDeletePlaylist:(t)=>"Excluir a playlist “"+t+"”? Os vídeos ficarão na biblioteca.",
+needName:"Digite um nome.",needLink:"Primeiro cole um link do YouTube.",loginError:"Não foi possível entrar. Tente de novo.",
+queueEnd:"Fim da fila.",filtersActive:"Filtros ativos: ",clearFilters:"Limpar filtros",addToggle:"Adicionar",
+filterToggle:"Buscar e filtrar",playShort:"▶ Lista",shuffle:"Aleatório",loop:"Repetir",
+privatePlaylist:"Playlist privada",sharedPlaylist:"Playlist compartilhada",sharedMembers:"Pessoas que podem coeditar",
+sharedTestInfo:"Compartilhar playlists funciona depois de entrar com o Google. No modo de teste, as playlists são privadas e ficam só neste aparelho.",
+noApprovedUsers:"Não há outras pessoas aprovadas. O administrador precisa aprovar primeiro a conta dessa pessoa.",
+owner:"Dono",coeditors:"Coeditam",nobody:"ninguém ainda",you:"Você",
+membersBtn:"Pessoas",saveMembers:"Salvar pessoas",leaveShared:"Sair",showPlaylist:"Mostrar vídeos da playlist",hidePlaylist:"Ocultar vídeos da playlist",
+confirmLeaveShared:(t)=>"Sair da playlist compartilhada “"+t+"”? Você não a verá mais.",
+confirmDeleteShared:(t)=>"Excluir a playlist compartilhada “"+t+"” para todos?",
+sharedLeft:"Você saiu da playlist ✔",sharedAlready:"Este vídeo já está nesta playlist.",
+genericError:"Algo deu errado. Tente de novo.",
+permissionError:"Sem acesso a estes dados. Atualize a página ou entre de novo."}
+});
 const T = STR[LANG];
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -802,7 +1009,7 @@ function renderFolders(){
     return '<div class="listitem"><div class="name">📁 '+esc(f.name)+'</div>'
     +'<div class="meta">'+esc(T.filmsCount(n))+"</div>"
     +'<div class="actions">'
-    +'<button type="button" class="btn-red" data-fact="play" data-id="'+esc(f.id)+'" '+(n?"":"disabled")+">▶</button>"
+    +'<button type="button" class="btn-red" data-fact="play" data-id="'+esc(f.id)+'" '+(n?"":"disabled")+' aria-label="'+esc(T.playFolder)+'" title="'+esc(T.playFolder)+'">▶</button>'
     +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'" aria-label="'+esc(T.shuffle)+'" title="'+esc(T.shuffle)+'">🔀</button>'
     +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'" aria-label="'+esc(T.loop)+'" title="'+esc(T.loop)+'">🔁</button>'
     +'<button type="button" data-fact="open" data-id="'+esc(f.id)+'">'+esc(T.openFolder)+"</button>"
@@ -1021,9 +1228,9 @@ function renderPlaylists(){
       +(p.items.length?p.items.map((v,i)=>
         '<div class="plitem"><div class="t">'+(i+1)+". "+esc(v.title)
         +(v.author?'<br><span class="muted small">'+esc(v.author)+"</span>":"")+"</div>"
-        +'<button type="button" data-pact="playfrom" data-id="'+esc(p.id)+'" data-idx="'+i+'">▶</button>'
-        +'<button type="button" data-pact="up" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===0?"disabled":"")+">⬆</button>"
-        +'<button type="button" data-pact="down" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===p.items.length-1?"disabled":"")+">⬇</button>"
+        +'<button type="button" data-pact="playfrom" data-id="'+esc(p.id)+'" data-idx="'+i+'" aria-label="'+esc(T.play)+'" title="'+esc(T.play)+'">▶</button>'
+        +'<button type="button" data-pact="up" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===0?"disabled":"")+' aria-label="'+esc(T.up)+'" title="'+esc(T.up)+'">⬆</button>'
+        +'<button type="button" data-pact="down" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===p.items.length-1?"disabled":"")+' aria-label="'+esc(T.down)+'" title="'+esc(T.down)+'">⬇</button>'
         +'<button type="button" data-pact="remove" data-id="'+esc(p.id)+'" data-idx="'+i+'" aria-label="'+esc(T.remove)+'">✕</button>'
         +"</div>").join("")
         :'<p class="muted small" style="margin-top:8px">'+esc(T.emptyPlaylist)+"</p>")
@@ -1692,6 +1899,7 @@ function initFirebase(){
 function applyTexts(){
   document.title=T.appTitle;
   $("appTitle").textContent="🎬 "+T.appTitle;
+  $("bellBtn").title=T.users;$("bellBtn").setAttribute("aria-label",T.users);
   $("logoutBtn").title=T.logout;$("logoutBtn").setAttribute("aria-label",T.logout);
   $("addToggleBtn").title=T.addToggle;$("addToggleBtn").setAttribute("aria-label",T.addToggle);
   $("filterToggleBtn").title=T.filterToggle;$("filterToggleBtn").setAttribute("aria-label",T.filterToggle);
