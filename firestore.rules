@@ -7,10 +7,18 @@ rules_version = '2';
 // - Użytkownik nie może sam zmienić swojego statusu.
 // - Administrator listuje użytkowników i zmienia statusy
 //   (zatwierdzenie / odrzucenie / cofnięcie dostępu).
+// - Zatwierdzone osoby mogą czytać dokumenty users (nazwa/e-mail/status),
+//   bo lista zaakceptowanych osób jest potrzebna przy wyborze
+//   współedytorów wspólnej playlisty.
 // - Biblioteka (videos / folders / playlists) jest prywatna:
 //   dostęp ma tylko jej zatwierdzony właściciel. Administrator
 //   widzi tylko własną bibliotekę, cudzych nie widzi.
-// - Wszystko poza kolekcją users jest zamknięte.
+// - Wspólne playlisty (sharedPlaylists): właściciel udostępnia je
+//   wybranym zatwierdzonym osobom (memberUids), które współedytują
+//   nazwę i pozycje. Skład zmienia tylko właściciel; współedytor może
+//   jedynie opuścić playlistę (usunąć własny uid z memberUids).
+//   Pozycje to samodzielne {videoId, title, author}.
+// - Wszystko poza users i sharedPlaylists jest zamknięte.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -29,12 +37,16 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/users/$(uid))
         && get(/databases/$(database)/documents/users/$(uid)).data.status == 'approved';
     }
+    function iAmApproved() {
+      return signedIn() && isApproved(request.auth.uid);
+    }
 
     match /users/{uid} {
       // Własny dokument widzi właściciel; wszystkie widzi administrator
-      // (panel użytkowników i dzwonek z liczbą oczekujących).
-      allow get: if isOwner(uid) || isAdmin();
-      allow list: if isAdmin();
+      // (panel użytkowników) oraz zatwierdzone osoby (lista do wyboru
+      // współedytorów wspólnej playlisty: nazwa, e-mail, status).
+      allow get: if isOwner(uid) || isAdmin() || iAmApproved();
+      allow list: if isAdmin() || iAmApproved();
 
       // Pierwsze logowanie: własny dokument, e-mail zgodny z kontem,
       // status pending — administrator od razu approved.
@@ -44,6 +56,7 @@ service cloud.firestore {
 
       // Właściciel może aktualizować profil (np. lastSeen, displayName),
       // ale nie status ani e-mail. Administrator zmienia tylko status.
+      // Nikt nie zmienia cudzego statusu poza administratorem.
       allow update: if
         (isOwner(uid)
           && request.resource.data.status == resource.data.status
@@ -63,6 +76,67 @@ service cloud.firestore {
       match /playlists/{playlistId} {
         allow read, write: if isOwner(uid) && isApproved(uid);
       }
+    }
+
+    match /sharedPlaylists/{playlistId} {
+      function isPlaylistOwner() {
+        return signedIn() && resource.data.ownerUid == request.auth.uid;
+      }
+      function isMember() {
+        return signedIn() && request.auth.uid in resource.data.memberUids;
+      }
+      function ownerFieldsUnchanged() {
+        return request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.ownerEmail == resource.data.ownerEmail
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
+
+      // Czyta tylko zatwierdzony właściciel albo współedytor.
+      allow get, list: if iAmApproved() && (isPlaylistOwner() || isMember());
+
+      // Tworzy tylko zatwierdzona osoba, jako właściciel samego siebie;
+      // właściciel nie wpisuje siebie do memberUids.
+      allow create: if iAmApproved()
+        && request.resource.data.keys().hasOnly(
+             ['name', 'ownerUid', 'ownerEmail', 'memberUids', 'items',
+              'createdAt', 'updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerEmail == request.auth.token.email
+        && request.resource.data.memberUids is list
+        && !(request.auth.uid in request.resource.data.memberUids)
+        && request.resource.data.items is list
+        && request.resource.data.createdAt is number
+        && request.resource.data.updatedAt is number;
+
+      allow update: if iAmApproved() && ownerFieldsUnchanged() && (
+        // Właściciel: nazwa, pozycje i skład współedytorów.
+        (isPlaylistOwner()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['name', 'items', 'memberUids', 'updatedAt'])
+          && request.resource.data.memberUids is list
+          && !(resource.data.ownerUid in request.resource.data.memberUids)
+          && request.resource.data.items is list
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0)
+        // Współedytor: nazwa i pozycje, bez zmiany składu.
+        || (isMember()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['name', 'items', 'updatedAt'])
+          && request.resource.data.items is list
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0)
+        // Współedytor opuszcza playlistę: usuwa tylko własny uid.
+        || (isMember()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['memberUids', 'updatedAt'])
+          && request.resource.data.memberUids
+               == resource.data.memberUids.removeAll([request.auth.uid]))
+      );
+
+      // Usuwa tylko właściciel.
+      allow delete: if iAmApproved() && isPlaylistOwner();
     }
 
     // Reszta zamknięta.

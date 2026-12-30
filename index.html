@@ -18,6 +18,7 @@ button,input,select,textarea{font:inherit;color:var(--text)}
 button{cursor:pointer;border:2px solid var(--border);background:var(--panel2);border-radius:12px;padding:9px 14px;font-weight:700;min-height:48px}
 button:active{transform:scale(.98)}
 button:disabled{opacity:.35;cursor:default}
+button.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
 input,select{width:100%;background:#fff;color:#000;border:3px solid var(--border);border-radius:12px;padding:10px 12px;font-size:18px;min-height:50px}
 input::placeholder{color:#555}
 label{display:block;font-weight:700;margin:11px 0 4px;font-size:17px}
@@ -106,6 +107,13 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .modal .box{background:var(--panel);border:3px solid var(--border);border-radius:16px;padding:15px;max-width:760px;margin:16px auto}
 .userrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel2);border-radius:12px;padding:10px;margin:9px 0}
 .userrow .who{flex:1;min-width:190px;word-break:break-all}
+.sectionhead{display:flex;align-items:center;gap:8px;margin:16px 0 2px}
+.sectionhead h2{flex:1;margin:0}
+.memberpick{margin:6px 0}
+.memberpick label{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:11px;padding:10px 12px;margin:7px 0;font-size:17px;word-break:break-all}
+.memberpick input[type=checkbox]{width:30px;height:30px;min-height:30px;flex:none;accent-color:var(--yellow)}
+.sharedadd{margin-top:10px;border-top:2px solid var(--border);padding-top:4px}
+.sharedadd button{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -229,6 +237,7 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   </section>
 
   <section id="viewPlaylists" class="hidden">
+    <div class="sectionhead"><h2 id="myPlaylistsHeading"></h2></div>
     <div class="panel hidden" id="newPlaylistPanel">
       <h2 id="newPlaylistHeading"></h2>
       <label for="newPlaylistInput" id="newPlaylistLabel"></label>
@@ -236,6 +245,17 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       <button id="createPlaylistBtn" class="big btn-yellow" type="button"></button>
     </div>
     <div id="playlistList"></div>
+    <div class="sectionhead"><h2 id="sharedPlaylistsHeading"></h2>
+      <button id="newSharedToggleBtn" type="button" aria-expanded="false"></button></div>
+    <div class="panel hidden" id="newSharedPanel">
+      <h2 id="newSharedHeading"></h2>
+      <label for="newSharedInput" id="newSharedLabel"></label>
+      <input id="newSharedInput" type="text" autocomplete="off">
+      <label id="sharedMembersLabel"></label>
+      <div id="newSharedMembers" class="memberpick"></div>
+      <button id="createSharedBtn" class="big btn-yellow" type="button"></button>
+    </div>
+    <div id="sharedPlaylistList"></div>
   </section>
 </main>
 
@@ -439,6 +459,42 @@ playShort:"▶ 再生",shuffle:"シャッフル",emptyFilms:"動画がありま�
 Object.assign(STR.en,{testBanner:"TEST MODE — data only on this device.",
 filtersActive:"Active filters: ",clearFilters:"Clear filters",addToggle:"Add",filterToggle:"Search and filter",
 playShort:"▶ Play",shuffle:"Shuffle",emptyFilms:"No videos yet. Press ➕ at the top and paste a YouTube link."});
+Object.assign(STR.pl,{myPlaylists:"Moje playlisty",sharedPlaylists:"Wspólne playlisty",
+newShared:"➕ Nowa wspólna",newSharedHeading:"Nowa wspólna playlista",
+sharedMembers:"Osoby, które mogą współedytować",createShared:"➕ Utwórz wspólną playlistę",
+sharedTestInfo:"Wspólne playlisty działają po zalogowaniu kontem Google. W trybie testowym możesz korzystać tylko z własnych playlist na tym urządzeniu.",
+emptyShared:"Nie masz jeszcze wspólnych playlist.",noApprovedUsers:"Brak innych zaakceptowanych osób. Administrator musi najpierw zatwierdzić konto tej osoby.",
+owner:"Właściciel",coeditors:"Współedytują",nobody:"nikt jeszcze",you:"Ty",
+membersBtn:"👥 Osoby",saveMembers:"Zapisz osoby",leaveShared:"Opuść",
+confirmLeaveShared:(t)=>"Opuścić wspólną playlistę „"+t+"”? Nie będziesz jej już widzieć.",
+confirmDeleteShared:(t)=>"Usunąć wspólną playlistę „"+t+"” dla wszystkich?",
+sharedCreated:"Wspólna playlista utworzona ✔",sharedLeft:"Opuszczono playlistę ✔",
+addSharedFilm:"➕ Dodaj film do wspólnej playlisty",sharedAlready:"Ten film już jest na tej playliście.",
+emptySharedPlaylist:"Wspólna playlista jest pusta. Wklej link poniżej, aby dodać pierwszy film."});
+Object.assign(STR.ja,{myPlaylists:"自分のプレイリスト",sharedPlaylists:"共同プレイリスト",
+newShared:"➕ 新しい共同",newSharedHeading:"新しい共同プレイリスト",
+sharedMembers:"一緒に編集できる人",createShared:"➕ 共同プレイリストを作成",
+sharedTestInfo:"共同プレイリストはGoogleログイン後に使えます。テストモードではこの端末の自分のプレイリストだけ使えます。",
+emptyShared:"共同プレイリストはまだありません。",noApprovedUsers:"承認済みの他のユーザーがいません。まず管理者がそのアカウントを承認する必要があります。",
+owner:"所有者",coeditors:"共同編集",nobody:"まだ誰もいません",you:"あなた",
+membersBtn:"👥 メンバー",saveMembers:"メンバーを保存",leaveShared:"退出",
+confirmLeaveShared:(t)=>"共同プレイリスト「"+t+"」を退出しますか？表示されなくなります。",
+confirmDeleteShared:(t)=>"共同プレイリスト「"+t+"」を全員分削除しますか？",
+sharedCreated:"共同プレイリストを作成しました ✔",sharedLeft:"プレイリストを退出しました ✔",
+addSharedFilm:"➕ 共同プレイリストに動画を追加",sharedAlready:"この動画はすでにこのプレイリストにあります。",
+emptySharedPlaylist:"共同プレイリストは空です。下にリンクを貼って最初の動画を追加してください。"});
+Object.assign(STR.en,{myPlaylists:"My playlists",sharedPlaylists:"Shared playlists",
+newShared:"➕ New shared",newSharedHeading:"New shared playlist",
+sharedMembers:"People who can co-edit",createShared:"➕ Create shared playlist",
+sharedTestInfo:"Shared playlists work after signing in with Google. In test mode you can only use your own playlists on this device.",
+emptyShared:"You have no shared playlists yet.",noApprovedUsers:"There are no other approved people yet. The administrator must approve that person's account first.",
+owner:"Owner",coeditors:"Co-editors",nobody:"nobody yet",you:"You",
+membersBtn:"👥 People",saveMembers:"Save people",leaveShared:"Leave",
+confirmLeaveShared:(t)=>"Leave the shared playlist “"+t+"”? You will no longer see it.",
+confirmDeleteShared:(t)=>"Delete the shared playlist “"+t+"” for everyone?",
+sharedCreated:"Shared playlist created ✔",sharedLeft:"Left the playlist ✔",
+addSharedFilm:"➕ Add video to shared playlist",sharedAlready:"This video is already on this playlist.",
+emptySharedPlaylist:"This shared playlist is empty. Paste a link below to add the first video."});
 const T = STR[LANG];
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -450,6 +506,8 @@ function newId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():"
 /* ---------- Stan ---------- */
 const TEST_MODE = !FIREBASE_CONFIG;
 let videos=[], folders=[], playlists=[];
+let sharedPlaylists=[], approvedUsers=[];
+let sharedPreview={}, sharedPreviewTimers={};
 let currentUser=null, currentProfile=null, isAdmin=false;
 let previewData=null; // {videoId,title,author}
 /* Odtwarzanie losowe (🔀): ustawienie pamiętane na urządzeniu,
@@ -513,7 +571,22 @@ const store={
   async deletePlaylist(id){ if(TEST_MODE){playlists=playlists.filter(x=>x.id!==id);saveLocal();renderAll();return;}
     await userCol("playlists").doc(id).delete(); },
   async setPlaylistItems(id,items){ if(TEST_MODE){const p=playlists.find(x=>x.id===id);if(p)p.items=items;saveLocal();renderAll();return;}
-    await userCol("playlists").doc(id).update({items}); }
+    await userCol("playlists").doc(id).update({items}); },
+  /* Wspólne playlisty: osobna kolekcja, pozycje samodzielne
+     {videoId,title,author} — współedytor nie ma dostępu do cudzej
+     biblioteki, więc nie mogą to być ID dokumentów z users/{uid}. */
+  async addSharedPlaylist(name,memberUids){
+    const now=Date.now();
+    const data={name,ownerUid:currentUser.uid,ownerEmail:currentUser.email||"",
+      memberUids:memberUids.filter(u=>u!==currentUser.uid),items:[],
+      createdAt:now,updatedAt:now};
+    const ref=await db.collection("sharedPlaylists").add(data);
+    return Object.assign({id:ref.id},data); },
+  async updateSharedPlaylist(id,fields){
+    await db.collection("sharedPlaylists").doc(id)
+      .update(Object.assign({},fields,{updatedAt:Date.now()})); },
+  async deleteSharedPlaylist(id){
+    await db.collection("sharedPlaylists").doc(id).delete(); }
 };
 
 
@@ -699,7 +772,145 @@ function renderPlaylists(){
     +"</div>";
   }).join("");
 }
-function renderAll(){renderSelects();renderFilms();renderFolders();renderPlaylists();updateShuffleButtons();}
+
+/* ---------- Wspólne playlisty ---------- */
+function normalizeSharedItem(it){
+  if(!it||!it.videoId) return null;
+  return {videoId:String(it.videoId),title:String(it.title||it.videoId),
+    author:String(it.author||"")};
+}
+function normalizeShared(p){
+  return Object.assign({},p,{
+    memberUids:Array.isArray(p.memberUids)?p.memberUids:[],
+    items:(Array.isArray(p.items)?p.items:[]).map(normalizeSharedItem).filter(Boolean)});
+}
+function sharedItemFromPreview(preview,title){
+  return {videoId:preview.videoId,
+    title:(title||"").trim()||preview.title,author:preview.author||""};
+}
+function moveSharedItem(items,idx,dir){
+  const it=items.slice(), j=idx+dir;
+  if(idx<0||idx>=it.length||j<0||j>=it.length) return it;
+  [it[idx],it[j]]=[it[j],it[idx]];
+  return it;
+}
+function approvedOthers(){
+  return approvedUsers.filter(u=>!currentUser||u.uid!==currentUser.uid)
+    .sort((a,b)=>(a.displayName||a.email||"").localeCompare(b.displayName||b.email||"",LANG));
+}
+function userLabel(uid,email){
+  const u=approvedUsers.find(x=>x.uid===uid);
+  const name=(u&&u.displayName)||"";
+  const mail=(u&&u.email)||email||"";
+  let label=name&&mail?(name+" ("+mail+")"):(name||mail||uid);
+  if(currentUser&&uid===currentUser.uid) label+=" · "+T.you;
+  return label;
+}
+function memberPickerHtml(prefix,selected){
+  const others=approvedOthers();
+  if(others.length===0) return '<p class="muted small">'+esc(T.noApprovedUsers)+"</p>";
+  return others.map(u=>'<label><input type="checkbox" class="membercheck" data-prefix="'
+    +esc(prefix)+'" value="'+esc(u.uid)+'"'
+    +(selected.includes(u.uid)?" checked":"")+"><span>"
+    +esc(userLabel(u.uid,u.email))+"</span></label>").join("");
+}
+function selectedMembers(prefix){
+  return [...document.querySelectorAll('.membercheck[data-prefix="'+prefix+'"]:checked')]
+    .map(c=>c.value);
+}
+function captureSharedDrafts(){
+  const drafts={values:{},checks:{},openMembers:[]};
+  document.querySelectorAll("#sharedPlaylistList input[type=text],#sharedPlaylistList input[type=url]")
+    .forEach(i=>{if(i.id)drafts.values[i.id]=i.value;});
+  document.querySelectorAll(".membercheck").forEach(c=>{
+    const k=c.dataset.prefix;
+    if(!drafts.checks[k])drafts.checks[k]=[];
+    if(c.checked)drafts.checks[k].push(c.value);
+  });
+  document.querySelectorAll("[id^='spmembers-']").forEach(d=>{
+    if(!d.classList.contains("hidden"))drafts.openMembers.push(d.id);});
+  return drafts;
+}
+function renderSharedPlaylists(){
+  const box=$("sharedPlaylistList"); if(!box) return;
+  $("newSharedToggleBtn").classList.toggle("hidden",TEST_MODE);
+  if(TEST_MODE){
+    $("newSharedPanel").classList.add("hidden");
+    box.innerHTML='<div class="empty">'+esc(T.sharedTestInfo)+"</div>";
+    return;
+  }
+  const drafts=captureSharedDrafts();
+  const newSelected=drafts.checks["new"]||[];
+  $("newSharedMembers").innerHTML=memberPickerHtml("new",newSelected);
+  if(sharedPlaylists.length===0){
+    box.innerHTML='<div class="empty">'+esc(T.emptyShared)+"</div>";
+    return;
+  }
+  const sorted=sharedPlaylists.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  box.innerHTML=sorted.map(p=>{
+    const mine=currentUser&&p.ownerUid===currentUser.uid;
+    const co=p.memberUids.length
+      ?p.memberUids.map(u=>userLabel(u)).join(", "):T.nobody;
+    const membersOpen=drafts.openMembers.includes("spmembers-"+p.id);
+    const memberSelected=drafts.checks[p.id]||p.memberUids;
+    return '<div class="listitem"><div class="name">👥 '+esc(p.name)+'</div>'
+    +'<div class="meta">'+esc(T.filmsCount(p.items.length))+" · "
+      +esc(T.owner)+": "+esc(userLabel(p.ownerUid,p.ownerEmail))+"<br>"
+      +esc(T.coeditors)+": "+esc(co)+"</div>"
+    +'<div class="actions">'
+    +'<button type="button" class="btn-red" data-sact="play" data-id="'+esc(p.id)+'" '
+      +(p.items.length?"":"disabled")+">"+esc(T.playPlaylist)+"</button>"
+    +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'">🔀 '+esc(T.shuffle)+"</button>"
+    +(mine?'<button type="button" data-sact="members" data-id="'+esc(p.id)+'">'+esc(T.membersBtn)+"</button>"
+      +'<button type="button" data-sact="delete" data-id="'+esc(p.id)+'" aria-label="'+esc(T.deletePlaylist)+'">🗑</button>'
+      :'<button type="button" data-sact="leave" data-id="'+esc(p.id)+'">'+esc(T.leaveShared)+"</button>")
+    +"</div>"
+    +(mine?'<div id="spmembers-'+esc(p.id)+'" class="'+(membersOpen?"":"hidden")+'">'
+      +'<label>'+esc(T.sharedMembers)+'</label><div class="memberpick">'
+      +memberPickerHtml(p.id,memberSelected)+"</div>"
+      +'<button type="button" class="btn-yellow" data-sact="savemembers" data-id="'+esc(p.id)
+      +'" style="width:100%">'+esc(T.saveMembers)+"</button></div>":"")
+    +(p.items.length?p.items.map((v,i)=>
+      '<div class="plitem"><div class="t">'+(i+1)+". "+esc(v.title)
+      +(v.author?'<br><span class="muted small">'+esc(v.author)+"</span>":"")+"</div>"
+      +'<button type="button" data-sact="playfrom" data-id="'+esc(p.id)+'" data-idx="'+i+'">▶</button>'
+      +'<button type="button" data-sact="up" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===0?"disabled":"")+">⬆</button>"
+      +'<button type="button" data-sact="down" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===p.items.length-1?"disabled":"")+">⬇</button>"
+      +'<button type="button" data-sact="remove" data-id="'+esc(p.id)+'" data-idx="'+i+'" aria-label="'+esc(T.remove)+'">✕</button>'
+      +"</div>").join("")
+      :'<p class="muted small" style="margin-top:8px">'+esc(T.emptySharedPlaylist)+"</p>")
+    +'<div class="sharedadd">'
+    +'<label for="spurl-'+esc(p.id)+'">'+esc(T.urlLabel)+"</label>"
+    +'<input type="url" inputmode="url" autocomplete="off" class="shared-url" data-id="'+esc(p.id)
+      +'" id="spurl-'+esc(p.id)+'" placeholder="'+esc(T.urlPh)+'">'
+    +'<div class="muted small" id="spinfo-'+esc(p.id)+'" style="margin-top:5px"></div>'
+    +'<label for="sptitle-'+esc(p.id)+'">'+esc(T.titleLabel)+"</label>"
+    +'<input type="text" autocomplete="off" id="sptitle-'+esc(p.id)+'">'
+    +'<button type="button" class="btn-yellow" data-sact="addfilm" data-id="'+esc(p.id)+'">'
+      +esc(T.addSharedFilm)+"</button></div>"
+    +'<div class="row" style="margin-top:8px">'
+    +'<input type="text" id="spname-'+esc(p.id)+'" value="'+esc(p.name)+'" aria-label="'+esc(T.rename)+'">'
+    +'<button type="button" data-sact="rename" data-id="'+esc(p.id)+'" style="flex:none">'+esc(T.saveName)+"</button></div>"
+    +"</div>";
+  }).join("");
+  Object.entries(drafts.values).forEach(([id,val])=>{
+    const el=$(id); if(el&&val)el.value=val;});
+  updateShuffleButtons();
+}
+async function previewSharedFilm(id){
+  const urlEl=$("spurl-"+id); if(!urlEl) return null;
+  const url=urlEl.value.trim();
+  if(!parseVideoId(url)){sharedPreview[id]=null;return null;}
+  const p=await fetchPreview(url);
+  sharedPreview[id]=p;
+  const titleEl=$("sptitle-"+id), infoEl=$("spinfo-"+id);
+  if(p&&titleEl&&(!titleEl.value.trim()||titleEl.dataset.auto==="1")){
+    titleEl.value=p.title;titleEl.dataset.auto="1";}
+  if(infoEl)infoEl.textContent=p?(p.author?T.previewOk(p.author):T.previewFail):"";
+  return p;
+}
+
+function renderAll(){renderSelects();renderFilms();renderFolders();renderPlaylists();renderSharedPlaylists();updateShuffleButtons();}
 let currentTab="films";
 function showTab(name){
   currentTab=name;
@@ -1051,7 +1262,7 @@ function openEdit(v){
 }
 document.addEventListener("click",async e=>{
   const btn=e.target.closest("button,[data-act]"); if(!btn) return;
-  const act=btn.dataset.act, fact=btn.dataset.fact, pact=btn.dataset.pact;
+  const act=btn.dataset.act, fact=btn.dataset.fact, pact=btn.dataset.pact, sact=btn.dataset.sact;
   if(btn.dataset.shuffle!==undefined){setShuffle(!shuffleOn);return;}
   try{
     if(act){
@@ -1088,9 +1299,56 @@ document.addEventListener("click",async e=>{
         if(!name){toast(T.needName,true);return;} await store.renamePlaylist(p.id,name);toast(T.saved);}
       else if(pact==="delete"){if(confirm(T.confirmDeletePlaylist(p.name))){await store.deletePlaylist(p.id);toast(T.deleted);}}
     }
+    if(sact){
+      const p=sharedPlaylists.find(x=>x.id===btn.dataset.id); if(!p) return;
+      const idx=parseInt(btn.dataset.idx||"0",10);
+      if(sact==="play") openPlayer(p.items,0);
+      else if(sact==="playfrom") openPlayer(p.items,idx,true);
+      else if(sact==="up") await store.updateSharedPlaylist(p.id,{items:moveSharedItem(p.items,idx,-1)});
+      else if(sact==="down") await store.updateSharedPlaylist(p.id,{items:moveSharedItem(p.items,idx,1)});
+      else if(sact==="remove"){await store.updateSharedPlaylist(p.id,
+        {items:p.items.filter((_,i)=>i!==idx)});toast(T.deleted);}
+      else if(sact==="rename"){const name=$("spname-"+p.id).value.trim();
+        if(!name){toast(T.needName,true);return;}
+        await store.updateSharedPlaylist(p.id,{name});toast(T.saved);}
+      else if(sact==="members"){$("spmembers-"+p.id).classList.toggle("hidden");}
+      else if(sact==="savemembers"){await store.updateSharedPlaylist(p.id,
+        {memberUids:selectedMembers(p.id)});toast(T.saved);}
+      else if(sact==="leave"){if(confirm(T.confirmLeaveShared(p.name))){
+        await store.updateSharedPlaylist(p.id,
+          {memberUids:p.memberUids.filter(u=>u!==currentUser.uid)});toast(T.sharedLeft);}}
+      else if(sact==="delete"){if(confirm(T.confirmDeleteShared(p.name))){
+        await store.deleteSharedPlaylist(p.id);toast(T.deleted);}}
+      else if(sact==="addfilm"){
+        const url=$("spurl-"+p.id).value.trim();
+        if(!url){toast(T.needLink,true);return;}
+        if(!parseVideoId(url)){toast(T.badLink,true);return;}
+        let prev=sharedPreview[p.id];
+        if(!prev||prev.videoId!==parseVideoId(url)) prev=await previewSharedFilm(p.id);
+        if(!prev) return;
+        if(p.items.some(it=>it.videoId===prev.videoId)){toast(T.sharedAlready,true);return;}
+        const item=sharedItemFromPreview(prev,$("sptitle-"+p.id).value);
+        btn.disabled=true;
+        try{await store.updateSharedPlaylist(p.id,{items:p.items.concat(item)});
+          sharedPreview[p.id]=null;toast(T.added);}
+        finally{btn.disabled=false;}
+      }
+    }
     if(btn.dataset.qidx!==undefined&&btn.classList.contains("queueitem"))
       goToQueue(parseInt(btn.dataset.qidx,10));
   }catch(err){toast(String(err&&err.message||err),true);}
+});
+
+document.addEventListener("input",e=>{
+  const el=e.target;
+  if(el.classList&&el.classList.contains("shared-url")){
+    const id=el.dataset.id;
+    sharedPreview[id]=null;
+    clearTimeout(sharedPreviewTimers[id]);
+    if(parseVideoId(el.value))
+      sharedPreviewTimers[id]=setTimeout(()=>previewSharedFilm(id),600);
+  }
+  if(el.id&&el.id.startsWith("sptitle-")) el.dataset.auto="";
 });
 
 /* ---------- Logowanie i panel użytkowników ---------- */
@@ -1130,6 +1388,26 @@ function subscribeLibrary(){
   sub("videos",d=>{videos=d;});
   sub("folders",d=>{folders=d;});
   sub("playlists",d=>{playlists=d.map(p=>Object.assign({},p,{items:Array.isArray(p.items)?p.items:[]}));});
+  /* Lista zaakceptowanych osób do wyboru współedytorów. */
+  unsubscribers.push(db.collection("users").where("status","==","approved").onSnapshot(snap=>{
+    approvedUsers=snap.docs.map(d=>Object.assign({uid:d.id},d.data()));
+    renderSharedPlaylists();
+  },err=>toast(String(err&&err.message||err),true)));
+  /* Wspólne playlisty na żywo: osobno jako właściciel i jako
+     współedytor, wyniki łączone po id dokumentu. */
+  const sharedDocs={}, sharedSets={owner:new Set(),member:new Set()};
+  const applyShared=()=>{
+    const ids=new Set([...sharedSets.owner,...sharedSets.member]);
+    sharedPlaylists=[...ids].map(id=>sharedDocs[id]).filter(Boolean);
+    renderSharedPlaylists();};
+  const subShared=(query,tag)=>unsubscribers.push(query.onSnapshot(snap=>{
+    sharedSets[tag]=new Set(snap.docs.map(d=>d.id));
+    snap.docs.forEach(d=>{
+      sharedDocs[d.id]=normalizeShared(Object.assign({id:d.id},d.data()));});
+    applyShared();
+  },err=>toast(String(err&&err.message||err),true)));
+  subShared(db.collection("sharedPlaylists").where("ownerUid","==",currentUser.uid),"owner");
+  subShared(db.collection("sharedPlaylists").where("memberUids","array-contains",currentUser.uid),"member");
 }
 function initFirebase(){
   firebase.initializeApp(FIREBASE_CONFIG);
@@ -1138,6 +1416,7 @@ function initFirebase(){
   auth.onAuthStateChanged(async user=>{
     unsubscribers.forEach(u=>u());unsubscribers=[];
     currentUser=user;currentProfile=null;isAdmin=false;
+    sharedPlaylists=[];approvedUsers=[];
     if(!user){showScreen("login");return;}
     isAdmin=(user.email||"").toLowerCase()===ADMIN_EMAIL;
     $("userChip").textContent=user.email||"";
@@ -1208,6 +1487,13 @@ function applyTexts(){
   $("createFolderBtn").textContent=T.createFolder;
   $("newPlaylistHeading").textContent=T.newPlaylist;$("newPlaylistLabel").textContent=T.playlistName;
   $("createPlaylistBtn").textContent=T.createPlaylist;
+  $("myPlaylistsHeading").textContent=T.myPlaylists;
+  $("sharedPlaylistsHeading").textContent=T.sharedPlaylists;
+  $("newSharedToggleBtn").textContent=T.newShared;
+  $("newSharedHeading").textContent=T.newSharedHeading;
+  $("newSharedLabel").textContent=T.playlistName;
+  $("sharedMembersLabel").textContent=T.sharedMembers;
+  $("createSharedBtn").textContent=T.createShared;
   $("prevBtn").textContent=T.prev;$("nextBtn").textContent=T.next;
   $("closePlayerBtn").textContent=T.closeFilm;
   $("playerHint").textContent=T.playerHint;$("queueHeading").textContent=T.queue;
@@ -1274,6 +1560,23 @@ function bindEvents(){
     if(!name){toast(T.needName,true);return;}
     try{await store.addPlaylist(name);$("newPlaylistInput").value="";setPanel("newPlaylistPanel",false);toast(T.playlistCreated);}
     catch(e){toast(String(e&&e.message||e),true);}};
+  $("newSharedToggleBtn").onclick=()=>{
+    const panel=$("newSharedPanel");
+    const open=panel.classList.contains("hidden");
+    panel.classList.toggle("hidden",!open);
+    $("newSharedToggleBtn").classList.toggle("active",open);
+    $("newSharedToggleBtn").setAttribute("aria-expanded",open?"true":"false");
+    if(open) renderSharedPlaylists();
+  };
+  $("createSharedBtn").onclick=async()=>{
+    const name=$("newSharedInput").value.trim();
+    if(!name){toast(T.needName,true);return;}
+    try{await store.addSharedPlaylist(name,selectedMembers("new"));
+      $("newSharedInput").value="";
+      $("newSharedPanel").classList.add("hidden");
+      $("newSharedToggleBtn").classList.remove("active");
+      toast(T.sharedCreated);}
+    catch(e){toast(String(e&&e.message||e),true);}};
   $("prevBtn").onclick=()=>{if(queueIndex>0)goToQueue(queueIndex-1);};
   $("nextBtn").onclick=()=>{if(queueIndex<queue.length-1)goToQueue(queueIndex+1);};
   $("closePlayerBtn").onclick=closePlayer;
@@ -1304,6 +1607,7 @@ function bindEvents(){
       await renderUsersPanel();toast(T.saved);}
     catch(err){toast(String(err&&err.message||err),true);}});
 }
+window.__mojeFilmyLogic={normalizeShared,sharedItemFromPreview,moveSharedItem,parseVideoId};
 applyTexts();
 bindEvents();
 showTab("films");

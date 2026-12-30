@@ -21,10 +21,20 @@ Adres docelowy: **https://dariuszt007.github.io/moje-filmy/**
 - Foldery i playlisty: tworzenie, zmiana nazwy, usuwanie; kolejność
   w playliście strzałkami w górę/w dół; dodawanie i usuwanie filmu
   z playlisty.
+- **Wspólne playlisty**: na zakładce Playlisty, w sekcji „Wspólne
+  playlisty”, możesz utworzyć playlistę i wybrać z listy zaakceptowanych
+  osób, kto może ją współedytować. Współedytorzy widzą ją u siebie,
+  mogą odtwarzać (w kolejności albo losowo 🔀), dodawać filmy
+  wklejając link z YouTube, usuwać pozycje, zmieniać kolejność
+  i nazwę oraz opuścić playlistę. Właściciel zmienia skład
+  współedytorów i może usunąć playlistę dla wszystkich. Zmiany
+  pojawiają się u innych na żywo. Przy playliście widać właściciela
+  i współedytorów.
 - Odtwarzacz na tej samej stronie (bez otwierania youtube.com):
-  przyciski Poprzedni / Następny / Zamknij / Pełny ekran, kolejka pod
-  filmem, następny film z kolejki startuje sam. W poziomie film wypełnia
-  cały widok.
+  przyciski Poprzedni / Następny / Zamknij, kolejka pod filmem,
+  następny film z kolejki startuje sam, pełny ekran utrzymuje się
+  przy przejściu do następnego filmu. Odtwarzanie w kolejności albo
+  losowo (🔀). W poziomie film wypełnia cały widok.
 - Interfejs po polsku, japońsku albo angielsku — automatycznie według
   języka przeglądarki.
 
@@ -39,7 +49,8 @@ Adres docelowy: **https://dariuszt007.github.io/moje-filmy/**
   dostęp.
 - Każda zatwierdzona osoba ma **własną, osobną bibliotekę**. Nikt nie
   widzi cudzej biblioteki — administrator też nie; administrator tylko
-  zatwierdza konta.
+  zatwierdza konta. Wyjątkiem są wspólne playlisty, które właściciel
+  sam udostępnia wybranym zaakceptowanym osobom do współedycji.
 
 ## Tryb testowy (bez Firebase)
 
@@ -48,7 +59,9 @@ w **trybie testowym**: bez logowania, filmy zapisują się tylko w pamięci
 tej przeglądarki na tym urządzeniu (localStorage), a na górze widać
 wyraźny baner o trybie testowym. Dzięki temu można od razu przetestować
 odtwarzanie, np. w Safari na iPhonie. Po wpisaniu prawdziwego configu
-tryb testowy znika i działa pełne logowanie z bazą Firestore.
+tryb testowy znika i działa pełne logowanie z bazą Firestore. Wspólne
+playlisty w trybie testowym nie działają — sekcja pokazuje tylko
+informację, że są dostępne po zalogowaniu kontem Google.
 
 ## Konfiguracja Firebase (krok po kroku)
 
@@ -82,12 +95,25 @@ tryb testowy znika i działa pełne logowanie z bazą Firestore.
 - `users/{uid}/folders/{id}` — `name`.
 - `users/{uid}/playlists/{id}` — `name`, `items` (tablica id filmów
   w kolejności odtwarzania).
+- `sharedPlaylists/{id}` — wspólna playlista: `name`, `ownerUid`,
+  `ownerEmail`, `memberUids` (uid współedytorów, bez właściciela),
+  `items` (tablica samodzielnych pozycji `{videoId, title, author}` —
+  nie id dokumentów z cudzej biblioteki, bo współedytor nie ma do niej
+  dostępu), `createdAt`, `updatedAt`.
 
 Reguły dostępu są w pliku `firestore.rules`: użytkownik tworzy własny
 dokument tylko jako `pending` (administrator jako `approved`), nie może
 sam zmienić statusu, administrator listuje użytkowników i zmienia
 statusy, a podkolekcje biblioteki widzi i zmienia tylko ich zatwierdzony
-właściciel. Wszystko poza kolekcją `users` jest zamknięte.
+właściciel. Zatwierdzone osoby mogą czytać dokumenty `users`
+(nazwa/e-mail/status), bo lista zaakceptowanych osób służy do wyboru
+współedytorów. Wspólną playlistę czyta tylko jej zatwierdzony
+właściciel albo współedytor; tworzy ją zatwierdzona osoba jako
+właściciel samego siebie; nazwę i pozycje zmienia właściciel
+i współedytorzy, ale pola `ownerUid`/`ownerEmail` oraz skład
+(`memberUids`) zmienia tylko właściciel — współedytor może jedynie
+opuścić playlistę, usuwając własny uid. Usuwa tylko właściciel.
+Wszystko poza kolekcjami `users` i `sharedPlaylists` jest zamknięte.
 
 ## Pliki
 
