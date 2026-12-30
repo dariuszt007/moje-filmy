@@ -78,7 +78,8 @@ header.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflo
 #activeFilterInfo{color:var(--accent-text);font-weight:700;font-size:calc(16px * var(--font-scale));margin:4px 2px 0;cursor:pointer}
 .card{display:flex;gap:11px;background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:9px;margin:9px 0}
 .card img.thumb,.card .filethumb{width:138px;height:78px;flex:none;object-fit:cover;border-radius:9px;display:block;background:var(--thumb-bg);cursor:pointer}
-.card .filethumb{display:flex;align-items:center;justify-content:center;font-size:44px}
+.card .filethumb{display:flex;align-items:center;justify-content:center;font-size:44px;position:relative;overflow:hidden}
+.card .filethumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .card .body{flex:1;min-width:0}
 .card .title{font-size:calc(19px * var(--font-scale));font-weight:800;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;word-break:break-word}
 .card .meta{color:var(--muted);font-size:calc(15px * var(--font-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
@@ -1469,7 +1470,7 @@ function renderFilms(){
     const meta=[isFileVideo(v)?T.ownFile:v.author,v.category].filter(Boolean).join(" · ");
     return '<article class="card">'
     +(isFileVideo(v)
-      ?'<div class="filethumb" data-act="play" data-id="'+esc(v.id)+'" aria-hidden="true">🎬</div>'
+      ?'<div class="filethumb" data-act="play" data-id="'+esc(v.id)+'" data-vid="'+esc(v.videoId)+'" data-url="'+esc(v.url||"")+'" aria-hidden="true">🎬</div>'
       :'<img class="thumb" alt="" loading="lazy" data-act="play" data-id="'+esc(v.id)
         +'" src="https://i.ytimg.com/vi/'+esc(v.videoId)+'/hqdefault.jpg">')
     +'<div class="body">'
@@ -1489,6 +1490,155 @@ function renderFilms(){
       +'<button type="button" data-act="delete" data-id="'+esc(v.id)+'" aria-label="'+esc(T.deleteFilm)+'">🗑</button>')
     +"</div></div></article>";
   }).join("");
+  setupFileThumbs(box);
+}
+/* ---------- Miniaturki własnych plików (kadr z filmu) ---------- */
+/* Karta pliku własnego pokazuje prawdziwy kadr zamiast 🎬: ukryte
+   wideo przewija się do ~5 s, kadr trafia na canvas 320x180 i do
+   cache IndexedDB (klucz videoId+url), więc po odświeżeniu pokazuje
+   się od razu. Generowanie leniwe: tylko widoczne karty
+   (IntersectionObserver), najwyżej 2 równolegle. Błąd CORS albo
+   wczytania zostawia placeholder 🎬. Miniaturki NIE trafiają do
+   Firestore. */
+const thumbMemCache=new Map();   /* klucz -> data URL */
+const thumbFailed=new Set();     /* klucze, dla których kadr się nie udał */
+const thumbQueue=[];
+let thumbActive=0,thumbObserver=null,thumbDbPromise=null;
+function thumbKey(vid,url){return vid+"|"+url;}
+function applyThumb(el,dataUrl){
+  if(!el||!dataUrl)return;
+  el.innerHTML='<img alt="" src="'+dataUrl+'">';
+  el.dataset.thumbDone="1";
+}
+function thumbDb(){
+  if(thumbDbPromise)return thumbDbPromise;
+  thumbDbPromise=new Promise(resolve=>{
+    try{
+      if(typeof indexedDB==="undefined"){resolve(null);return;}
+      const req=indexedDB.open("moje-filmy-thumbs",1);
+      req.onupgradeneeded=()=>{
+        try{req.result.createObjectStore("thumbs");}catch(e){}};
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>resolve(null);
+      req.onblocked=()=>resolve(null);
+    }catch(e){resolve(null);}
+  });
+  return thumbDbPromise;
+}
+async function thumbCacheGet(key){
+  try{
+    const db=await thumbDb();if(!db)return null;
+    return await new Promise(resolve=>{
+      try{
+        const rq=db.transaction("thumbs","readonly")
+          .objectStore("thumbs").get(key);
+        rq.onsuccess=()=>resolve(
+          typeof rq.result==="string"&&rq.result?rq.result:null);
+        rq.onerror=()=>resolve(null);
+      }catch(e){resolve(null);}
+    });
+  }catch(e){return null;}
+}
+async function thumbCacheSet(key,dataUrl){
+  try{
+    const db=await thumbDb();if(!db)return;
+    db.transaction("thumbs","readwrite").objectStore("thumbs")
+      .put(dataUrl,key);
+  }catch(e){/* cache jest opcjonalny */}
+}
+function setupFileThumbs(root){
+  const els=root.querySelectorAll(".filethumb[data-url]");
+  els.forEach(el=>{
+    const url=el.dataset.url,vid=el.dataset.vid||"";
+    if(!url)return;
+    const key=thumbKey(vid,url);
+    if(thumbMemCache.has(key)){applyThumb(el,thumbMemCache.get(key));return;}
+    if(thumbFailed.has(key))return;
+    thumbCacheGet(key).then(cached=>{
+      if(cached){thumbMemCache.set(key,cached);applyThumb(el,cached);return;}
+      if(!el.isConnected||el.dataset.thumbDone)return;
+      observeThumb(el);
+    }).catch(()=>observeThumb(el));
+  });
+}
+function observeThumb(el){
+  if(typeof IntersectionObserver==="undefined"){enqueueThumb(el);return;}
+  if(!thumbObserver){
+    thumbObserver=new IntersectionObserver(entries=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){
+          thumbObserver.unobserve(en.target);
+          enqueueThumb(en.target);
+        }
+      });
+    },{rootMargin:"200px"});
+  }
+  thumbObserver.observe(el);
+}
+function enqueueThumb(el){
+  if(el.dataset.thumbQueued||el.dataset.thumbDone)return;
+  el.dataset.thumbQueued="1";
+  thumbQueue.push(el);
+  pumpThumbs();
+}
+function pumpThumbs(){
+  while(thumbActive<2&&thumbQueue.length){
+    const el=thumbQueue.shift();
+    thumbActive++;
+    generateThumb(el).catch(()=>{}).then(()=>{
+      thumbActive--;pumpThumbs();});
+  }
+}
+function generateThumb(el){
+  return new Promise(resolve=>{
+    const url=el.dataset.url,vid=el.dataset.vid||"";
+    const key=thumbKey(vid,url);
+    if(thumbMemCache.has(key)){applyThumb(el,thumbMemCache.get(key));resolve();return;}
+    let done=false;
+    const video=document.createElement("video");
+    const finish=ok=>{
+      if(done)return;done=true;
+      clearTimeout(timer);
+      try{video.removeAttribute("src");video.load();}catch(e){}
+      if(!ok)thumbFailed.add(key);
+      resolve();
+    };
+    const timer=setTimeout(()=>finish(false),20000);
+    video.muted=true;video.playsInline=true;
+    video.preload="metadata";video.crossOrigin="anonymous";
+    video.addEventListener("loadedmetadata",()=>{
+      const dur=video.duration;
+      let t=5;
+      if(isFinite(dur)&&dur>0)t=Math.min(5,dur*0.1);
+      t=Math.max(0.5,t);
+      if(isFinite(dur)&&dur>0)t=Math.min(t,Math.max(0,dur-0.1));
+      try{video.currentTime=t;}catch(e){finish(false);}
+    });
+    video.addEventListener("seeked",()=>{
+      try{
+        const canvas=document.createElement("canvas");
+        canvas.width=320;canvas.height=180;
+        const ctx=canvas.getContext("2d");
+        const vw=video.videoWidth,vh=video.videoHeight;
+        if(!vw||!vh){finish(false);return;}
+        /* cover: przytnij kadr do proporcji 16:9 */
+        const scale=Math.max(320/vw,180/vh);
+        const sw=320/scale,sh=180/scale;
+        ctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,320,180);
+        const dataUrl=canvas.toDataURL("image/jpeg",0.72);
+        thumbMemCache.set(key,dataUrl);
+        thumbCacheSet(key,dataUrl);
+        /* zastosuj też na innych kartach tego samego filmu */
+        document.querySelectorAll(".filethumb").forEach(other=>{
+          if(thumbKey(other.dataset.vid||"",other.dataset.url||"")===key)
+            applyThumb(other,dataUrl);
+        });
+        finish(true);
+      }catch(e){finish(false);} /* np. skażony canvas (CORS) */
+    });
+    video.addEventListener("error",()=>finish(false));
+    video.src=url;
+  });
 }
 /* ---------- Playlisty: jedna lista 🔒/👥 ---------- */
 function normalizePlaylistItem(it){
@@ -3525,6 +3675,9 @@ window.__mojeFilmyLogic={STR,LANG,normalizePlaylist,normalizePlaylistItem,playli
   setShuffle,setLoop,savePlaybackDefaults,applyPlaybackDefaults,accountSettings,
   parseFileLink,parseAnyLink,fileVideoId,isFileVideo,openPlayer,goToQueue,
   closePlayer,togglePip,pipSupported,addVideoFromForm,doPreview,
+  setupFileThumbs,generateThumb,thumbCacheGet,thumbCacheSet,thumbKey,
+  getThumbState:()=>({active:thumbActive,queued:thumbQueue.length,
+    cached:thumbMemCache.size,failed:thumbFailed.size}),
   getQueue:()=>({queue,queueIndex,playerVideoEl})};
 applyTexts();
 bindEvents();
