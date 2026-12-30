@@ -51,7 +51,7 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #countRow{display:flex;align-items:center;gap:10px;margin:8px 2px 2px;flex-wrap:wrap}
 #countInfo{flex:1;color:var(--muted);font-size:16px}
 #playListBtn{flex:none;min-height:46px;font-size:18px;padding:8px 14px}
-.shufflebtn,.loopbtn{flex:none;min-height:46px;font-size:17px;padding:8px 12px}
+.shufflebtn,.loopbtn{flex:none;min-height:46px;min-width:52px;font-size:22px;padding:8px 12px}
 .shufflebtn.active,.loopbtn.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
 #activeFilterInfo{color:var(--yellow);font-weight:700;font-size:16px;margin:4px 2px 0;cursor:pointer}
 .card{display:flex;gap:11px;background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:9px;margin:9px 0}
@@ -527,7 +527,7 @@ function updateShuffleButtons(){
   document.querySelectorAll(".shufflebtn").forEach(b=>{
     b.classList.toggle("active",shuffleOn);
     b.setAttribute("aria-pressed",shuffleOn?"true":"false");
-    b.textContent="🔀 "+T.shuffle;
+    b.textContent="🔀";b.setAttribute("aria-label",T.shuffle);b.title=T.shuffle;
   });
 }
 function setShuffle(on){
@@ -545,7 +545,7 @@ function updateLoopButtons(){
   document.querySelectorAll(".loopbtn").forEach(b=>{
     b.classList.toggle("active",loopOn);
     b.setAttribute("aria-pressed",loopOn?"true":"false");
-    b.textContent="🔁 "+T.loop;
+    b.textContent="🔁";b.setAttribute("aria-label",T.loop);b.title=T.loop;
   });
   if(queue.length) updatePlayerInfo();
 }
@@ -764,8 +764,8 @@ function renderFolders(){
     +'<div class="meta">'+esc(T.filmsCount(n))+"</div>"
     +'<div class="actions">'
     +'<button type="button" class="btn-red" data-fact="play" data-id="'+esc(f.id)+'" '+(n?"":"disabled")+">▶</button>"
-    +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'">🔀 '+esc(T.shuffle)+"</button>"
-    +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'">🔁 '+esc(T.loop)+"</button>"
+    +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'" aria-label="'+esc(T.shuffle)+'" title="'+esc(T.shuffle)+'">🔀</button>"
+    +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'" aria-label="'+esc(T.loop)+'" title="'+esc(T.loop)+'">🔁</button>"
     +'<button type="button" data-fact="open" data-id="'+esc(f.id)+'">'+esc(T.openFolder)+"</button>"
     +'<button type="button" data-fact="delete" data-id="'+esc(f.id)+'" aria-label="'+esc(T.deleteFolder)+'">🗑</button></div>'
     +'<div class="row" style="margin-top:8px">'
@@ -784,8 +784,8 @@ function renderPlaylists(){
     +'<div class="actions">'
     +'<button type="button" class="btn-red" data-pact="play" data-id="'+esc(p.id)+'" '
       +(items.length?"":"disabled")+">"+esc(T.playPlaylist)+"</button>"
-    +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'">🔀 '+esc(T.shuffle)+"</button>"
-    +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'">🔁 '+esc(T.loop)+"</button>"
+    +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'" aria-label="'+esc(T.shuffle)+'" title="'+esc(T.shuffle)+'">🔀</button>"
+    +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'" aria-label="'+esc(T.loop)+'" title="'+esc(T.loop)+'">🔁</button>"
     +'<button type="button" data-pact="delete" data-id="'+esc(p.id)+'" aria-label="'+esc(T.deletePlaylist)+'">🗑</button></div>'
     +(items.length?items.map((v,i)=>
       '<div class="plitem"><div class="t">'+(i+1)+". "+esc(v.title)+"</div>"
@@ -889,8 +889,8 @@ function renderSharedPlaylists(){
     +'<div class="actions">'
     +'<button type="button" class="btn-red" data-sact="play" data-id="'+esc(p.id)+'" '
       +(p.items.length?"":"disabled")+">"+esc(T.playPlaylist)+"</button>"
-    +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'">🔀 '+esc(T.shuffle)+"</button>"
-    +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'">🔁 '+esc(T.loop)+"</button>"
+    +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'" aria-label="'+esc(T.shuffle)+'" title="'+esc(T.shuffle)+'">🔀</button>"
+    +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'" aria-label="'+esc(T.loop)+'" title="'+esc(T.loop)+'">🔁</button>"
     +(mine?'<button type="button" data-sact="members" data-id="'+esc(p.id)+'">'+esc(T.membersBtn)+"</button>"
       +'<button type="button" data-sact="delete" data-id="'+esc(p.id)+'" aria-label="'+esc(T.deletePlaylist)+'">🗑</button>'
       :'<button type="button" data-sact="leave" data-id="'+esc(p.id)+'">'+esc(T.leaveShared)+"</button>")
