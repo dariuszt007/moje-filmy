@@ -112,8 +112,11 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .memberpick{margin:6px 0}
 .memberpick label{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:11px;padding:10px 12px;margin:7px 0;font-size:17px;word-break:break-all}
 .memberpick input[type=checkbox]{width:30px;height:30px;min-height:30px;flex:none;accent-color:var(--yellow)}
-.playlistadd{margin-top:10px;border-top:2px solid var(--border);padding-top:4px}
-.playlistadd button{width:100%;margin-top:8px}
+.plhead{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;padding:2px 0;min-height:48px}
+.plhead .plname{flex:1;min-width:0;font-size:21px;font-weight:800;word-break:break-word}
+.plhead .plcount{flex:none;color:var(--muted);font-size:16px;font-weight:700}
+.plhead .plchev{flex:none;font-size:22px}
+.pldetails{border-top:2px solid var(--border);margin-top:8px;padding-top:4px}
 </style>
 </head>
 <body>
@@ -341,7 +344,7 @@ newPlaylist:"Nowa playlista",playlistName:"Nazwa playlisty",createPlaylist:"➕ 
 filmsCount:(n)=>n===1?"1 film":n+" filmów",openFolder:"Otwórz folder",playFolder:"▶ Odtwórz folder",
 rename:"Zmień nazwę",saveName:"Zapisz nazwę",deleteFolder:"🗑 Usuń folder",deletePlaylist:"🗑 Usuń playlistę",
 emptyFolders:"Nie masz jeszcze folderów.",emptyPlaylists:"Nie masz jeszcze playlist.",
-emptyPlaylist:"Playlista jest pusta. Wklej link poniżej albo dodaj film z zakładki Filmy.",
+emptyPlaylist:"Playlista jest pusta. Filmy dodajesz w edycji filmu (✎) na zakładce Filmy.",
 playPlaylist:"▶ Odtwórz playlistę",up:"⬆ W górę",down:"⬇ W dół",remove:"Usuń",
 prev:"⏮ Poprzedni",next:"Następny ⏭",closeFilm:"✕ Zamknij film",
 queue:"Kolejka odtwarzania",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"Następny: "+t,
@@ -381,7 +384,7 @@ newPlaylist:"新しいプレイリスト",playlistName:"プレイリスト名",c
 filmsCount:(n)=>n+"本",openFolder:"フォルダを開く",playFolder:"▶ フォルダを再生",
 rename:"名前を変更",saveName:"名前を保存",deleteFolder:"🗑 フォルダを削除",deletePlaylist:"🗑 プレイリストを削除",
 emptyFolders:"フォルダはまだありません。",emptyPlaylists:"プレイリストはまだありません。",
-emptyPlaylist:"プレイリストは空です。下にリンクを貼るか、「動画」タブから追加してください。",
+emptyPlaylist:"プレイリストは空です。動画は「動画」タブで動画の編集（✎）から追加してください。",
 playPlaylist:"▶ プレイリストを再生",up:"⬆ 上へ",down:"⬇ 下へ",remove:"削除",
 prev:"⏮ 前へ",next:"次へ ⏭",closeFilm:"✕ 閉じる",
 queue:"再生キュー",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"次: "+t,
@@ -421,7 +424,7 @@ newPlaylist:"New playlist",playlistName:"Playlist name",createPlaylist:"➕ Crea
 filmsCount:(n)=>n===1?"1 video":n+" videos",openFolder:"Open folder",playFolder:"▶ Play folder",
 rename:"Rename",saveName:"Save name",deleteFolder:"🗑 Delete folder",deletePlaylist:"🗑 Delete playlist",
 emptyFolders:"You have no folders yet.",emptyPlaylists:"You have no playlists yet.",
-emptyPlaylist:"This playlist is empty. Paste a link below or add a video from the Videos tab.",
+emptyPlaylist:"This playlist is empty. Add videos in the video edit (✎) on the Videos tab.",
 playPlaylist:"▶ Play playlist",up:"⬆ Up",down:"⬇ Down",remove:"Remove",
 prev:"⏮ Previous",next:"Next ⏭",closeFilm:"✕ Close video",
 queue:"Play queue",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"Next: "+t,
@@ -453,31 +456,31 @@ sharedMembers:"Osoby, które mogą współedytować",
 sharedTestInfo:"Udostępnianie playlist działa po zalogowaniu kontem Google. W trybie testowym playlisty są prywatne i tylko na tym urządzeniu.",
 noApprovedUsers:"Brak innych zaakceptowanych osób. Administrator musi najpierw zatwierdzić konto tej osoby.",
 owner:"Właściciel",coeditors:"Współedytują",nobody:"nikt jeszcze",you:"Ty",
-membersBtn:"Osoby",saveMembers:"Zapisz osoby",leaveShared:"Opuść",
+membersBtn:"Osoby",saveMembers:"Zapisz osoby",leaveShared:"Opuść",showPlaylist:"Pokaż filmy playlisty",hidePlaylist:"Ukryj filmy playlisty",
 confirmLeaveShared:(t)=>"Opuścić wspólną playlistę „"+t+"”? Nie będziesz jej już widzieć.",
 confirmDeleteShared:(t)=>"Usunąć wspólną playlistę „"+t+"” dla wszystkich?",
 sharedLeft:"Opuszczono playlistę ✔",
-addFilmToPlaylist:"➕ Dodaj film do playlisty",sharedAlready:"Ten film już jest na tej playliście."});
+sharedAlready:"Ten film już jest na tej playliście."});
 Object.assign(STR.ja,{privatePlaylist:"プライベートなプレイリスト",sharedPlaylist:"共同プレイリスト",
 sharedMembers:"一緒に編集できる人",
 sharedTestInfo:"プレイリストの共有はGoogleログイン後に使えます。テストモードではプレイリストはプライベートで、この端末だけにあります。",
 noApprovedUsers:"承認済みの他のユーザーがいません。まず管理者がそのアカウントを承認する必要があります。",
 owner:"所有者",coeditors:"共同編集",nobody:"まだ誰もいません",you:"あなた",
-membersBtn:"メンバー",saveMembers:"メンバーを保存",leaveShared:"退出",
+membersBtn:"メンバー",saveMembers:"メンバーを保存",leaveShared:"退出",showPlaylist:"プレイリストの動画を表示",hidePlaylist:"プレイリストの動画を隠す",
 confirmLeaveShared:(t)=>"共同プレイリスト「"+t+"」を退出しますか？表示されなくなります。",
 confirmDeleteShared:(t)=>"共同プレイリスト「"+t+"」を全員分削除しますか？",
 sharedLeft:"プレイリストを退出しました ✔",
-addFilmToPlaylist:"➕ プレイリストに動画を追加",sharedAlready:"この動画はすでにこのプレイリストにあります。"});
+sharedAlready:"この動画はすでにこのプレイリストにあります。"});
 Object.assign(STR.en,{privatePlaylist:"Private playlist",sharedPlaylist:"Shared playlist",
 sharedMembers:"People who can co-edit",
 sharedTestInfo:"Sharing playlists works after signing in with Google. In test mode playlists are private and only on this device.",
 noApprovedUsers:"There are no other approved people yet. The administrator must approve that person's account first.",
 owner:"Owner",coeditors:"Co-editors",nobody:"nobody yet",you:"You",
-membersBtn:"People",saveMembers:"Save people",leaveShared:"Leave",
+membersBtn:"People",saveMembers:"Save people",leaveShared:"Leave",showPlaylist:"Show playlist videos",hidePlaylist:"Hide playlist videos",
 confirmLeaveShared:(t)=>"Leave the shared playlist “"+t+"”? You will no longer see it.",
 confirmDeleteShared:(t)=>"Delete the shared playlist “"+t+"” for everyone?",
 sharedLeft:"Left the playlist ✔",
-addFilmToPlaylist:"➕ Add video to playlist",sharedAlready:"This video is already on this playlist."});
+sharedAlready:"This video is already on this playlist."});
 Object.assign(STR.pl,{genericError:"Coś się nie udało. Spróbuj jeszcze raz.",
 permissionError:"Brak dostępu do tych danych. Odśwież stronę albo zaloguj się jeszcze raz."});
 Object.assign(STR.ja,{genericError:"うまくいきませんでした。もう一度お試しください。",
@@ -514,7 +517,7 @@ let videos=[], folders=[];
 let playlists=[], legacyPlaylists=[], approvedUsers=[];
 let videosLoaded=false, legacyLoaded=false, migratingLegacy=false;
 let playlistsOwnerLoaded=false, playlistsMemberLoaded=false;
-let playlistPreview={}, playlistPreviewTimers={};
+let expandedPlaylistId=null, openMembersPlaylistId=null;
 let currentUser=null, currentProfile=null, isAdmin=false;
 let previewData=null; // {videoId,title,author}
 /* Odtwarzanie losowe (🔀): ustawienie pamiętane na urządzeniu,
@@ -737,7 +740,7 @@ function renderSelects(){
     [{value:"",label:T.noFolder}].concat(folders.map(f=>({value:f.id,label:f.name}))),
     $("folderSelect").value);
   fillSelect($("playlistSelect"),
-    [{value:"",label:T.noPlaylist}].concat(ownPlaylists().map(p=>({value:p.id,label:playlistIcon(p)+" "+p.name}))),
+    [{value:"",label:T.noPlaylist}].concat(accessiblePlaylists().map(p=>({value:p.id,label:playlistIcon(p)+" "+p.name}))),
     $("playlistSelect").value);
   fillSelect($("filterCategory"),
     [{value:"",label:T.all}].concat(cats.map(c=>({value:c,label:c}))),$("filterCategory").value);
@@ -772,7 +775,7 @@ function renderFilms(){
   if(videos.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFilms)+"</div>";return;}
   if(list.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFiltered)+"</div>";return;}
   box.innerHTML=list.map(v=>{
-    const pls=ownPlaylists().filter(p=>p.items.some(i=>i.videoId===v.videoId));
+    const pls=accessiblePlaylists().filter(p=>p.items.some(i=>i.videoId===v.videoId));
     const meta=[v.author,v.category,v.folderId?("📁 "+folderName(v.folderId)):""]
       .filter(Boolean).join(" · ");
     return '<article class="card">'
@@ -825,10 +828,6 @@ function normalizePlaylist(p){
 }
 function playlistItemFromVideo(v){
   return {videoId:v.videoId,title:v.title||v.videoId,author:v.author||""};
-}
-function sharedItemFromPreview(preview,title){
-  return {videoId:preview.videoId,
-    title:(title||"").trim()||preview.title,author:preview.author||""};
 }
 function movePlaylistItem(items,idx,dir){
   const it=items.slice(), j=idx+dir;
@@ -886,6 +885,9 @@ function unifiedPlaylists(){
   return playlists.concat(legacy);
 }
 function ownPlaylists(){return unifiedPlaylists().filter(isMine);}
+/* Playlisty, do których mogę dodać film z edycji filmu: własne
+   (🔒 i 👥) oraz udostępnione mi przez innych (👥 współedytor). */
+function accessiblePlaylists(){return unifiedPlaylists();}
 /* Migracja jednej starej playlisty: najpierw utworzenie nowego
    dokumentu, potem usunięcie starego. overrides pozwala od razu
    zastosować zmianę użytkownika (nazwa/osoby/pozycje) przy migracji. */
@@ -966,41 +968,50 @@ function selectedMembers(prefix){
     .map(c=>c.value);
 }
 function capturePlaylistDrafts(){
-  const drafts={values:{},checks:{},openMembers:[]};
-  document.querySelectorAll("#playlistList input[type=text],#playlistList input[type=url]")
+  const drafts={values:{},checks:{}};
+  document.querySelectorAll("#playlistList input[type=text]")
     .forEach(i=>{if(i.id)drafts.values[i.id]=i.value;});
   document.querySelectorAll(".membercheck").forEach(c=>{
     const k=c.dataset.prefix;
     if(!drafts.checks[k])drafts.checks[k]=[];
     if(c.checked)drafts.checks[k].push(c.value);
   });
-  document.querySelectorAll("[id^='plmembers-']").forEach(d=>{
-    if(!d.classList.contains("hidden"))drafts.openMembers.push(d.id);});
   return drafts;
 }
+/* Zakładka Playlisty: kompaktowa lista. Klik nazwy rozwija playlistę
+   (filmy + edycja nazwy/osób); filmy dodaje się tylko w edycji filmu
+   na zakładce Filmy, tu nie ma formularza linku. */
 function renderPlaylists(){
   const box=$("playlistList"); if(!box) return;
   const drafts=capturePlaylistDrafts();
   const all=unifiedPlaylists().slice()
     .sort((a,b)=>((a.createdAt||0)-(b.createdAt||0))||String(a.name).localeCompare(String(b.name),LANG));
   if(all.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyPlaylists)+"</div>";return;}
+  if(expandedPlaylistId&&!all.some(p=>p.id===expandedPlaylistId)){
+    expandedPlaylistId=null;openMembersPlaylistId=null;}
   box.innerHTML=all.map(p=>{
     const mine=isMine(p), shared=isShared(p);
     const iconLabel=shared?T.sharedPlaylist:T.privatePlaylist;
+    const expanded=expandedPlaylistId===p.id;
     const co=p.memberUids.length
       ?p.memberUids.map(u=>userLabel(u)).join(", "):T.nobody;
-    const membersOpen=drafts.openMembers.includes("plmembers-"+p.id);
+    const membersOpen=openMembersPlaylistId===p.id;
     const memberSelected=drafts.checks[p.id]||p.memberUids;
-    return '<div class="listitem"><div class="name">'
-    +'<span role="img" aria-label="'+esc(iconLabel)+'" title="'+esc(iconLabel)+'">'
-      +playlistIcon(p)+"</span> "+esc(p.name)+'</div>'
-    +'<div class="meta">'+esc(T.filmsCount(p.items.length))
-      +(shared||!mine?" · "+esc(T.owner)+": "+esc(userLabel(p.ownerUid,p.ownerEmail))
-        +"<br>"+esc(T.coeditors)+": "+esc(co):"")
-      +"</div>"
+    return '<div class="listitem">'
+    +'<button type="button" class="plhead" data-pact="toggle" data-id="'+esc(p.id)
+      +'" aria-expanded="'+(expanded?"true":"false")
+      +'" aria-label="'+esc(expanded?T.hidePlaylist:T.showPlaylist)+'">'
+      +'<span role="img" aria-label="'+esc(iconLabel)+'" title="'+esc(iconLabel)+'">'
+      +playlistIcon(p)+"</span>"
+      +'<span class="plname">'+esc(p.name)+"</span>"
+      +'<span class="plcount">'+esc(T.filmsCount(p.items.length))+"</span>"
+      +'<span class="plchev" aria-hidden="true">'+(expanded?"▴":"▾")+"</span></button>"
+    +(shared||!mine?'<div class="meta">'+esc(T.owner)+": "+esc(userLabel(p.ownerUid,p.ownerEmail))
+        +"<br>"+esc(T.coeditors)+": "+esc(co)+"</div>":"")
     +'<div class="actions">'
     +'<button type="button" class="btn-red" data-pact="play" data-id="'+esc(p.id)+'" '
-      +(p.items.length?"":"disabled")+">"+esc(T.playPlaylist)+"</button>"
+      +(p.items.length?"":"disabled")+' aria-label="'+esc(T.playPlaylist)
+      +'" title="'+esc(T.playPlaylist)+'">▶</button>'
     +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'" aria-label="'+esc(T.shuffle)+'" title="'+esc(T.shuffle)+'">🔀</button>'
     +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'" aria-label="'+esc(T.loop)+'" title="'+esc(T.loop)+'">🔁</button>'
     +(mine?'<button type="button" data-pact="members" data-id="'+esc(p.id)
@@ -1008,51 +1019,32 @@ function renderPlaylists(){
       +'<button type="button" data-pact="delete" data-id="'+esc(p.id)+'" aria-label="'+esc(T.deletePlaylist)+'">🗑</button>'
       :'<button type="button" data-pact="leave" data-id="'+esc(p.id)+'">'+esc(T.leaveShared)+"</button>")
     +"</div>"
-    +(mine?'<div id="plmembers-'+esc(p.id)+'" class="'+(membersOpen?"":"hidden")+'">'
-      +(TEST_MODE?'<p class="muted small">'+esc(T.sharedTestInfo)+"</p>"
-        :'<label>'+esc(T.sharedMembers)+'</label><div class="memberpick">'
-          +memberPickerHtml(p.id,memberSelected)+"</div>"
-          +'<button type="button" class="btn-yellow" data-pact="savemembers" data-id="'+esc(p.id)
-          +'" style="width:100%">'+esc(T.saveMembers)+"</button>")
+    +(expanded?'<div class="pldetails">'
+      +(p.items.length?p.items.map((v,i)=>
+        '<div class="plitem"><div class="t">'+(i+1)+". "+esc(v.title)
+        +(v.author?'<br><span class="muted small">'+esc(v.author)+"</span>":"")+"</div>"
+        +'<button type="button" data-pact="playfrom" data-id="'+esc(p.id)+'" data-idx="'+i+'">▶</button>'
+        +'<button type="button" data-pact="up" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===0?"disabled":"")+">⬆</button>"
+        +'<button type="button" data-pact="down" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===p.items.length-1?"disabled":"")+">⬇</button>"
+        +'<button type="button" data-pact="remove" data-id="'+esc(p.id)+'" data-idx="'+i+'" aria-label="'+esc(T.remove)+'">✕</button>'
+        +"</div>").join("")
+        :'<p class="muted small" style="margin-top:8px">'+esc(T.emptyPlaylist)+"</p>")
+      +(mine&&membersOpen?'<div id="plmembers-'+esc(p.id)+'">'
+        +(TEST_MODE?'<p class="muted small">'+esc(T.sharedTestInfo)+"</p>"
+          :'<label>'+esc(T.sharedMembers)+'</label><div class="memberpick">'
+            +memberPickerHtml(p.id,memberSelected)+"</div>"
+            +'<button type="button" class="btn-yellow" data-pact="savemembers" data-id="'+esc(p.id)
+            +'" style="width:100%">'+esc(T.saveMembers)+"</button>")
+        +"</div>":"")
+      +'<div class="row" style="margin-top:8px">'
+      +'<input type="text" id="pname-'+esc(p.id)+'" value="'+esc(p.name)+'" aria-label="'+esc(T.rename)+'">'
+      +'<button type="button" data-pact="rename" data-id="'+esc(p.id)+'" style="flex:none">'+esc(T.saveName)+"</button></div>"
       +"</div>":"")
-    +(p.items.length?p.items.map((v,i)=>
-      '<div class="plitem"><div class="t">'+(i+1)+". "+esc(v.title)
-      +(v.author?'<br><span class="muted small">'+esc(v.author)+"</span>":"")+"</div>"
-      +'<button type="button" data-pact="playfrom" data-id="'+esc(p.id)+'" data-idx="'+i+'">▶</button>'
-      +'<button type="button" data-pact="up" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===0?"disabled":"")+">⬆</button>"
-      +'<button type="button" data-pact="down" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===p.items.length-1?"disabled":"")+'\">⬇</button>'
-      +'<button type="button" data-pact="remove" data-id="'+esc(p.id)+'" data-idx="'+i+'" aria-label="'+esc(T.remove)+'">✕</button>'
-      +"</div>").join("")
-      :'<p class="muted small" style="margin-top:8px">'+esc(T.emptyPlaylist)+"</p>")
-    +'<div class="playlistadd">'
-    +'<label for="plurl-'+esc(p.id)+'">'+esc(T.urlLabel)+"</label>"
-    +'<input type="url" inputmode="url" autocomplete="off" class="playlist-url" data-id="'+esc(p.id)
-      +'" id="plurl-'+esc(p.id)+'" placeholder="'+esc(T.urlPh)+'">'
-    +'<div class="muted small" id="plinfo-'+esc(p.id)+'" style="margin-top:5px"></div>'
-    +'<label for="pltitle-'+esc(p.id)+'">'+esc(T.titleLabel)+"</label>"
-    +'<input type="text" autocomplete="off" id="pltitle-'+esc(p.id)+'">'
-    +'<button type="button" class="btn-yellow" data-pact="addfilm" data-id="'+esc(p.id)+'">'
-      +esc(T.addFilmToPlaylist)+"</button></div>"
-    +'<div class="row" style="margin-top:8px">'
-    +'<input type="text" id="pname-'+esc(p.id)+'" value="'+esc(p.name)+'" aria-label="'+esc(T.rename)+'">'
-    +'<button type="button" data-pact="rename" data-id="'+esc(p.id)+'" style="flex:none">'+esc(T.saveName)+"</button></div>"
     +"</div>";
   }).join("");
   Object.entries(drafts.values).forEach(([id,val])=>{
     const el=$(id); if(el&&val)el.value=val;});
   updateShuffleButtons();updateLoopButtons();
-}
-async function previewPlaylistFilm(id){
-  const urlEl=$("plurl-"+id); if(!urlEl) return null;
-  const url=urlEl.value.trim();
-  if(!parseVideoId(url)){playlistPreview[id]=null;return null;}
-  const p=await fetchPreview(url);
-  playlistPreview[id]=p;
-  const titleEl=$("pltitle-"+id), infoEl=$("plinfo-"+id);
-  if(p&&titleEl&&(!titleEl.value.trim()||titleEl.dataset.auto==="1")){
-    titleEl.value=p.title;titleEl.dataset.auto="1";}
-  if(infoEl)infoEl.textContent=p?(p.author?T.previewOk(p.author):T.previewFail):"";
-  return p;
 }
 
 function renderAll(){renderSelects();renderFilms();renderFolders();renderPlaylists();updateShuffleButtons();updateLoopButtons();}
@@ -1461,7 +1453,7 @@ async function addVideoFromForm(){
   try{
     const saved=await store.addVideo(v);
     const plId=$("playlistSelect").value;
-    if(plId){const pl=ownPlaylists().find(x=>x.id===plId);
+    if(plId){const pl=accessiblePlaylists().find(x=>x.id===plId);
       if(pl&&!pl.items.some(i=>i.videoId===saved.videoId))
         await store.setPlaylistItems(plId,pl.items.concat(
           {videoId:saved.videoId,title:saved.title,author:saved.author||""}));}
@@ -1480,7 +1472,7 @@ function openEdit(v){
     [{value:"",label:T.noFolder}].concat(folders.map(f=>({value:f.id,label:f.name}))),
     v.folderId||"");
   fillSelect($("editPlaylist"),
-    [{value:"",label:T.choosePlaylist}].concat(ownPlaylists().map(p=>({value:p.id,label:playlistIcon(p)+" "+p.name}))),"");
+    [{value:"",label:T.choosePlaylist}].concat(accessiblePlaylists().map(p=>({value:p.id,label:playlistIcon(p)+" "+p.name}))),"");
   $("editModal").classList.remove("hidden");
 }
 document.addEventListener("click",async e=>{
@@ -1494,7 +1486,7 @@ document.addEventListener("click",async e=>{
       if(act==="play"){const list=visibleVideos();openPlayer(list,Math.max(0,list.findIndex(x=>x.id===v.id)),true);}
       else if(act==="edit") openEdit(v);
       else if(act==="delete"){if(confirm(T.confirmDeleteFilm(v.title))){await store.deleteVideo(v.id);toast(T.deleted);}}
-      else if(act==="rmpl"){const pl=ownPlaylists().find(x=>x.id===btn.dataset.pl);
+      else if(act==="rmpl"){const pl=accessiblePlaylists().find(x=>x.id===btn.dataset.pl);
         if(pl) await store.setPlaylistItems(pl.id,pl.items.filter(i=>i.videoId!==v.videoId));}
     }
     if(fact){
@@ -1508,7 +1500,11 @@ document.addEventListener("click",async e=>{
     if(pact){
       const p=unifiedPlaylists().find(x=>x.id===btn.dataset.id); if(!p) return;
       const idx=parseInt(btn.dataset.idx||"0",10);
-      if(pact==="play") openPlayer(p.items,0);
+      if(pact==="toggle"){
+        if(expandedPlaylistId===p.id){expandedPlaylistId=null;openMembersPlaylistId=null;}
+        else expandedPlaylistId=p.id;
+        renderPlaylists();}
+      else if(pact==="play") openPlayer(p.items,0);
       else if(pact==="playfrom") openPlayer(p.items,idx,true);
       else if(pact==="up") await store.setPlaylistItems(p.id,movePlaylistItem(p.items,idx,-1));
       else if(pact==="down") await store.setPlaylistItems(p.id,movePlaylistItem(p.items,idx,1));
@@ -1517,45 +1513,24 @@ document.addEventListener("click",async e=>{
       else if(pact==="rename"){const name=$("pname-"+p.id).value.trim();
         if(!name){toast(T.needName,true);return;}
         await store.renamePlaylist(p.id,name);toast(T.saved);}
-      else if(pact==="members"){$("plmembers-"+p.id).classList.toggle("hidden");}
+      else if(pact==="members"){
+        expandedPlaylistId=p.id;
+        openMembersPlaylistId=openMembersPlaylistId===p.id?null:p.id;
+        renderPlaylists();}
       else if(pact==="savemembers"){await store.setPlaylistMembers(p.id,selectedMembers(p.id));
-        toast(T.saved);}
+        openMembersPlaylistId=null;renderPlaylists();toast(T.saved);}
       else if(pact==="leave"){if(confirm(T.confirmLeaveShared(p.name))){
+        if(expandedPlaylistId===p.id)expandedPlaylistId=null;
         await store.updatePlaylist(p.id,
           {memberUids:p.memberUids.filter(u=>u!==currentUser.uid)});toast(T.sharedLeft);}}
       else if(pact==="delete"){
         const q=isShared(p)?T.confirmDeleteShared(p.name):T.confirmDeletePlaylist(p.name);
-        if(confirm(q)){await store.deletePlaylist(p.id);toast(T.deleted);}}
-      else if(pact==="addfilm"){
-        const url=$("plurl-"+p.id).value.trim();
-        if(!url){toast(T.needLink,true);return;}
-        if(!parseVideoId(url)){toast(T.badLink,true);return;}
-        let prev=playlistPreview[p.id];
-        if(!prev||prev.videoId!==parseVideoId(url)) prev=await previewPlaylistFilm(p.id);
-        if(!prev) return;
-        if(p.items.some(it=>it.videoId===prev.videoId)){toast(T.sharedAlready,true);return;}
-        const item=sharedItemFromPreview(prev,$("pltitle-"+p.id).value);
-        btn.disabled=true;
-        try{await store.setPlaylistItems(p.id,p.items.concat(item));
-          playlistPreview[p.id]=null;toast(T.added);}
-        finally{btn.disabled=false;}
-      }
+        if(confirm(q)){if(expandedPlaylistId===p.id)expandedPlaylistId=null;
+          await store.deletePlaylist(p.id);toast(T.deleted);}}
     }
     if(btn.dataset.qidx!==undefined&&btn.classList.contains("queueitem"))
       goToQueue(parseInt(btn.dataset.qidx,10));
   }catch(err){toastError(err);}
-});
-
-document.addEventListener("input",e=>{
-  const el=e.target;
-  if(el.classList&&el.classList.contains("playlist-url")){
-    const id=el.dataset.id;
-    playlistPreview[id]=null;
-    clearTimeout(playlistPreviewTimers[id]);
-    if(parseVideoId(el.value))
-      playlistPreviewTimers[id]=setTimeout(()=>previewPlaylistFilm(id),600);
-  }
-  if(el.id&&el.id.startsWith("pltitle-")) el.dataset.auto="";
 });
 
 /* ---------- Logowanie i panel użytkowników ---------- */
@@ -1744,8 +1719,9 @@ function bindEvents(){
   };
   $("editAddPlaylistBtn").onclick=async()=>{
     const v=videoById(editingVideoId);if(!v)return;
-    const pl=ownPlaylists().find(x=>x.id===$("editPlaylist").value);
-    if(pl&&!pl.items.some(i=>i.videoId===v.videoId)){
+    const pl=accessiblePlaylists().find(x=>x.id===$("editPlaylist").value);
+    if(pl&&pl.items.some(i=>i.videoId===v.videoId)){toast(T.sharedAlready,true);return;}
+    if(pl){
       try{await store.setPlaylistItems(pl.id,pl.items.concat(playlistItemFromVideo(v)));toast(T.addedToPlaylist);}
       catch(e){toastError(e);}
     }
@@ -1813,8 +1789,8 @@ function bindEvents(){
     catch(err){toastError(err);}});
 }
 window.__mojeFilmyLogic={normalizePlaylist,normalizePlaylistItem,playlistItemFromVideo,
-  sharedItemFromPreview,movePlaylistItem,playlistIcon,isShared,isMine,
-  migratedPlaylistId,legacyPlaylistData,unifiedPlaylists,ownPlaylists,
+  movePlaylistItem,playlistIcon,isShared,isMine,
+  migratedPlaylistId,legacyPlaylistData,unifiedPlaylists,ownPlaylists,accessiblePlaylists,
   migrateLegacyPlaylists,parseVideoId,
   validSortKey,validSortDir,applySortPref,saveSortPref};
 applyTexts();
