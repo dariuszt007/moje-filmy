@@ -52,6 +52,7 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #countInfo{flex:1;color:var(--muted);font-size:16px}
 #playListBtn{flex:none;min-height:46px;font-size:18px;padding:8px 14px}
 .shufflebtn,.loopbtn{flex:none;min-height:46px;min-width:52px;font-size:22px;padding:8px 12px}
+#prevBtn,#nextBtn,#closePlayerBtn{font-size:28px;min-height:58px}
 .shufflebtn.active,.loopbtn.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
 #activeFilterInfo{color:var(--yellow);font-weight:700;font-size:16px;margin:4px 2px 0;cursor:pointer}
 .card{display:flex;gap:11px;background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:9px;margin:9px 0}
@@ -1601,8 +1602,9 @@ function applyTexts(){
   $("newSharedLabel").textContent=T.playlistName;
   $("sharedMembersLabel").textContent=T.sharedMembers;
   $("createSharedBtn").textContent=T.createShared;
-  $("prevBtn").textContent=T.prev;$("nextBtn").textContent=T.next;
-  $("closePlayerBtn").textContent=T.closeFilm;
+  $("prevBtn").textContent="⏮";$("prevBtn").setAttribute("aria-label",T.prev);$("prevBtn").title=T.prev;
+  $("nextBtn").textContent="⏭";$("nextBtn").setAttribute("aria-label",T.next);$("nextBtn").title=T.next;
+  $("closePlayerBtn").textContent="✕";$("closePlayerBtn").setAttribute("aria-label",T.closeFilm);$("closePlayerBtn").title=T.closeFilm;
   $("playerHint").textContent=T.playerHint;$("queueHeading").textContent=T.queue;
   $("editHeading").textContent=T.editHeading;$("editTitleLabel").textContent=T.titleLabel;
   $("editTitleHint").textContent=T.editTitleHint;$("editCategoryLabel").textContent=T.categoryLabel;
