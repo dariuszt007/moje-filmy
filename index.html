@@ -112,8 +112,8 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .memberpick{margin:6px 0}
 .memberpick label{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:11px;padding:10px 12px;margin:7px 0;font-size:17px;word-break:break-all}
 .memberpick input[type=checkbox]{width:30px;height:30px;min-height:30px;flex:none;accent-color:var(--yellow)}
-.sharedadd{margin-top:10px;border-top:2px solid var(--border);padding-top:4px}
-.sharedadd button{width:100%;margin-top:8px}
+.playlistadd{margin-top:10px;border-top:2px solid var(--border);padding-top:4px}
+.playlistadd button{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -230,7 +230,7 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   </section>
 
   <section id="viewPlaylists" class="hidden">
-    <div class="sectionhead"><h2 id="myPlaylistsHeading"></h2></div>
+    <div class="sectionhead"><h2 id="playlistsHeading"></h2></div>
     <div class="panel hidden" id="newPlaylistPanel">
       <h2 id="newPlaylistHeading"></h2>
       <label for="newPlaylistInput" id="newPlaylistLabel"></label>
@@ -238,17 +238,6 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       <button id="createPlaylistBtn" class="big btn-yellow" type="button"></button>
     </div>
     <div id="playlistList"></div>
-    <div class="sectionhead"><h2 id="sharedPlaylistsHeading"></h2>
-      <button id="newSharedToggleBtn" type="button" aria-expanded="false"></button></div>
-    <div class="panel hidden" id="newSharedPanel">
-      <h2 id="newSharedHeading"></h2>
-      <label for="newSharedInput" id="newSharedLabel"></label>
-      <input id="newSharedInput" type="text" autocomplete="off">
-      <label id="sharedMembersLabel"></label>
-      <div id="newSharedMembers" class="memberpick"></div>
-      <button id="createSharedBtn" class="big btn-yellow" type="button"></button>
-    </div>
-    <div id="sharedPlaylistList"></div>
   </section>
 </main>
 
@@ -352,7 +341,7 @@ newPlaylist:"Nowa playlista",playlistName:"Nazwa playlisty",createPlaylist:"➕ 
 filmsCount:(n)=>n===1?"1 film":n+" filmów",openFolder:"Otwórz folder",playFolder:"▶ Odtwórz folder",
 rename:"Zmień nazwę",saveName:"Zapisz nazwę",deleteFolder:"🗑 Usuń folder",deletePlaylist:"🗑 Usuń playlistę",
 emptyFolders:"Nie masz jeszcze folderów.",emptyPlaylists:"Nie masz jeszcze playlist.",
-emptyPlaylist:"Playlista jest pusta. Dodaj filmy przyciskiem przy filmie na zakładce Filmy.",
+emptyPlaylist:"Playlista jest pusta. Wklej link poniżej albo dodaj film z zakładki Filmy.",
 playPlaylist:"▶ Odtwórz playlistę",up:"⬆ W górę",down:"⬇ W dół",remove:"Usuń",
 prev:"⏮ Poprzedni",next:"Następny ⏭",closeFilm:"✕ Zamknij film",
 queue:"Kolejka odtwarzania",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"Następny: "+t,
@@ -392,7 +381,7 @@ newPlaylist:"新しいプレイリスト",playlistName:"プレイリスト名",c
 filmsCount:(n)=>n+"本",openFolder:"フォルダを開く",playFolder:"▶ フォルダを再生",
 rename:"名前を変更",saveName:"名前を保存",deleteFolder:"🗑 フォルダを削除",deletePlaylist:"🗑 プレイリストを削除",
 emptyFolders:"フォルダはまだありません。",emptyPlaylists:"プレイリストはまだありません。",
-emptyPlaylist:"プレイリストは空です。「動画」タブのボタンから追加してください。",
+emptyPlaylist:"プレイリストは空です。下にリンクを貼るか、「動画」タブから追加してください。",
 playPlaylist:"▶ プレイリストを再生",up:"⬆ 上へ",down:"⬇ 下へ",remove:"削除",
 prev:"⏮ 前へ",next:"次へ ⏭",closeFilm:"✕ 閉じる",
 queue:"再生キュー",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"次: "+t,
@@ -432,7 +421,7 @@ newPlaylist:"New playlist",playlistName:"Playlist name",createPlaylist:"➕ Crea
 filmsCount:(n)=>n===1?"1 video":n+" videos",openFolder:"Open folder",playFolder:"▶ Play folder",
 rename:"Rename",saveName:"Save name",deleteFolder:"🗑 Delete folder",deletePlaylist:"🗑 Delete playlist",
 emptyFolders:"You have no folders yet.",emptyPlaylists:"You have no playlists yet.",
-emptyPlaylist:"This playlist is empty. Add videos with the button on the Videos tab.",
+emptyPlaylist:"This playlist is empty. Paste a link below or add a video from the Videos tab.",
 playPlaylist:"▶ Play playlist",up:"⬆ Up",down:"⬇ Down",remove:"Remove",
 prev:"⏮ Previous",next:"Next ⏭",closeFilm:"✕ Close video",
 queue:"Play queue",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"Next: "+t,
@@ -459,42 +448,36 @@ playShort:"▶ 再生",shuffle:"シャッフル",loop:"ループ",emptyFilms:"�
 Object.assign(STR.en,{testBanner:"TEST MODE — data only on this device.",
 filtersActive:"Active filters: ",clearFilters:"Clear filters",addToggle:"Add",filterToggle:"Search and filter",
 playShort:"▶ Play",shuffle:"Shuffle",loop:"Loop",emptyFilms:"No videos yet. Press ➕ at the top and paste a YouTube link."});
-Object.assign(STR.pl,{myPlaylists:"Moje playlisty",sharedPlaylists:"Wspólne playlisty",
-newShared:"➕ Nowa wspólna",newSharedHeading:"Nowa wspólna playlista",
-sharedMembers:"Osoby, które mogą współedytować",createShared:"➕ Utwórz wspólną playlistę",
-sharedTestInfo:"Wspólne playlisty działają po zalogowaniu kontem Google. W trybie testowym możesz korzystać tylko z własnych playlist na tym urządzeniu.",
-emptyShared:"Nie masz jeszcze wspólnych playlist.",noApprovedUsers:"Brak innych zaakceptowanych osób. Administrator musi najpierw zatwierdzić konto tej osoby.",
+Object.assign(STR.pl,{privatePlaylist:"Prywatna playlista",sharedPlaylist:"Wspólna playlista",
+sharedMembers:"Osoby, które mogą współedytować",
+sharedTestInfo:"Udostępnianie playlist działa po zalogowaniu kontem Google. W trybie testowym playlisty są prywatne i tylko na tym urządzeniu.",
+noApprovedUsers:"Brak innych zaakceptowanych osób. Administrator musi najpierw zatwierdzić konto tej osoby.",
 owner:"Właściciel",coeditors:"Współedytują",nobody:"nikt jeszcze",you:"Ty",
-membersBtn:"👥 Osoby",saveMembers:"Zapisz osoby",leaveShared:"Opuść",
+membersBtn:"Osoby",saveMembers:"Zapisz osoby",leaveShared:"Opuść",
 confirmLeaveShared:(t)=>"Opuścić wspólną playlistę „"+t+"”? Nie będziesz jej już widzieć.",
 confirmDeleteShared:(t)=>"Usunąć wspólną playlistę „"+t+"” dla wszystkich?",
-sharedCreated:"Wspólna playlista utworzona ✔",sharedLeft:"Opuszczono playlistę ✔",
-addSharedFilm:"➕ Dodaj film do wspólnej playlisty",sharedAlready:"Ten film już jest na tej playliście.",
-emptySharedPlaylist:"Wspólna playlista jest pusta. Wklej link poniżej, aby dodać pierwszy film."});
-Object.assign(STR.ja,{myPlaylists:"自分のプレイリスト",sharedPlaylists:"共同プレイリスト",
-newShared:"➕ 新しい共同",newSharedHeading:"新しい共同プレイリスト",
-sharedMembers:"一緒に編集できる人",createShared:"➕ 共同プレイリストを作成",
-sharedTestInfo:"共同プレイリストはGoogleログイン後に使えます。テストモードではこの端末の自分のプレイリストだけ使えます。",
-emptyShared:"共同プレイリストはまだありません。",noApprovedUsers:"承認済みの他のユーザーがいません。まず管理者がそのアカウントを承認する必要があります。",
+sharedLeft:"Opuszczono playlistę ✔",
+addFilmToPlaylist:"➕ Dodaj film do playlisty",sharedAlready:"Ten film już jest na tej playliście."});
+Object.assign(STR.ja,{privatePlaylist:"プライベートなプレイリスト",sharedPlaylist:"共同プレイリスト",
+sharedMembers:"一緒に編集できる人",
+sharedTestInfo:"プレイリストの共有はGoogleログイン後に使えます。テストモードではプレイリストはプライベートで、この端末だけにあります。",
+noApprovedUsers:"承認済みの他のユーザーがいません。まず管理者がそのアカウントを承認する必要があります。",
 owner:"所有者",coeditors:"共同編集",nobody:"まだ誰もいません",you:"あなた",
-membersBtn:"👥 メンバー",saveMembers:"メンバーを保存",leaveShared:"退出",
+membersBtn:"メンバー",saveMembers:"メンバーを保存",leaveShared:"退出",
 confirmLeaveShared:(t)=>"共同プレイリスト「"+t+"」を退出しますか？表示されなくなります。",
 confirmDeleteShared:(t)=>"共同プレイリスト「"+t+"」を全員分削除しますか？",
-sharedCreated:"共同プレイリストを作成しました ✔",sharedLeft:"プレイリストを退出しました ✔",
-addSharedFilm:"➕ 共同プレイリストに動画を追加",sharedAlready:"この動画はすでにこのプレイリストにあります。",
-emptySharedPlaylist:"共同プレイリストは空です。下にリンクを貼って最初の動画を追加してください。"});
-Object.assign(STR.en,{myPlaylists:"My playlists",sharedPlaylists:"Shared playlists",
-newShared:"➕ New shared",newSharedHeading:"New shared playlist",
-sharedMembers:"People who can co-edit",createShared:"➕ Create shared playlist",
-sharedTestInfo:"Shared playlists work after signing in with Google. In test mode you can only use your own playlists on this device.",
-emptyShared:"You have no shared playlists yet.",noApprovedUsers:"There are no other approved people yet. The administrator must approve that person's account first.",
+sharedLeft:"プレイリストを退出しました ✔",
+addFilmToPlaylist:"➕ プレイリストに動画を追加",sharedAlready:"この動画はすでにこのプレイリストにあります。"});
+Object.assign(STR.en,{privatePlaylist:"Private playlist",sharedPlaylist:"Shared playlist",
+sharedMembers:"People who can co-edit",
+sharedTestInfo:"Sharing playlists works after signing in with Google. In test mode playlists are private and only on this device.",
+noApprovedUsers:"There are no other approved people yet. The administrator must approve that person's account first.",
 owner:"Owner",coeditors:"Co-editors",nobody:"nobody yet",you:"You",
-membersBtn:"👥 People",saveMembers:"Save people",leaveShared:"Leave",
+membersBtn:"People",saveMembers:"Save people",leaveShared:"Leave",
 confirmLeaveShared:(t)=>"Leave the shared playlist “"+t+"”? You will no longer see it.",
 confirmDeleteShared:(t)=>"Delete the shared playlist “"+t+"” for everyone?",
-sharedCreated:"Shared playlist created ✔",sharedLeft:"Left the playlist ✔",
-addSharedFilm:"➕ Add video to shared playlist",sharedAlready:"This video is already on this playlist.",
-emptySharedPlaylist:"This shared playlist is empty. Paste a link below to add the first video."});
+sharedLeft:"Left the playlist ✔",
+addFilmToPlaylist:"➕ Add video to playlist",sharedAlready:"This video is already on this playlist."});
 const T = STR[LANG];
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -505,9 +488,14 @@ function newId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():"
 
 /* ---------- Stan ---------- */
 const TEST_MODE = !FIREBASE_CONFIG;
-let videos=[], folders=[], playlists=[];
-let sharedPlaylists=[], approvedUsers=[];
-let sharedPreview={}, sharedPreviewTimers={};
+let videos=[], folders=[];
+/* Playlisty: JEDNA lista. Wszystkie żyją w kolekcji sharedPlaylists;
+   memberUids=[] znaczy prywatna 🔒, z osobami wspólna 👥.
+   legacyPlaylists to stare prywatne playlisty z users/{uid}/playlists,
+   migrowane automatycznie (patrz migrateLegacyPlaylists). */
+let playlists=[], legacyPlaylists=[], approvedUsers=[];
+let videosLoaded=false, legacyLoaded=false, migratingLegacy=false;
+let playlistPreview={}, playlistPreviewTimers={};
 let currentUser=null, currentProfile=null, isAdmin=false;
 let previewData=null; // {videoId,title,author}
 /* Odtwarzanie losowe (🔀): ustawienie pamiętane na urządzeniu,
@@ -592,18 +580,29 @@ function userCol(name){return db.collection("users").doc(currentUser.uid).collec
 function saveLocal(){localStorage.setItem(LS_KEY,JSON.stringify({videos,folders,playlists}));}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS_KEY)||"{}");
   videos=Array.isArray(d.videos)?d.videos:[];folders=Array.isArray(d.folders)?d.folders:[];
-  playlists=Array.isArray(d.playlists)?d.playlists:[];}catch(e){videos=[];folders=[];playlists=[];}}
+  /* Stary format testowy: pozycje jako ID filmów — zamieniamy na
+     samodzielne {videoId,title,author} jak w nowej liście. */
+  playlists=(Array.isArray(d.playlists)?d.playlists:[]).map(pl=>normalizePlaylist(Object.assign({},pl,{
+    ownerUid:"local",ownerEmail:"",memberUids:[],
+    items:(Array.isArray(pl.items)?pl.items:[]).map(it=>{
+      if(it&&typeof it==="object")return it;
+      const v=videos.find(x=>x.id===it);
+      return v?playlistItemFromVideo(v):null;}).filter(Boolean)})));
+  }catch(e){videos=[];folders=[];playlists=[];}}
 
 const store={
   async addVideo(v){ if(TEST_MODE){v.id=newId();videos.unshift(v);saveLocal();renderAll();return v;}
     const ref=await userCol("videos").add(v); return Object.assign({id:ref.id},v); },
   async updateVideo(id,fields){ if(TEST_MODE){const v=videos.find(x=>x.id===id);if(v)Object.assign(v,fields);saveLocal();renderAll();return;}
     await userCol("videos").doc(id).update(fields); },
-  async deleteVideo(id){ if(TEST_MODE){videos=videos.filter(x=>x.id!==id);
-      playlists.forEach(p=>p.items=p.items.filter(i=>i!==id));saveLocal();renderAll();return;}
+  async deleteVideo(id){ const v=videoById(id);
+    if(TEST_MODE){videos=videos.filter(x=>x.id!==id);
+      if(v)playlists.forEach(p=>p.items=p.items.filter(i=>i.videoId!==v.videoId));
+      saveLocal();renderAll();return;}
     await userCol("videos").doc(id).delete();
-    for(const p of playlists){ if(p.items.includes(id))
-      await userCol("playlists").doc(p.id).update({items:p.items.filter(i=>i!==id)}); } },
+    if(v)for(const p of ownPlaylists()){
+      if(p.items.some(i=>i.videoId===v.videoId))
+        await store.updatePlaylist(p.id,{items:p.items.filter(i=>i.videoId!==v.videoId)}); } },
   async addFolder(name){ if(TEST_MODE){const f={id:newId(),name};folders.push(f);saveLocal();renderAll();return f;}
     const ref=await userCol("folders").add({name}); return {id:ref.id,name}; },
   async renameFolder(id,name){ if(TEST_MODE){const f=folders.find(x=>x.id===id);if(f)f.name=name;saveLocal();renderAll();return;}
@@ -612,29 +611,35 @@ const store={
       videos.forEach(v=>{if(v.folderId===id)v.folderId=null;});saveLocal();renderAll();return;}
     await userCol("folders").doc(id).delete();
     for(const v of videos){ if(v.folderId===id) await userCol("videos").doc(v.id).update({folderId:null}); } },
-  async addPlaylist(name){ if(TEST_MODE){const p={id:newId(),name,items:[]};playlists.push(p);saveLocal();renderAll();return p;}
-    const ref=await userCol("playlists").add({name,items:[]}); return {id:ref.id,name,items:[]}; },
-  async renamePlaylist(id,name){ if(TEST_MODE){const p=playlists.find(x=>x.id===id);if(p)p.name=name;saveLocal();renderAll();return;}
-    await userCol("playlists").doc(id).update({name}); },
-  async deletePlaylist(id){ if(TEST_MODE){playlists=playlists.filter(x=>x.id!==id);saveLocal();renderAll();return;}
-    await userCol("playlists").doc(id).delete(); },
-  async setPlaylistItems(id,items){ if(TEST_MODE){const p=playlists.find(x=>x.id===id);if(p)p.items=items;saveLocal();renderAll();return;}
-    await userCol("playlists").doc(id).update({items}); },
-  /* Wspólne playlisty: osobna kolekcja, pozycje samodzielne
-     {videoId,title,author} — współedytor nie ma dostępu do cudzej
-     biblioteki, więc nie mogą to być ID dokumentów z users/{uid}. */
-  async addSharedPlaylist(name,memberUids){
+  /* Playlisty: jedna kolekcja sharedPlaylists. Nowa playlista jest
+     prywatna (memberUids=[]); dodanie osób robi z niej wspólną. */
+  async addPlaylist(name){
     const now=Date.now();
+    if(TEST_MODE){const pl={id:newId(),name,ownerUid:"local",ownerEmail:"",
+        memberUids:[],items:[],createdAt:now,updatedAt:now};
+      playlists.push(pl);saveLocal();renderAll();return pl;}
     const data={name,ownerUid:currentUser.uid,ownerEmail:currentUser.email||"",
-      memberUids:memberUids.filter(u=>u!==currentUser.uid),items:[],
-      createdAt:now,updatedAt:now};
+      memberUids:[],items:[],createdAt:now,updatedAt:now};
     const ref=await db.collection("sharedPlaylists").add(data);
     return Object.assign({id:ref.id},data); },
-  async updateSharedPlaylist(id,fields){
+  async updatePlaylist(id,fields){
+    if(TEST_MODE){const pl=playlists.find(x=>x.id===id);
+      if(pl)Object.assign(pl,fields,{updatedAt:Date.now()});
+      saveLocal();renderAll();return;}
+    const entry=unifiedPlaylists().find(x=>x.id===id);
+    if(entry&&entry.legacyId){ await migrateLegacyPlaylist(entry,fields); return; }
     await db.collection("sharedPlaylists").doc(id)
       .update(Object.assign({},fields,{updatedAt:Date.now()})); },
-  async deleteSharedPlaylist(id){
-    await db.collection("sharedPlaylists").doc(id).delete(); }
+  async deletePlaylist(id){
+    if(TEST_MODE){playlists=playlists.filter(x=>x.id!==id);saveLocal();renderAll();return;}
+    const entry=unifiedPlaylists().find(x=>x.id===id);
+    if(entry&&entry.legacyId){
+      await userCol("playlists").doc(entry.legacyId).delete(); return; }
+    await db.collection("sharedPlaylists").doc(id).delete(); },
+  async renamePlaylist(id,name){ await store.updatePlaylist(id,{name}); },
+  async setPlaylistItems(id,items){ await store.updatePlaylist(id,{items}); },
+  async setPlaylistMembers(id,memberUids){
+    await store.updatePlaylist(id,{memberUids:memberUids.filter(u=>!currentUser||u!==currentUser.uid)}); }
 };
 
 
@@ -713,7 +718,7 @@ function renderSelects(){
     [{value:"",label:T.noFolder}].concat(folders.map(f=>({value:f.id,label:f.name}))),
     $("folderSelect").value);
   fillSelect($("playlistSelect"),
-    [{value:"",label:T.noPlaylist}].concat(playlists.map(p=>({value:p.id,label:p.name}))),
+    [{value:"",label:T.noPlaylist}].concat(ownPlaylists().map(p=>({value:p.id,label:playlistIcon(p)+" "+p.name}))),
     $("playlistSelect").value);
   fillSelect($("filterCategory"),
     [{value:"",label:T.all}].concat(cats.map(c=>({value:c,label:c}))),$("filterCategory").value);
@@ -748,7 +753,7 @@ function renderFilms(){
   if(videos.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFilms)+"</div>";return;}
   if(list.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFiltered)+"</div>";return;}
   box.innerHTML=list.map(v=>{
-    const pls=playlists.filter(p=>p.items.includes(v.id));
+    const pls=ownPlaylists().filter(p=>p.items.some(i=>i.videoId===v.videoId));
     const meta=[v.author,v.category,v.folderId?("📁 "+folderName(v.folderId)):""]
       .filter(Boolean).join(" · ");
     return '<article class="card">'
@@ -758,7 +763,7 @@ function renderFilms(){
     +'<div class="title" data-act="play" data-id="'+esc(v.id)+'">'+esc(v.title)+"</div>"
     +(meta?'<div class="meta">'+esc(meta)+"</div>":"")
     +(pls.length?"<div>"
-      +pls.map(p=>'<span class="badge">🎵 '+esc(p.name)
+      +pls.map(p=>'<span class="badge">'+playlistIcon(p)+" "+esc(p.name)
         +' <button type="button" data-act="rmpl" data-id="'+esc(v.id)+'" data-pl="'+esc(p.id)
         +'" aria-label="'+esc(T.removeFromPlaylist)+'">✕</button></span>').join("")
       +"</div>":"")
@@ -788,54 +793,116 @@ function renderFolders(){
     +"</div>";
   }).join("");
 }
-function renderPlaylists(){
-  const box=$("playlistList");
-  if(playlists.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyPlaylists)+"</div>";return;}
-  box.innerHTML=playlists.map(p=>{
-    const items=p.items.map(videoById).filter(Boolean);
-    return '<div class="listitem"><div class="name">🎵 '+esc(p.name)+'</div>'
-    +'<div class="meta">'+esc(T.filmsCount(items.length))+"</div>"
-    +'<div class="actions">'
-    +'<button type="button" class="btn-red" data-pact="play" data-id="'+esc(p.id)+'" '
-      +(items.length?"":"disabled")+">"+esc(T.playPlaylist)+"</button>"
-    +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'" aria-label="'+esc(T.shuffle)+'" title="'+esc(T.shuffle)+'">🔀</button>'
-    +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'" aria-label="'+esc(T.loop)+'" title="'+esc(T.loop)+'">🔁</button>'
-    +'<button type="button" data-pact="delete" data-id="'+esc(p.id)+'" aria-label="'+esc(T.deletePlaylist)+'">🗑</button></div>'
-    +(items.length?items.map((v,i)=>
-      '<div class="plitem"><div class="t">'+(i+1)+". "+esc(v.title)+"</div>"
-      +'<button type="button" data-pact="playfrom" data-id="'+esc(p.id)+'" data-idx="'+i+'">▶</button>'
-      +'<button type="button" data-pact="up" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===0?"disabled":"")+">⬆</button>"
-      +'<button type="button" data-pact="down" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===items.length-1?"disabled":"")+">⬇</button>"
-      +'<button type="button" data-pact="remove" data-id="'+esc(p.id)+'" data-idx="'+i+'" aria-label="'+esc(T.remove)+'">✕</button>'
-      +"</div>").join("")
-      :'<p class="muted small" style="margin-top:8px">'+esc(T.emptyPlaylist)+"</p>")
-    +'<div class="row" style="margin-top:8px">'
-    +'<input type="text" id="pname-'+esc(p.id)+'" value="'+esc(p.name)+'" aria-label="'+esc(T.rename)+'">'
-    +'<button type="button" data-pact="rename" data-id="'+esc(p.id)+'" style="flex:none">'+esc(T.saveName)+"</button></div>"
-    +"</div>";
-  }).join("");
-}
-
-/* ---------- Wspólne playlisty ---------- */
-function normalizeSharedItem(it){
+/* ---------- Playlisty: jedna lista 🔒/👥 ---------- */
+function normalizePlaylistItem(it){
   if(!it||!it.videoId) return null;
   return {videoId:String(it.videoId),title:String(it.title||it.videoId),
     author:String(it.author||"")};
 }
-function normalizeShared(p){
+function normalizePlaylist(p){
   return Object.assign({},p,{
     memberUids:Array.isArray(p.memberUids)?p.memberUids:[],
-    items:(Array.isArray(p.items)?p.items:[]).map(normalizeSharedItem).filter(Boolean)});
+    items:(Array.isArray(p.items)?p.items:[]).map(normalizePlaylistItem).filter(Boolean)});
+}
+function playlistItemFromVideo(v){
+  return {videoId:v.videoId,title:v.title||v.videoId,author:v.author||""};
 }
 function sharedItemFromPreview(preview,title){
   return {videoId:preview.videoId,
     title:(title||"").trim()||preview.title,author:preview.author||""};
 }
-function moveSharedItem(items,idx,dir){
+function movePlaylistItem(items,idx,dir){
   const it=items.slice(), j=idx+dir;
   if(idx<0||idx>=it.length||j<0||j>=it.length) return it;
   [it[idx],it[j]]=[it[j],it[idx]];
   return it;
+}
+function myUid(){return TEST_MODE?"local":(currentUser?currentUser.uid:null);}
+function isMine(p){return !!p&&p.ownerUid===myUid();}
+function isShared(p){return !!p&&Array.isArray(p.memberUids)&&p.memberUids.length>0;}
+function playlistIcon(p){return isShared(p)?"👥":"🔒";}
+/* Deterministyczne ID migrowanej playlisty: ponowna migracja tej samej
+   starej playlisty trafia w ten sam dokument, więc nie ma dubli. */
+function migratedPlaylistId(uid,legacyId){
+  return ("mig-"+uid+"-"+legacyId).replace(/\//g,"-");
+}
+/* Dane nowej (prywatnej) playlisty ze starej prywatnej: pozycje ID
+   filmów zamienione na samodzielne {videoId,title,author} w tej samej
+   kolejności. Pozycje wskazujące na nieistniejący film są liczone jako
+   orphans (nie da się odtworzyć ich videoId). */
+function legacyPlaylistData(old,videosList,uid,email,createdAt){
+  let orphans=0;
+  const items=(Array.isArray(old.items)?old.items:[]).map(it=>{
+    if(it&&typeof it==="object")return normalizePlaylistItem(it);
+    const v=videosList.find(x=>x.id===it);
+    if(!v){orphans++;return null;}
+    return playlistItemFromVideo(v);
+  }).filter(Boolean);
+  return {orphans,data:{name:String(old.name||"Playlist"),ownerUid:uid,
+    ownerEmail:email||"",memberUids:[],items,
+    createdAt:old.createdAt||createdAt,updatedAt:Date.now()}};
+}
+/* Jedna lista do wyświetlenia: playlisty z kolekcji sharedPlaylists
+   (własne prywatne i wspólne + udostępnione mi) oraz jeszcze
+   niezmigrowane stare prywatne (pod deterministycznym ID), o ile ich
+   zmigrowana wersja już nie istnieje. */
+function unifiedPlaylists(){
+  if(TEST_MODE) return playlists.slice();
+  const have=new Set(playlists.map(p=>p.id));
+  const legacy=legacyPlaylists
+    .filter(old=>!have.has(migratedPlaylistId(myUid(),old.id)))
+    .map((old,i)=>{
+      const conv=legacyPlaylistData(old,videos,myUid(),
+        currentUser?currentUser.email:"",Date.now()+i);
+      return normalizePlaylist(Object.assign({id:migratedPlaylistId(myUid(),old.id),
+        legacyId:old.id},conv.data));
+    });
+  return playlists.concat(legacy);
+}
+function ownPlaylists(){return unifiedPlaylists().filter(isMine);}
+/* Migracja jednej starej playlisty: najpierw utworzenie nowego
+   dokumentu, potem usunięcie starego. overrides pozwala od razu
+   zastosować zmianę użytkownika (nazwa/osoby/pozycje) przy migracji. */
+async function migrateLegacyPlaylist(entry,overrides){
+  const old=legacyPlaylists.find(x=>x.id===entry.legacyId);
+  if(!old) return;
+  const conv=legacyPlaylistData(old,videos,currentUser.uid,
+    currentUser.email||"",entry.createdAt||Date.now());
+  const data=Object.assign({},conv.data,overrides||{},{updatedAt:Date.now()});
+  const ref=db.collection("sharedPlaylists").doc(entry.id);
+  const snap=await ref.get();
+  if(!snap.exists){
+    await ref.set(data);
+  }else if(overrides&&Object.keys(overrides).length){
+    await ref.update(Object.assign({},overrides,{updatedAt:Date.now()}));
+  }
+  /* Stary dokument kasujemy tylko, gdy wszystkie pozycje przeszły.
+     Przy orphanach zostaje jako ukryta kopia zapasowa (nie wyświetla
+     się, bo zmigrowana wersja istnieje), więc nic nie znika z bazy. */
+  if(conv.orphans===0) await userCol("playlists").doc(old.id).delete();
+}
+async function migrateLegacyPlaylists(){
+  if(TEST_MODE||migratingLegacy||!videosLoaded||!legacyLoaded||!currentUser) return;
+  const have=new Set(playlists.map(p=>p.id));
+  const todo=legacyPlaylists.filter(old=>!have.has(migratedPlaylistId(currentUser.uid,old.id)));
+  /* Stare dokumenty, których zmigrowana wersja już istnieje, sprzątamy
+     (chyba że mają orphany — wtedy zostają jako kopia zapasowa). */
+  const stale=legacyPlaylists.filter(old=>have.has(migratedPlaylistId(currentUser.uid,old.id)));
+  if(todo.length===0&&stale.length===0) return;
+  migratingLegacy=true;
+  try{
+    for(let i=0;i<todo.length;i++){
+      const old=todo[i];
+      const entry={id:migratedPlaylistId(currentUser.uid,old.id),legacyId:old.id,
+        createdAt:old.createdAt||(Date.now()+i)};
+      await migrateLegacyPlaylist(entry,null);
+    }
+    for(const old of stale){
+      const conv=legacyPlaylistData(old,videos,currentUser.uid,currentUser.email||"",Date.now());
+      if(conv.orphans===0) await userCol("playlists").doc(old.id).delete();
+    }
+  }catch(e){toast(String(e&&e.message||e),true);}
+  migratingLegacy=false;
 }
 function approvedOthers(){
   return approvedUsers.filter(u=>!currentUser||u.uid!==currentUser.uid)
@@ -861,100 +928,97 @@ function selectedMembers(prefix){
   return [...document.querySelectorAll('.membercheck[data-prefix="'+prefix+'"]:checked')]
     .map(c=>c.value);
 }
-function captureSharedDrafts(){
+function capturePlaylistDrafts(){
   const drafts={values:{},checks:{},openMembers:[]};
-  document.querySelectorAll("#sharedPlaylistList input[type=text],#sharedPlaylistList input[type=url]")
+  document.querySelectorAll("#playlistList input[type=text],#playlistList input[type=url]")
     .forEach(i=>{if(i.id)drafts.values[i.id]=i.value;});
   document.querySelectorAll(".membercheck").forEach(c=>{
     const k=c.dataset.prefix;
     if(!drafts.checks[k])drafts.checks[k]=[];
     if(c.checked)drafts.checks[k].push(c.value);
   });
-  document.querySelectorAll("[id^='spmembers-']").forEach(d=>{
+  document.querySelectorAll("[id^='plmembers-']").forEach(d=>{
     if(!d.classList.contains("hidden"))drafts.openMembers.push(d.id);});
   return drafts;
 }
-function renderSharedPlaylists(){
-  const box=$("sharedPlaylistList"); if(!box) return;
-  $("newSharedToggleBtn").classList.toggle("hidden",TEST_MODE);
-  if(TEST_MODE){
-    $("newSharedPanel").classList.add("hidden");
-    box.innerHTML='<div class="empty">'+esc(T.sharedTestInfo)+"</div>";
-    return;
-  }
-  const drafts=captureSharedDrafts();
-  const newSelected=drafts.checks["new"]||[];
-  $("newSharedMembers").innerHTML=memberPickerHtml("new",newSelected);
-  if(sharedPlaylists.length===0){
-    box.innerHTML='<div class="empty">'+esc(T.emptyShared)+"</div>";
-    return;
-  }
-  const sorted=sharedPlaylists.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-  box.innerHTML=sorted.map(p=>{
-    const mine=currentUser&&p.ownerUid===currentUser.uid;
+function renderPlaylists(){
+  const box=$("playlistList"); if(!box) return;
+  const drafts=capturePlaylistDrafts();
+  const all=unifiedPlaylists().slice()
+    .sort((a,b)=>((a.createdAt||0)-(b.createdAt||0))||String(a.name).localeCompare(String(b.name),LANG));
+  if(all.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyPlaylists)+"</div>";return;}
+  box.innerHTML=all.map(p=>{
+    const mine=isMine(p), shared=isShared(p);
+    const iconLabel=shared?T.sharedPlaylist:T.privatePlaylist;
     const co=p.memberUids.length
       ?p.memberUids.map(u=>userLabel(u)).join(", "):T.nobody;
-    const membersOpen=drafts.openMembers.includes("spmembers-"+p.id);
+    const membersOpen=drafts.openMembers.includes("plmembers-"+p.id);
     const memberSelected=drafts.checks[p.id]||p.memberUids;
-    return '<div class="listitem"><div class="name">👥 '+esc(p.name)+'</div>'
-    +'<div class="meta">'+esc(T.filmsCount(p.items.length))+" · "
-      +esc(T.owner)+": "+esc(userLabel(p.ownerUid,p.ownerEmail))+"<br>"
-      +esc(T.coeditors)+": "+esc(co)+"</div>"
+    return '<div class="listitem"><div class="name">'
+    +'<span role="img" aria-label="'+esc(iconLabel)+'" title="'+esc(iconLabel)+'">'
+      +playlistIcon(p)+"</span> "+esc(p.name)+'</div>'
+    +'<div class="meta">'+esc(T.filmsCount(p.items.length))
+      +(shared||!mine?" · "+esc(T.owner)+": "+esc(userLabel(p.ownerUid,p.ownerEmail))
+        +"<br>"+esc(T.coeditors)+": "+esc(co):"")
+      +"</div>"
     +'<div class="actions">'
-    +'<button type="button" class="btn-red" data-sact="play" data-id="'+esc(p.id)+'" '
+    +'<button type="button" class="btn-red" data-pact="play" data-id="'+esc(p.id)+'" '
       +(p.items.length?"":"disabled")+">"+esc(T.playPlaylist)+"</button>"
     +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'" aria-label="'+esc(T.shuffle)+'" title="'+esc(T.shuffle)+'">🔀</button>'
     +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'" aria-label="'+esc(T.loop)+'" title="'+esc(T.loop)+'">🔁</button>'
-    +(mine?'<button type="button" data-sact="members" data-id="'+esc(p.id)+'">'+esc(T.membersBtn)+"</button>"
-      +'<button type="button" data-sact="delete" data-id="'+esc(p.id)+'" aria-label="'+esc(T.deletePlaylist)+'">🗑</button>'
-      :'<button type="button" data-sact="leave" data-id="'+esc(p.id)+'">'+esc(T.leaveShared)+"</button>")
+    +(mine?'<button type="button" data-pact="members" data-id="'+esc(p.id)
+        +'" aria-label="'+esc(T.membersBtn)+'" title="'+esc(T.membersBtn)+'">👥</button>'
+      +'<button type="button" data-pact="delete" data-id="'+esc(p.id)+'" aria-label="'+esc(T.deletePlaylist)+'">🗑</button>'
+      :'<button type="button" data-pact="leave" data-id="'+esc(p.id)+'">'+esc(T.leaveShared)+"</button>")
     +"</div>"
-    +(mine?'<div id="spmembers-'+esc(p.id)+'" class="'+(membersOpen?"":"hidden")+'">'
-      +'<label>'+esc(T.sharedMembers)+'</label><div class="memberpick">'
-      +memberPickerHtml(p.id,memberSelected)+"</div>"
-      +'<button type="button" class="btn-yellow" data-sact="savemembers" data-id="'+esc(p.id)
-      +'" style="width:100%">'+esc(T.saveMembers)+"</button></div>":"")
+    +(mine?'<div id="plmembers-'+esc(p.id)+'" class="'+(membersOpen?"":"hidden")+'">'
+      +(TEST_MODE?'<p class="muted small">'+esc(T.sharedTestInfo)+"</p>"
+        :'<label>'+esc(T.sharedMembers)+'</label><div class="memberpick">'
+          +memberPickerHtml(p.id,memberSelected)+"</div>"
+          +'<button type="button" class="btn-yellow" data-pact="savemembers" data-id="'+esc(p.id)
+          +'" style="width:100%">'+esc(T.saveMembers)+"</button>")
+      +"</div>":"")
     +(p.items.length?p.items.map((v,i)=>
       '<div class="plitem"><div class="t">'+(i+1)+". "+esc(v.title)
       +(v.author?'<br><span class="muted small">'+esc(v.author)+"</span>":"")+"</div>"
-      +'<button type="button" data-sact="playfrom" data-id="'+esc(p.id)+'" data-idx="'+i+'">▶</button>'
-      +'<button type="button" data-sact="up" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===0?"disabled":"")+">⬆</button>"
-      +'<button type="button" data-sact="down" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===p.items.length-1?"disabled":"")+">⬇</button>"
-      +'<button type="button" data-sact="remove" data-id="'+esc(p.id)+'" data-idx="'+i+'" aria-label="'+esc(T.remove)+'">✕</button>'
+      +'<button type="button" data-pact="playfrom" data-id="'+esc(p.id)+'" data-idx="'+i+'">▶</button>'
+      +'<button type="button" data-pact="up" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===0?"disabled":"")+">⬆</button>"
+      +'<button type="button" data-pact="down" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===p.items.length-1?"disabled":"")+'\">⬇</button>'
+      +'<button type="button" data-pact="remove" data-id="'+esc(p.id)+'" data-idx="'+i+'" aria-label="'+esc(T.remove)+'">✕</button>'
       +"</div>").join("")
-      :'<p class="muted small" style="margin-top:8px">'+esc(T.emptySharedPlaylist)+"</p>")
-    +'<div class="sharedadd">'
-    +'<label for="spurl-'+esc(p.id)+'">'+esc(T.urlLabel)+"</label>"
-    +'<input type="url" inputmode="url" autocomplete="off" class="shared-url" data-id="'+esc(p.id)
-      +'" id="spurl-'+esc(p.id)+'" placeholder="'+esc(T.urlPh)+'">'
-    +'<div class="muted small" id="spinfo-'+esc(p.id)+'" style="margin-top:5px"></div>'
-    +'<label for="sptitle-'+esc(p.id)+'">'+esc(T.titleLabel)+"</label>"
-    +'<input type="text" autocomplete="off" id="sptitle-'+esc(p.id)+'">'
-    +'<button type="button" class="btn-yellow" data-sact="addfilm" data-id="'+esc(p.id)+'">'
-      +esc(T.addSharedFilm)+"</button></div>"
+      :'<p class="muted small" style="margin-top:8px">'+esc(T.emptyPlaylist)+"</p>")
+    +'<div class="playlistadd">'
+    +'<label for="plurl-'+esc(p.id)+'">'+esc(T.urlLabel)+"</label>"
+    +'<input type="url" inputmode="url" autocomplete="off" class="playlist-url" data-id="'+esc(p.id)
+      +'" id="plurl-'+esc(p.id)+'" placeholder="'+esc(T.urlPh)+'">'
+    +'<div class="muted small" id="plinfo-'+esc(p.id)+'" style="margin-top:5px"></div>'
+    +'<label for="pltitle-'+esc(p.id)+'">'+esc(T.titleLabel)+"</label>"
+    +'<input type="text" autocomplete="off" id="pltitle-'+esc(p.id)+'">'
+    +'<button type="button" class="btn-yellow" data-pact="addfilm" data-id="'+esc(p.id)+'">'
+      +esc(T.addFilmToPlaylist)+"</button></div>"
     +'<div class="row" style="margin-top:8px">'
-    +'<input type="text" id="spname-'+esc(p.id)+'" value="'+esc(p.name)+'" aria-label="'+esc(T.rename)+'">'
-    +'<button type="button" data-sact="rename" data-id="'+esc(p.id)+'" style="flex:none">'+esc(T.saveName)+"</button></div>"
+    +'<input type="text" id="pname-'+esc(p.id)+'" value="'+esc(p.name)+'" aria-label="'+esc(T.rename)+'">'
+    +'<button type="button" data-pact="rename" data-id="'+esc(p.id)+'" style="flex:none">'+esc(T.saveName)+"</button></div>"
     +"</div>";
   }).join("");
   Object.entries(drafts.values).forEach(([id,val])=>{
     const el=$(id); if(el&&val)el.value=val;});
   updateShuffleButtons();updateLoopButtons();
 }
-async function previewSharedFilm(id){
-  const urlEl=$("spurl-"+id); if(!urlEl) return null;
+async function previewPlaylistFilm(id){
+  const urlEl=$("plurl-"+id); if(!urlEl) return null;
   const url=urlEl.value.trim();
-  if(!parseVideoId(url)){sharedPreview[id]=null;return null;}
+  if(!parseVideoId(url)){playlistPreview[id]=null;return null;}
   const p=await fetchPreview(url);
-  sharedPreview[id]=p;
-  const titleEl=$("sptitle-"+id), infoEl=$("spinfo-"+id);
+  playlistPreview[id]=p;
+  const titleEl=$("pltitle-"+id), infoEl=$("plinfo-"+id);
   if(p&&titleEl&&(!titleEl.value.trim()||titleEl.dataset.auto==="1")){
     titleEl.value=p.title;titleEl.dataset.auto="1";}
   if(infoEl)infoEl.textContent=p?(p.author?T.previewOk(p.author):T.previewFail):"";
   return p;
 }
 
-function renderAll(){renderSelects();renderFilms();renderFolders();renderPlaylists();renderSharedPlaylists();updateShuffleButtons();updateLoopButtons();}
+function renderAll(){renderSelects();renderFilms();renderFolders();renderPlaylists();updateShuffleButtons();updateLoopButtons();}
 let currentTab="films";
 function showTab(name){
   currentTab=name;
@@ -1360,8 +1424,10 @@ async function addVideoFromForm(){
   try{
     const saved=await store.addVideo(v);
     const plId=$("playlistSelect").value;
-    if(plId){const pl=playlists.find(x=>x.id===plId);
-      if(pl&&!pl.items.includes(saved.id)) await store.setPlaylistItems(plId,pl.items.concat(saved.id));}
+    if(plId){const pl=ownPlaylists().find(x=>x.id===plId);
+      if(pl&&!pl.items.some(i=>i.videoId===saved.videoId))
+        await store.setPlaylistItems(plId,pl.items.concat(
+          {videoId:saved.videoId,title:saved.title,author:saved.author||""}));}
     $("urlInput").value="";$("titleInput").value="";$("titleInput").dataset.auto="";
     setPanel("addPanel",false);
     $("categoryInput").value="";$("previewInfo").textContent="";previewData=null;
@@ -1377,12 +1443,12 @@ function openEdit(v){
     [{value:"",label:T.noFolder}].concat(folders.map(f=>({value:f.id,label:f.name}))),
     v.folderId||"");
   fillSelect($("editPlaylist"),
-    [{value:"",label:T.choosePlaylist}].concat(playlists.map(p=>({value:p.id,label:p.name}))),"");
+    [{value:"",label:T.choosePlaylist}].concat(ownPlaylists().map(p=>({value:p.id,label:playlistIcon(p)+" "+p.name}))),"");
   $("editModal").classList.remove("hidden");
 }
 document.addEventListener("click",async e=>{
   const btn=e.target.closest("button,[data-act]"); if(!btn) return;
-  const act=btn.dataset.act, fact=btn.dataset.fact, pact=btn.dataset.pact, sact=btn.dataset.sact;
+  const act=btn.dataset.act, fact=btn.dataset.fact, pact=btn.dataset.pact;
   if(btn.dataset.shuffle!==undefined){setShuffle(!shuffleOn);return;}
   if(btn.dataset.loop!==undefined){setLoop(!loopOn);return;}
   try{
@@ -1391,10 +1457,8 @@ document.addEventListener("click",async e=>{
       if(act==="play"){const list=visibleVideos();openPlayer(list,Math.max(0,list.findIndex(x=>x.id===v.id)),true);}
       else if(act==="edit") openEdit(v);
       else if(act==="delete"){if(confirm(T.confirmDeleteFilm(v.title))){await store.deleteVideo(v.id);toast(T.deleted);}}
-      else if(act==="addpl"){const sel=$("plsel-"+v.id);const pl=playlists.find(x=>x.id===(sel&&sel.value));
-        if(pl&&!pl.items.includes(v.id)){await store.setPlaylistItems(pl.id,pl.items.concat(v.id));toast(T.addedToPlaylist);}}
-      else if(act==="rmpl"){const pl=playlists.find(x=>x.id===btn.dataset.pl);
-        if(pl) await store.setPlaylistItems(pl.id,pl.items.filter(i=>i!==v.id));}
+      else if(act==="rmpl"){const pl=ownPlaylists().find(x=>x.id===btn.dataset.pl);
+        if(pl) await store.setPlaylistItems(pl.id,pl.items.filter(i=>i.videoId!==v.videoId));}
     }
     if(fact){
       const f=folders.find(x=>x.id===btn.dataset.id); if(!f) return;
@@ -1405,52 +1469,38 @@ document.addEventListener("click",async e=>{
       else if(fact==="delete"){if(confirm(T.confirmDeleteFolder(f.name))){await store.deleteFolder(f.id);toast(T.deleted);}}
     }
     if(pact){
-      const p=playlists.find(x=>x.id===btn.dataset.id); if(!p) return;
-      const items=p.items.map(videoById).filter(Boolean);
+      const p=unifiedPlaylists().find(x=>x.id===btn.dataset.id); if(!p) return;
       const idx=parseInt(btn.dataset.idx||"0",10);
-      if(pact==="play") openPlayer(items,0);
-      else if(pact==="playfrom") openPlayer(items,idx,true);
-      else if(pact==="up"&&idx>0){const it=p.items.slice();[it[idx-1],it[idx]]=[it[idx],it[idx-1]];
-        await store.setPlaylistItems(p.id,it);}
-      else if(pact==="down"&&idx<p.items.length-1){const it=p.items.slice();[it[idx+1],it[idx]]=[it[idx],it[idx+1]];
-        await store.setPlaylistItems(p.id,it);}
-      else if(pact==="remove"){await store.setPlaylistItems(p.id,p.items.filter((_,i)=>i!==idx));toast(T.deleted);}
+      if(pact==="play") openPlayer(p.items,0);
+      else if(pact==="playfrom") openPlayer(p.items,idx,true);
+      else if(pact==="up") await store.setPlaylistItems(p.id,movePlaylistItem(p.items,idx,-1));
+      else if(pact==="down") await store.setPlaylistItems(p.id,movePlaylistItem(p.items,idx,1));
+      else if(pact==="remove"){await store.setPlaylistItems(p.id,
+        p.items.filter((_,i)=>i!==idx));toast(T.deleted);}
       else if(pact==="rename"){const name=$("pname-"+p.id).value.trim();
-        if(!name){toast(T.needName,true);return;} await store.renamePlaylist(p.id,name);toast(T.saved);}
-      else if(pact==="delete"){if(confirm(T.confirmDeletePlaylist(p.name))){await store.deletePlaylist(p.id);toast(T.deleted);}}
-    }
-    if(sact){
-      const p=sharedPlaylists.find(x=>x.id===btn.dataset.id); if(!p) return;
-      const idx=parseInt(btn.dataset.idx||"0",10);
-      if(sact==="play") openPlayer(p.items,0);
-      else if(sact==="playfrom") openPlayer(p.items,idx,true);
-      else if(sact==="up") await store.updateSharedPlaylist(p.id,{items:moveSharedItem(p.items,idx,-1)});
-      else if(sact==="down") await store.updateSharedPlaylist(p.id,{items:moveSharedItem(p.items,idx,1)});
-      else if(sact==="remove"){await store.updateSharedPlaylist(p.id,
-        {items:p.items.filter((_,i)=>i!==idx)});toast(T.deleted);}
-      else if(sact==="rename"){const name=$("spname-"+p.id).value.trim();
         if(!name){toast(T.needName,true);return;}
-        await store.updateSharedPlaylist(p.id,{name});toast(T.saved);}
-      else if(sact==="members"){$("spmembers-"+p.id).classList.toggle("hidden");}
-      else if(sact==="savemembers"){await store.updateSharedPlaylist(p.id,
-        {memberUids:selectedMembers(p.id)});toast(T.saved);}
-      else if(sact==="leave"){if(confirm(T.confirmLeaveShared(p.name))){
-        await store.updateSharedPlaylist(p.id,
+        await store.renamePlaylist(p.id,name);toast(T.saved);}
+      else if(pact==="members"){$("plmembers-"+p.id).classList.toggle("hidden");}
+      else if(pact==="savemembers"){await store.setPlaylistMembers(p.id,selectedMembers(p.id));
+        toast(T.saved);}
+      else if(pact==="leave"){if(confirm(T.confirmLeaveShared(p.name))){
+        await store.updatePlaylist(p.id,
           {memberUids:p.memberUids.filter(u=>u!==currentUser.uid)});toast(T.sharedLeft);}}
-      else if(sact==="delete"){if(confirm(T.confirmDeleteShared(p.name))){
-        await store.deleteSharedPlaylist(p.id);toast(T.deleted);}}
-      else if(sact==="addfilm"){
-        const url=$("spurl-"+p.id).value.trim();
+      else if(pact==="delete"){
+        const q=isShared(p)?T.confirmDeleteShared(p.name):T.confirmDeletePlaylist(p.name);
+        if(confirm(q)){await store.deletePlaylist(p.id);toast(T.deleted);}}
+      else if(pact==="addfilm"){
+        const url=$("plurl-"+p.id).value.trim();
         if(!url){toast(T.needLink,true);return;}
         if(!parseVideoId(url)){toast(T.badLink,true);return;}
-        let prev=sharedPreview[p.id];
-        if(!prev||prev.videoId!==parseVideoId(url)) prev=await previewSharedFilm(p.id);
+        let prev=playlistPreview[p.id];
+        if(!prev||prev.videoId!==parseVideoId(url)) prev=await previewPlaylistFilm(p.id);
         if(!prev) return;
         if(p.items.some(it=>it.videoId===prev.videoId)){toast(T.sharedAlready,true);return;}
-        const item=sharedItemFromPreview(prev,$("sptitle-"+p.id).value);
+        const item=sharedItemFromPreview(prev,$("pltitle-"+p.id).value);
         btn.disabled=true;
-        try{await store.updateSharedPlaylist(p.id,{items:p.items.concat(item)});
-          sharedPreview[p.id]=null;toast(T.added);}
+        try{await store.setPlaylistItems(p.id,p.items.concat(item));
+          playlistPreview[p.id]=null;toast(T.added);}
         finally{btn.disabled=false;}
       }
     }
@@ -1461,14 +1511,14 @@ document.addEventListener("click",async e=>{
 
 document.addEventListener("input",e=>{
   const el=e.target;
-  if(el.classList&&el.classList.contains("shared-url")){
+  if(el.classList&&el.classList.contains("playlist-url")){
     const id=el.dataset.id;
-    sharedPreview[id]=null;
-    clearTimeout(sharedPreviewTimers[id]);
+    playlistPreview[id]=null;
+    clearTimeout(playlistPreviewTimers[id]);
     if(parseVideoId(el.value))
-      sharedPreviewTimers[id]=setTimeout(()=>previewSharedFilm(id),600);
+      playlistPreviewTimers[id]=setTimeout(()=>previewPlaylistFilm(id),600);
   }
-  if(el.id&&el.id.startsWith("sptitle-")) el.dataset.auto="";
+  if(el.id&&el.id.startsWith("pltitle-")) el.dataset.auto="";
 });
 
 /* ---------- Logowanie i panel użytkowników ---------- */
@@ -1502,32 +1552,37 @@ async function renderUsersPanel(){
 }
 function subscribeLibrary(){
   unsubscribers.forEach(u=>u());unsubscribers=[];
+  videosLoaded=false;legacyLoaded=false;
   const sub=(name,setter)=>unsubscribers.push(userCol(name).onSnapshot(snap=>{
     setter(snap.docs.map(d=>Object.assign({id:d.id},d.data())));renderAll();
   },err=>toast(String(err&&err.message||err),true)));
-  sub("videos",d=>{videos=d;});
+  sub("videos",d=>{videos=d;videosLoaded=true;migrateLegacyPlaylists();});
   sub("folders",d=>{folders=d;});
-  sub("playlists",d=>{playlists=d.map(p=>Object.assign({},p,{items:Array.isArray(p.items)?p.items:[]}));});
+  /* Stare prywatne playlisty: tylko do automatycznej migracji na
+     jedną listę (deterministyczne ID, bez dubli). */
+  sub("playlists",d=>{
+    legacyPlaylists=d.map(pl=>Object.assign({},pl,{items:Array.isArray(pl.items)?pl.items:[]}));
+    legacyLoaded=true;migrateLegacyPlaylists();});
   /* Lista zaakceptowanych osób do wyboru współedytorów. */
   unsubscribers.push(db.collection("users").where("status","==","approved").onSnapshot(snap=>{
     approvedUsers=snap.docs.map(d=>Object.assign({uid:d.id},d.data()));
-    renderSharedPlaylists();
+    renderPlaylists();
   },err=>toast(String(err&&err.message||err),true)));
-  /* Wspólne playlisty na żywo: osobno jako właściciel i jako
-     współedytor, wyniki łączone po id dokumentu. */
-  const sharedDocs={}, sharedSets={owner:new Set(),member:new Set()};
-  const applyShared=()=>{
-    const ids=new Set([...sharedSets.owner,...sharedSets.member]);
-    sharedPlaylists=[...ids].map(id=>sharedDocs[id]).filter(Boolean);
-    renderSharedPlaylists();};
-  const subShared=(query,tag)=>unsubscribers.push(query.onSnapshot(snap=>{
-    sharedSets[tag]=new Set(snap.docs.map(d=>d.id));
+  /* Jedna lista playlist na żywo: własne (prywatne 🔒 i wspólne 👥)
+     oraz udostępnione mi, wyniki łączone po id dokumentu. */
+  const plDocs={}, plSets={owner:new Set(),member:new Set()};
+  const applyPlaylists=()=>{
+    const ids=new Set([...plSets.owner,...plSets.member]);
+    playlists=[...ids].map(id=>plDocs[id]).filter(Boolean);
+    renderAll();migrateLegacyPlaylists();};
+  const subPlaylists=(query,tag)=>unsubscribers.push(query.onSnapshot(snap=>{
+    plSets[tag]=new Set(snap.docs.map(d=>d.id));
     snap.docs.forEach(d=>{
-      sharedDocs[d.id]=normalizeShared(Object.assign({id:d.id},d.data()));});
-    applyShared();
+      plDocs[d.id]=normalizePlaylist(Object.assign({id:d.id},d.data()));});
+    applyPlaylists();
   },err=>toast(String(err&&err.message||err),true)));
-  subShared(db.collection("sharedPlaylists").where("ownerUid","==",currentUser.uid),"owner");
-  subShared(db.collection("sharedPlaylists").where("memberUids","array-contains",currentUser.uid),"member");
+  subPlaylists(db.collection("sharedPlaylists").where("ownerUid","==",currentUser.uid),"owner");
+  subPlaylists(db.collection("sharedPlaylists").where("memberUids","array-contains",currentUser.uid),"member");
 }
 function initFirebase(){
   firebase.initializeApp(FIREBASE_CONFIG);
@@ -1537,7 +1592,8 @@ function initFirebase(){
     unsubscribers.forEach(u=>u());unsubscribers=[];
     currentUser=user;currentProfile=null;isAdmin=false;
     sortAppliedUid=null;applySortPref(null);
-    sharedPlaylists=[];approvedUsers=[];
+    playlists=[];legacyPlaylists=[];approvedUsers=[];
+    videosLoaded=false;legacyLoaded=false;
     if(!user){showScreen("login");return;}
     isAdmin=(user.email||"").toLowerCase()===ADMIN_EMAIL;
     $("userChip").textContent=user.email||"";
@@ -1611,13 +1667,7 @@ function applyTexts(){
   $("createFolderBtn").textContent=T.createFolder;
   $("newPlaylistHeading").textContent=T.newPlaylist;$("newPlaylistLabel").textContent=T.playlistName;
   $("createPlaylistBtn").textContent=T.createPlaylist;
-  $("myPlaylistsHeading").textContent=T.myPlaylists;
-  $("sharedPlaylistsHeading").textContent=T.sharedPlaylists;
-  $("newSharedToggleBtn").textContent=T.newShared;
-  $("newSharedHeading").textContent=T.newSharedHeading;
-  $("newSharedLabel").textContent=T.playlistName;
-  $("sharedMembersLabel").textContent=T.sharedMembers;
-  $("createSharedBtn").textContent=T.createShared;
+  $("playlistsHeading").textContent=T.tabPlaylists;
   $("prevBtn").textContent="⏮";$("prevBtn").setAttribute("aria-label",T.prev);$("prevBtn").title=T.prev;
   $("nextBtn").textContent="⏭";$("nextBtn").setAttribute("aria-label",T.next);$("nextBtn").title=T.next;
   $("closePlayerBtn").textContent="✕";$("closePlayerBtn").setAttribute("aria-label",T.closeFilm);$("closePlayerBtn").title=T.closeFilm;
@@ -1654,9 +1704,9 @@ function bindEvents(){
   };
   $("editAddPlaylistBtn").onclick=async()=>{
     const v=videoById(editingVideoId);if(!v)return;
-    const pl=playlists.find(x=>x.id===$("editPlaylist").value);
-    if(pl&&!pl.items.includes(v.id)){
-      try{await store.setPlaylistItems(pl.id,pl.items.concat(v.id));toast(T.addedToPlaylist);}
+    const pl=ownPlaylists().find(x=>x.id===$("editPlaylist").value);
+    if(pl&&!pl.items.some(i=>i.videoId===v.videoId)){
+      try{await store.setPlaylistItems(pl.id,pl.items.concat(playlistItemFromVideo(v)));toast(T.addedToPlaylist);}
       catch(e){toast(String(e&&e.message||e),true);}
     }
   };
@@ -1687,23 +1737,6 @@ function bindEvents(){
     const name=$("newPlaylistInput").value.trim();
     if(!name){toast(T.needName,true);return;}
     try{await store.addPlaylist(name);$("newPlaylistInput").value="";setPanel("newPlaylistPanel",false);toast(T.playlistCreated);}
-    catch(e){toast(String(e&&e.message||e),true);}};
-  $("newSharedToggleBtn").onclick=()=>{
-    const panel=$("newSharedPanel");
-    const open=panel.classList.contains("hidden");
-    panel.classList.toggle("hidden",!open);
-    $("newSharedToggleBtn").classList.toggle("active",open);
-    $("newSharedToggleBtn").setAttribute("aria-expanded",open?"true":"false");
-    if(open) renderSharedPlaylists();
-  };
-  $("createSharedBtn").onclick=async()=>{
-    const name=$("newSharedInput").value.trim();
-    if(!name){toast(T.needName,true);return;}
-    try{await store.addSharedPlaylist(name,selectedMembers("new"));
-      $("newSharedInput").value="";
-      $("newSharedPanel").classList.add("hidden");
-      $("newSharedToggleBtn").classList.remove("active");
-      toast(T.sharedCreated);}
     catch(e){toast(String(e&&e.message||e),true);}};
   $("prevBtn").onclick=()=>{
     if(queueIndex>0)goToQueue(queueIndex-1);
@@ -1739,7 +1772,10 @@ function bindEvents(){
       await renderUsersPanel();toast(T.saved);}
     catch(err){toast(String(err&&err.message||err),true);}});
 }
-window.__mojeFilmyLogic={normalizeShared,sharedItemFromPreview,moveSharedItem,parseVideoId,
+window.__mojeFilmyLogic={normalizePlaylist,normalizePlaylistItem,playlistItemFromVideo,
+  sharedItemFromPreview,movePlaylistItem,playlistIcon,isShared,isMine,
+  migratedPlaylistId,legacyPlaylistData,unifiedPlaylists,ownPlaylists,
+  migrateLegacyPlaylists,parseVideoId,
   validSortKey,validSortDir,applySortPref,saveSortPref};
 applyTexts();
 bindEvents();
