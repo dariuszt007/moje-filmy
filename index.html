@@ -939,7 +939,12 @@ function showTab(name){
    Gdyby loadPlaylist nie zadziałało, wracamy do poprzedniego
    mechanizmu: wykrycie końca filmu (playerState 0 albo currentTime
    przy duration) i komenda loadVideoById do tego samego odtwarzacza
-   (nowy iframe z autoplay iOS blokuje bez gestu użytkownika). */
+   (nowy iframe z autoplay iOS blokuje bez gestu użytkownika).
+   Każde otwarcie startuje od indeksu 0 kolejki (tak jak „▶ Lista”):
+   kliknięty film w trybie kolejności obraca listę (kliknięty, po nim
+   następne, na końcu wcześniejsze), więc loadPlaylist zawsze dostaje
+   indeks 0 — start ze środka playlisty gorzej przechodził między
+   filmami i gubił pełny ekran na iOS. */
 let queue=[], queueIndex=0;
 let playerLoadToken=0, playerLoadedAt=0, playerSawPlaying=false, playerEndHandled=false;
 let playerReady=false, playerIframe=null;
@@ -966,8 +971,13 @@ function openPlayer(list,startIndex,keepFirst){
     }
     queueIndex=0;
   }else{
-    queue=items;
-    queueIndex=start;
+    /* Tryb kolejności: obracamy listę tak, by kliknięty film był
+       pierwszy (indeks 0), po nim następne, a na końcu filmy sprzed
+       klikniętego — nic nie znika z kolejki, a mechanizm jest taki
+       sam jak przy „▶ Lista” (start 0, loadPlaylist z indeksem 0).
+       Dla Lista/playlista/folder od początku start=0, bez obrotu. */
+    queue=items.slice(start).concat(items.slice(0,start));
+    queueIndex=0;
   }
   playlistFailed=false;
   $("playerOverlay").classList.remove("hidden");
