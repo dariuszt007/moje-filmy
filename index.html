@@ -242,6 +242,10 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
           <label for="filterAuthor" id="filterAuthorLabel"></label>
           <select id="filterAuthor"></select>
         </div>
+        <div>
+          <label for="filterPlaylist" id="filterPlaylistLabel"></label>
+          <select id="filterPlaylist"></select>
+        </div>
       </div>
       <button id="clearFiltersBtn" class="big" type="button"></button>
       <h3 id="backupHeading"></h3>
@@ -872,6 +876,22 @@ exportBackup:"💾 Baixar cópia",importBackup:"📂 Carregar cópia",
 backupDone:"Cópia de segurança baixada ✔",
 backupImportDone:(a,b,c)=>"Cópia carregada: vídeos adicionados "+a+", playlists "+b+", ignorados "+c+".",
 backupBadFile:"Este não é um arquivo de cópia válido do Meus filmes."});
+
+/* ---------- Filmy z udostępnionych playlist w zakładce Filmy ---------- */
+Object.assign(STR.pl,{addToLibrary:"Dodaj do mojej biblioteki",addedToLibrary:"Dodano do Twojej biblioteki ✔",
+confirmRemoveSharedFilm:(t,pl)=>"Usunąć film „"+t+"” ze wspólnej playlisty „"+pl+"”? Zniknie też pozostałym osobom z tej playlisty."});
+Object.assign(STR.ja,{addToLibrary:"自分のライブラリに追加",addedToLibrary:"自分のライブラリに追加しました ✔",
+confirmRemoveSharedFilm:(t,pl)=>"動画「"+t+"」を共有プレイリスト「"+pl+"」から削除しますか？他の人からも見えなくなります。"});
+Object.assign(STR.en,{addToLibrary:"Add to my library",addedToLibrary:"Added to your library ✔",
+confirmRemoveSharedFilm:(t,pl)=>"Remove “"+t+"” from the shared playlist “"+pl+"”? It will also disappear for the other people on this playlist."});
+Object.assign(STR.es,{addToLibrary:"Añadir a mi biblioteca",addedToLibrary:"Añadido a tu biblioteca ✔",
+confirmRemoveSharedFilm:(t,pl)=>"¿Quitar «"+t+"» de la lista compartida «"+pl+"»? También desaparecerá para las demás personas de esta lista."});
+Object.assign(STR.de,{addToLibrary:"Zu meiner Bibliothek hinzufügen",addedToLibrary:"Zu deiner Bibliothek hinzugefügt ✔",
+confirmRemoveSharedFilm:(t,pl)=>"„"+t+"“ aus der gemeinsamen Playlist „"+pl+"“ entfernen? Das Video verschwindet auch für die anderen Personen dieser Playlist."});
+Object.assign(STR.fr,{addToLibrary:"Ajouter à ma bibliothèque",addedToLibrary:"Ajouté à ta bibliothèque ✔",
+confirmRemoveSharedFilm:(t,pl)=>"Retirer « "+t+" » de la playlist partagée « "+pl+" » ? La vidéo disparaîtra aussi pour les autres personnes de cette playlist."});
+Object.assign(STR.pt,{addToLibrary:"Adicionar à minha biblioteca",addedToLibrary:"Adicionado à sua biblioteca ✔",
+confirmRemoveSharedFilm:(t,pl)=>"Remover “"+t+"” da playlist compartilhada “"+pl+"”? O vídeo também desaparecerá para as outras pessoas desta playlist."});
 const T = STR[LANG];
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -897,6 +917,11 @@ const TEST_MODE = !FIREBASE_CONFIG;
 let videos=[], folders=[]; /* folders: tylko do jednorazowej migracji na playlisty */
 let foldersLoaded=false, migratingFolders=false;
 let viewMode="all"; /* all | fav | recent — chipy na zakładce Filmy */
+/* ❤️ i czas oglądania filmów z cudzych wspólnych playlist (wirtualnych,
+   bez kopii w bibliotece): mapy videoId -> true / czas, zapisywane
+   w users/{uid} jako favoriteShared / watchedShared. Reguły pozwalają
+   właścicielowi aktualizować własne pola poza status/email. */
+let favoriteShared={}, watchedShared={};
 /* Playlisty: JEDNA lista. Wszystkie żyją w kolekcji sharedPlaylists;
    memberUids=[] znaczy prywatna 🔒, z osobami wspólna 👥.
    legacyPlaylists to stare prywatne playlisty z users/{uid}/playlists,
@@ -986,9 +1011,11 @@ let editingVideoId=null;
 const LS_KEY="moje-filmy-test-v1";
 let db=null, auth=null, unsubscribers=[], libraryUnsubscribers=[];
 function userCol(name){return db.collection("users").doc(currentUser.uid).collection(name);}
-function saveLocal(){localStorage.setItem(LS_KEY,JSON.stringify({videos,folders,playlists}));}
+function saveLocal(){localStorage.setItem(LS_KEY,JSON.stringify({videos,folders,playlists,favoriteShared,watchedShared}));}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS_KEY)||"{}");
   videos=Array.isArray(d.videos)?d.videos:[];folders=Array.isArray(d.folders)?d.folders:[];
+  favoriteShared=(d.favoriteShared&&typeof d.favoriteShared==="object")?d.favoriteShared:{};
+  watchedShared=(d.watchedShared&&typeof d.watchedShared==="object")?d.watchedShared:{};
   /* Stary format testowy: pozycje jako ID filmów — zamieniamy na
      samodzielne {videoId,title,author} jak w nowej liście. */
   playlists=(Array.isArray(d.playlists)?d.playlists:[]).map(pl=>normalizePlaylist(Object.assign({},pl,{
@@ -1088,15 +1115,67 @@ function fillSelect(sel,options,current){
   sel.innerHTML=options.map(o=>'<option value="'+esc(o.value)+'">'+esc(o.label)+"</option>").join("");
   if(options.some(o=>o.value===current)) sel.value=current;
 }
+/* Filmy z playlist udostępnionych mi przez innych (jestem
+   współedytorem, właściciel inny), których nie mam w bibliotece:
+   wirtualne karty w zakładce Filmy, bez kopiowania. Film w kilku
+   cudzych playlistach = jedna karta z badge'ami tych playlist.
+   Data do sortowania: updatedAt playlisty (dodanie filmu aktualizuje
+   playlistę, więc to przybliżona data udostępnienia); przy kilku
+   playlistach najnowsza. Kategorii brak. */
+function sharedWithMePlaylists(){
+  const uid=myUid();
+  return unifiedPlaylists().filter(pl=>!isMine(pl)
+    &&Array.isArray(pl.memberUids)&&pl.memberUids.includes(uid));
+}
+function virtualVideos(){
+  const ownIds=new Set(videos.map(v=>v.videoId));
+  const byId=new Map();
+  for(const pl of sharedWithMePlaylists()){
+    for(const it of pl.items){
+      if(ownIds.has(it.videoId)) continue;
+      let v=byId.get(it.videoId);
+      if(!v){
+        v={id:"shared:"+it.videoId,videoId:it.videoId,
+          url:"https://www.youtube.com/watch?v="+it.videoId,
+          title:it.title,author:it.author||"",category:"",
+          createdAt:0,shared:true,sharedPlaylists:[]};
+        byId.set(it.videoId,v);
+      }
+      v.sharedPlaylists.push(pl);
+      const t=pl.updatedAt||pl.createdAt||0;
+      if(t>v.createdAt)v.createdAt=t;
+    }
+  }
+  const list=[...byId.values()];
+  for(const v of list){
+    v.favorite=!!favoriteShared[v.videoId];
+    v.lastWatchedAt=watchedShared[v.videoId]||null;
+  }
+  return list;
+}
+/* Własne filmy + wirtualne z udostępnionych playlist (bez dubli:
+   własny film wygrywa i pokazuje się raz jako własny). */
+function allVideos(){return videos.concat(virtualVideos());}
+function filmById(id){return allVideos().find(v=>v.id===id);}
+/* Zapis map ❤️/czasu oglądania wirtualnych filmów na koncie. */
+async function saveSharedPrefs(){
+  if(TEST_MODE){saveLocal();return;}
+  if(!currentUser||!db) return;
+  await db.collection("users").doc(currentUser.uid)
+    .update({favoriteShared,watchedShared});
+}
 function visibleVideos(){
   const q=$("searchInput").value.trim().toLowerCase();
   const fc=$("filterCategory").value, fa=$("filterAuthor").value;
-  let list=videos.filter(v=>{
+  const fp=$("filterPlaylist").value;
+  let list=allVideos().filter(v=>{
     if(viewMode==="fav"&&!v.favorite) return false;
     if(viewMode==="recent"&&!v.lastWatchedAt) return false;
     if(q && !(v.title||"").toLowerCase().includes(q)) return false;
     if(fc && (v.category||"")!==fc) return false;
     if(fa && (v.author||"")!==fa) return false;
+    if(fp && !accessiblePlaylists().some(pl=>pl.id===fp
+      &&pl.items.some(i=>i.videoId===v.videoId))) return false;
     return true;
   });
   /* Ostatnio oglądane ma własną kolejność: od ostatnio oglądanego. */
@@ -1124,8 +1203,11 @@ function renderSelects(){
   fillSelect($("filterCategory"),
     [{value:"",label:T.all}].concat(cats.map(c=>({value:c,label:c}))),$("filterCategory").value);
   fillSelect($("filterAuthor"),
-    [{value:"",label:T.all}].concat(uniqueSorted(videos.map(v=>v.author)).map(a=>({value:a,label:a}))),
+    [{value:"",label:T.all}].concat(uniqueSorted(allVideos().map(v=>v.author)).map(a=>({value:a,label:a}))),
     $("filterAuthor").value);
+  fillSelect($("filterPlaylist"),
+    [{value:"",label:T.all}].concat(accessiblePlaylists().map(pl=>({value:pl.id,label:playlistIcon(pl)+" "+pl.name}))),
+    $("filterPlaylist").value);
   fillSelect($("importTargetSelect"),
     [{value:"__new",label:T.importNewPlaylist}].concat(accessiblePlaylists().map(p=>({value:p.id,label:playlistIcon(p)+" "+p.name}))),
     $("importTargetSelect").value||"__new");
@@ -1136,11 +1218,14 @@ function activeFilterText(){
   if(q) parts.push("„"+q+"”");
   if($("filterCategory").value) parts.push($("filterCategory").value);
   if($("filterAuthor").value) parts.push($("filterAuthor").value);
+  const fp=accessiblePlaylists().find(pl=>pl.id===$("filterPlaylist").value);
+  if(fp) parts.push(playlistIcon(fp)+" "+fp.name);
   return parts.join(" · ");
 }
 function renderFilms(){
   const list=visibleVideos();
-  $("countInfo").textContent=T.showing(list.length,videos.length);
+  const total=allVideos().length;
+  $("countInfo").textContent=T.showing(list.length,total);
   $("playListBtn").textContent=T.playShort+" ("+list.length+")";
   $("playListBtn").title=T.playList(list.length);
   $("playListBtn").disabled=list.length===0;
@@ -1149,12 +1234,15 @@ function renderFilms(){
   $("activeFilterInfo").classList.toggle("hidden",!af);
   $("filterToggleBtn").classList.toggle("active",!!af||!$("filterPanel").classList.contains("hidden"));
   const box=$("filmList");
-  if(videos.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFilms)+"</div>";return;}
+  if(total===0){box.innerHTML='<div class="empty">'+esc(T.emptyFilms)+"</div>";return;}
   if(list.length===0){
     const msg=viewMode==="fav"?T.emptyFavorites:viewMode==="recent"?T.emptyRecent:T.emptyFiltered;
     box.innerHTML='<div class="empty">'+esc(msg)+"</div>";return;}
   box.innerHTML=list.map(v=>{
-    const pls=accessiblePlaylists().filter(p=>p.items.some(i=>i.videoId===v.videoId)).slice(0,1);
+    /* Własny film: jedna playlista (zasada jednej playlisty).
+       Wirtualny: badge'e wszystkich cudzych playlist, w których jest. */
+    const pls=v.shared?v.sharedPlaylists
+      :accessiblePlaylists().filter(p=>p.items.some(i=>i.videoId===v.videoId)).slice(0,1);
     const meta=[v.author,v.category].filter(Boolean).join(" · ");
     return '<article class="card">'
     +'<img class="thumb" alt="" loading="lazy" data-act="play" data-id="'+esc(v.id)
@@ -1170,8 +1258,10 @@ function renderFilms(){
     +'<div class="actions">'
     +'<button type="button" class="play" data-act="play" data-id="'+esc(v.id)+'" aria-label="'+esc(T.play)+'">▶</button>'
     +'<button type="button" class="fav" data-act="fav" data-id="'+esc(v.id)+'" aria-pressed="'+(v.favorite?"true":"false")+'" aria-label="'+esc(v.favorite?T.favRemove:T.favAdd)+'" title="'+esc(v.favorite?T.favRemove:T.favAdd)+'">'+(v.favorite?"❤️":"🤍")+'</button>'
-    +'<button type="button" data-act="edit" data-id="'+esc(v.id)+'" aria-label="'+esc(T.edit)+'">✎</button>'
-    +'<button type="button" data-act="delete" data-id="'+esc(v.id)+'" aria-label="'+esc(T.deleteFilm)+'">🗑</button>'
+    +(v.shared
+      ?'<button type="button" data-act="addlib" data-id="'+esc(v.id)+'" aria-label="'+esc(T.addToLibrary)+'" title="'+esc(T.addToLibrary)+'">➕</button>'
+      :'<button type="button" data-act="edit" data-id="'+esc(v.id)+'" aria-label="'+esc(T.edit)+'">✎</button>'
+      +'<button type="button" data-act="delete" data-id="'+esc(v.id)+'" aria-label="'+esc(T.deleteFilm)+'">🗑</button>')
     +"</div></div></article>";
   }).join("");
 }
@@ -2142,10 +2232,19 @@ function markWatched(videoId){
   if(lastWatchedMark[videoId]&&now-lastWatchedMark[videoId]<5000) return;
   lastWatchedMark[videoId]=now;
   const v=videos.find(x=>x.videoId===videoId);
-  if(!v) return; /* film tylko na cudzej playliście — pomijamy */
-  v.lastWatchedAt=now;
-  Promise.resolve(store.updateVideo(v.id,{lastWatchedAt:now}))
-    .catch(e=>{try{console.warn(e);}catch(_){}});
+  if(v){
+    v.lastWatchedAt=now;
+    Promise.resolve(store.updateVideo(v.id,{lastWatchedAt:now}))
+      .catch(e=>{try{console.warn(e);}catch(_){}});
+    return;
+  }
+  /* Film wirtualny (tylko na cudzej wspólnej playliście): czas
+     oglądania w mapie watchedShared na koncie, bez kopii filmu. */
+  if(virtualVideos().some(x=>x.videoId===videoId)){
+    watchedShared[videoId]=now;
+    Promise.resolve(saveSharedPrefs())
+      .catch(e=>{try{console.warn(e);}catch(_){}});
+  }
 }
 
 /* ---------- Akcje: filmy ---------- */
@@ -2230,17 +2329,46 @@ document.addEventListener("click",async e=>{
   if(btn.dataset.loop!==undefined){setLoop(!loopOn);return;}
   try{
     if(act){
-      const v=videoById(btn.dataset.id); if(!v) return;
+      const v=filmById(btn.dataset.id); if(!v) return;
       if(act==="play"){const list=visibleVideos();openPlayer(list,Math.max(0,list.findIndex(x=>x.id===v.id)),true);}
       else if(act==="fav"){
-        const old=!!v.favorite;
-        v.favorite=!old;renderFilms();
-        try{await store.updateVideo(v.id,{favorite:!old});}
-        catch(e){v.favorite=old;renderFilms();throw e;}}
-      else if(act==="edit") openEdit(v);
-      else if(act==="delete"){if(confirm(T.confirmDeleteFilm(v.title))){await store.deleteVideo(v.id);toast(T.deleted);}}
+        if(v.shared){
+          const old=!!favoriteShared[v.videoId];
+          if(old) delete favoriteShared[v.videoId];
+          else favoriteShared[v.videoId]=true;
+          renderFilms();
+          try{await saveSharedPrefs();}
+          catch(e){
+            if(old) favoriteShared[v.videoId]=true;
+            else delete favoriteShared[v.videoId];
+            renderFilms();throw e;}
+        }else{
+          const old=!!v.favorite;
+          v.favorite=!old;renderFilms();
+          try{await store.updateVideo(v.id,{favorite:!old});}
+          catch(e){v.favorite=old;renderFilms();throw e;}}}
+      else if(act==="addlib"&&v.shared){
+        /* Wirtualny film do własnej biblioteki: tytuł/autor z pozycji
+           playlisty, ❤️ i czas oglądania przechodzą na własny film,
+           film zostaje też na wspólnej playliście. */
+        const doc={videoId:v.videoId,
+          url:"https://www.youtube.com/watch?v="+v.videoId,
+          title:v.title,youtubeTitle:v.title,author:v.author||"",
+          category:"",createdAt:Date.now()};
+        if(favoriteShared[v.videoId]) doc.favorite=true;
+        if(watchedShared[v.videoId]) doc.lastWatchedAt=watchedShared[v.videoId];
+        await store.addVideo(doc);
+        if(doc.favorite||doc.lastWatchedAt){
+          delete favoriteShared[v.videoId];
+          delete watchedShared[v.videoId];
+          try{await saveSharedPrefs();}catch(e){try{console.warn(e);}catch(_){}}
+        }
+        renderFilms();toast(T.addedToLibrary);}
+      else if(act==="edit"&&!v.shared) openEdit(v);
+      else if(act==="delete"&&!v.shared){if(confirm(T.confirmDeleteFilm(v.title))){await store.deleteVideo(v.id);toast(T.deleted);}}
       else if(act==="rmpl"){const pl=accessiblePlaylists().find(x=>x.id===btn.dataset.pl);
-        if(pl) await store.setPlaylistItems(pl.id,pl.items.filter(i=>i.videoId!==v.videoId));}
+        if(pl&&(!v.shared||confirm(T.confirmRemoveSharedFilm(v.title,pl.name))))
+          await store.setPlaylistItems(pl.id,pl.items.filter(i=>i.videoId!==v.videoId));}
     }
     if(pact){
       const p=unifiedPlaylists().find(x=>x.id===btn.dataset.id); if(!p) return;
@@ -2372,6 +2500,7 @@ async function initFirebase(){
     currentUser=user;currentProfile=null;isAdmin=false;
     sortAppliedUid=null;applySortPref(null);
     playlists=[];legacyPlaylists=[];approvedUsers=[];folders=[];
+    favoriteShared={};watchedShared={};videos=[];
     videosLoaded=false;legacyLoaded=false;foldersLoaded=false;
     playlistsOwnerLoaded=false;playlistsMemberLoaded=false;
     if(!user){showScreen("login");return;}
@@ -2402,6 +2531,15 @@ async function initFirebase(){
     unsubscribers.push(ref.onSnapshot(snap=>{
       if(seq!==authCheckSeq)return;
       currentProfile=snap.exists?snap.data():null;
+      if(currentProfile){
+        favoriteShared=(currentProfile.favoriteShared
+          &&typeof currentProfile.favoriteShared==="object")
+          ?currentProfile.favoriteShared:{};
+        watchedShared=(currentProfile.watchedShared
+          &&typeof currentProfile.watchedShared==="object")
+          ?currentProfile.watchedShared:{};
+        if(!$("app").classList.contains("hidden")) renderFilms();
+      }
       if(!currentProfile){showScreen("pending");return;}
       if(currentProfile.status==="approved"){
         /* Sortowanie z konta stosujemy raz, zanim pokażemy bibliotekę;
@@ -2480,6 +2618,7 @@ function applyTexts(){
   so[3].textContent=T.sortCategory;
   $("filterCategoryLabel").textContent=T.filterCategory;
   $("filterAuthorLabel").textContent=T.filterAuthor;
+  $("filterPlaylistLabel").textContent=T.playlistLabel;
   $("newPlaylistHeading").textContent=T.newPlaylist;$("newPlaylistLabel").textContent=T.playlistName;
   $("createPlaylistBtn").textContent=T.createPlaylist;
   $("playlistsHeading").textContent=T.tabPlaylists;
@@ -2513,6 +2652,7 @@ function bindEvents(){
   $("activeFilterInfo").onclick=()=>setPanel("filterPanel",true);
   $("clearFiltersBtn").onclick=()=>{
     $("searchInput").value="";$("filterCategory").value="";$("filterAuthor").value="";
+    $("filterPlaylist").value="";
     renderFilms();
   };
   $("tabFilms").onclick=()=>showTab("films");
@@ -2536,7 +2676,7 @@ function bindEvents(){
   });
   $("titleInput").addEventListener("input",()=>{$("titleInput").dataset.auto="";});
   $("addBtn").onclick=addVideoFromForm;
-  ["searchInput","sortSelect","dirSelect","filterCategory","filterAuthor"]
+  ["searchInput","sortSelect","dirSelect","filterCategory","filterAuthor","filterPlaylist"]
     .forEach(id=>{$(id).addEventListener("input",renderFilms);$(id).addEventListener("change",renderFilms);});
   /* Zmiana sortowania zapisuje się na koncie (albo lokalnie w teście). */
   ["sortSelect","dirSelect"].forEach(id=>$(id).addEventListener("change",saveSortPref));
@@ -2605,7 +2745,8 @@ window.__mojeFilmyLogic={normalizePlaylist,normalizePlaylistItem,playlistItemFro
   migratedPlaylistId,legacyPlaylistData,unifiedPlaylists,ownPlaylists,accessiblePlaylists,
   migrateLegacyPlaylists,migrateFoldersToPlaylists,parseVideoId,parsePlaylistId,
   fetchPlaylistVideoIds,importPlaylistFromForm,buildBackup,importBackupData,
-  visibleVideos,setViewMode,markWatched,singlePlaylistChanges,
+  visibleVideos,allVideos,virtualVideos,sharedWithMePlaylists,filmById,
+  saveSharedPrefs,setViewMode,markWatched,singlePlaylistChanges,
   validSortKey,validSortDir,applySortPref,saveSortPref};
 applyTexts();
 bindEvents();
