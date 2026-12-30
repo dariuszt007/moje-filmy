@@ -546,6 +546,35 @@ function setLoop(on){
   try{localStorage.setItem(LOOP_KEY,loopOn?"1":"0");}catch(e){}
   updateLoopButtons();
 }
+/* Sortowanie listy filmów zapamiętywane na koncie użytkownika
+   (pola sortKey/sortDir w users/{uid}), więc działa na każdym
+   urządzeniu po zalogowaniu; każdy ma własne. W trybie testowym
+   (bez logowania) zapisywane w localStorage. Domyślnie data
+   dodania rosnąco (najstarszy na górze). */
+const SORT_KEYS=["date","title","author","category","folder"];
+const SORT_LS_KEY="moje-filmy-sort";
+let sortAppliedUid=null; /* preferencja z konta zastosowana raz na sesję */
+function validSortKey(k){return SORT_KEYS.includes(k)?k:"date";}
+function validSortDir(d){return d==="desc"?"desc":"asc";}
+function applySortPref(pref){
+  $("sortSelect").value=validSortKey(pref&&pref.sortKey);
+  $("dirSelect").value=validSortDir(pref&&pref.sortDir);
+}
+function loadSortPrefLocal(){
+  try{applySortPref(JSON.parse(localStorage.getItem(SORT_LS_KEY)||"null"));}
+  catch(e){applySortPref(null);}
+}
+async function saveSortPref(){
+  const pref={sortKey:validSortKey($("sortSelect").value),
+    sortDir:validSortDir($("dirSelect").value)};
+  if(TEST_MODE){
+    try{localStorage.setItem(SORT_LS_KEY,JSON.stringify(pref));}catch(e){}
+    return;
+  }
+  if(!currentUser||!db) return;
+  try{await db.collection("users").doc(currentUser.uid).update(pref);}
+  catch(e){toast(String(e&&e.message||e),true);}
+}
 function shuffledCopy(arr){
   const a=arr.slice();
   for(let i=a.length-1;i>0;i--){
@@ -1507,6 +1536,7 @@ function initFirebase(){
   auth.onAuthStateChanged(async user=>{
     unsubscribers.forEach(u=>u());unsubscribers=[];
     currentUser=user;currentProfile=null;isAdmin=false;
+    sortAppliedUid=null;applySortPref(null);
     sharedPlaylists=[];approvedUsers=[];
     if(!user){showScreen("login");return;}
     isAdmin=(user.email||"").toLowerCase()===ADMIN_EMAIL;
@@ -1526,6 +1556,12 @@ function initFirebase(){
       currentProfile=snap.exists?snap.data():null;
       if(!currentProfile){showScreen("pending");return;}
       if(currentProfile.status==="approved"){
+        /* Sortowanie z konta stosujemy raz, zanim pokażemy bibliotekę;
+           późniejsze snapshoty profilu nie nadpiszą wyboru użytkownika. */
+        if(sortAppliedUid!==user.uid){
+          applySortPref(currentProfile);sortAppliedUid=user.uid;
+          if(!$("app").classList.contains("hidden")) renderFilms();
+        }
         if($("app").classList.contains("hidden")){showScreen("app");subscribeLibrary();}
       }else{
         $("pendingText").textContent=currentProfile.status==="rejected"?T.rejected:T.pending;
@@ -1637,6 +1673,8 @@ function bindEvents(){
   $("addBtn").onclick=addVideoFromForm;
   ["searchInput","sortSelect","dirSelect","filterCategory","filterAuthor","filterFolder"]
     .forEach(id=>{$(id).addEventListener("input",renderFilms);$(id).addEventListener("change",renderFilms);});
+  /* Zmiana sortowania zapisuje się na koncie (albo lokalnie w teście). */
+  ["sortSelect","dirSelect"].forEach(id=>$(id).addEventListener("change",saveSortPref));
   $("playListBtn").onclick=()=>openPlayer(visibleVideos(),0);
   $("shuffleListBtn").onclick=()=>setShuffle(!shuffleOn);
   $("loopListBtn").onclick=()=>setLoop(!loopOn);
@@ -1701,12 +1739,14 @@ function bindEvents(){
       await renderUsersPanel();toast(T.saved);}
     catch(err){toast(String(err&&err.message||err),true);}});
 }
-window.__mojeFilmyLogic={normalizeShared,sharedItemFromPreview,moveSharedItem,parseVideoId};
+window.__mojeFilmyLogic={normalizeShared,sharedItemFromPreview,moveSharedItem,parseVideoId,
+  validSortKey,validSortDir,applySortPref,saveSortPref};
 applyTexts();
 bindEvents();
 showTab("films");
 if(TEST_MODE){
   $("testBanner").classList.remove("hidden");
+  loadSortPrefLocal();
   loadLocal();
   showScreen("app");
   renderAll();
