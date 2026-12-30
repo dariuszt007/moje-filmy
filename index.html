@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Moje filmy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23000'/%3E%3Ccircle cx='50' cy='50' r='34' fill='%23e62117'/%3E%3Cpath d='M42 35 L68 50 L42 65 Z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#000;--panel:#161616;--panel2:#222;--text:#fff;--muted:#cfcfcf;--yellow:#ffd400;--red:#e62117;--green:#2ecc71;--blue:#3ea6ff;--border:#444}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:20px;line-height:1.35;padding:0 14px calc(30px + env(safe-area-inset-bottom));max-width:900px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:var(--text)}
+button{cursor:pointer;border:2px solid var(--border);background:var(--panel2);border-radius:14px;padding:14px 18px;font-weight:700;min-height:56px}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.35;cursor:default}
+input,select{width:100%;background:#fff;color:#000;border:3px solid var(--border);border-radius:14px;padding:14px;font-size:20px;min-height:58px}
+input::placeholder{color:#555}
+label{display:block;font-weight:700;margin:16px 0 6px;font-size:20px}
+h1{font-size:40px;margin:18px 0 4px}
+h2{font-size:30px;margin:22px 0 10px}
+h3{font-size:24px;margin:14px 0 6px}
+.muted{color:var(--muted)}
+.small{font-size:17px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:10px}
+header.top h1{flex:1}
+.logo{width:54px;height:54px;flex:none}
+#userBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#userChip{font-size:18px;color:var(--muted);word-break:break-all}
+#bellBtn{position:relative;background:var(--panel2)}
+#bellCount{position:absolute;top:-10px;right:-10px;background:var(--red);color:#fff;border-radius:999px;min-width:34px;height:34px;line-height:34px;text-align:center;font-size:18px;padding:0 6px;display:none}
+.banner{border:3px solid var(--yellow);background:#2a2400;color:#fff;border-radius:16px;padding:16px;margin:14px 0;font-size:20px;font-weight:700}
+.tabs{display:flex;gap:10px;margin:18px 0 6px}
+.tabs button{flex:1;font-size:22px;padding:16px 6px}
+.tabs button.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
+.panel{background:var(--panel);border:2px solid var(--border);border-radius:18px;padding:16px;margin:14px 0}
+.big{width:100%;font-size:24px;padding:18px;margin-top:16px}
+.btn-yellow{background:var(--yellow);color:#000;border-color:var(--yellow)}
+.btn-red{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-green{background:#0b3d22;color:#fff;border-color:var(--green)}
+.btn-blue{background:#0b2f4d;color:#fff;border-color:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:2px solid var(--border);border-radius:18px;padding:14px;margin:14px 0}
+.card img.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;background:#333}
+.card .title{font-size:24px;font-weight:800;margin:12px 0 4px;word-break:break-word}
+.badge{display:inline-block;border:2px solid var(--border);border-radius:999px;padding:3px 12px;margin:4px 6px 4px 0;font-size:17px;background:var(--panel2)}
+.badge.watched{border-color:var(--green);color:#8dffb8}
+.card .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.card .actions .play{grid-column:1/-1;font-size:24px;padding:18px}
+.empty{border:3px dashed var(--border);border-radius:18px;padding:28px 18px;text-align:center;font-size:22px;margin:18px 0;color:var(--muted)}
+.listitem{background:var(--panel);border:2px solid var(--border);border-radius:16px;padding:14px;margin:12px 0}
+.listitem .name{font-size:26px;font-weight:800;word-break:break-word}
+.queueitem{display:block;width:100%;text-align:left;margin:8px 0;font-size:20px}
+.queueitem.current{background:var(--yellow);color:#000;border-color:var(--yellow)}
+#loginScreen,#pendingScreen{text-align:center;padding:40px 10px}
+#loginScreen p,#pendingScreen p{font-size:22px;margin:16px 0}
+.hidden{display:none!important}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));background:#0b3d22;border:3px solid var(--green);color:#fff;border-radius:16px;padding:16px;font-size:20px;font-weight:700;z-index:200;display:none;max-width:860px;margin:0 auto}
+#toast.error{background:#4d0b0b;border-color:var(--red)}
+/* Odtwarzacz */
+#playerOverlay{position:fixed;inset:0;background:#000;z-index:100;overflow-y:auto;padding:10px 12px calc(24px + env(safe-area-inset-bottom))}
+#playerWrap{width:100%;aspect-ratio:16/9;background:#000}
+#playerWrap iframe{width:100%;height:100%;border:0;display:block}
+#playerTitle{font-size:26px;font-weight:800;margin:12px 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#playerMeta{color:var(--muted);font-size:19px;margin-bottom:10px}
+.playerBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.playerBtns button{font-size:22px;padding:16px 8px}
+#playerHint{font-size:19px;color:var(--yellow);font-weight:700;margin:10px 0}
+@media(orientation:landscape) and (max-height:560px){
+  #playerOverlay{padding:0;overflow:hidden}
+  #playerWrap{width:100vw;height:100dvh;aspect-ratio:auto}
+  #playerInfo{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);padding:6px 12px;max-height:46dvh;overflow-y:auto}
+  #playerTitle{font-size:20px;margin:4px 0 0}
+  #playerMeta{display:none}
+  .playerBtns{grid-template-columns:repeat(5,1fr)}
+  .playerBtns button{font-size:17px;padding:10px 4px;min-height:48px}
+  #playerHint,#queueBox{display:none}
+}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:150;overflow-y:auto;padding:18px 14px}
+.modal .box{background:var(--panel);border:3px solid var(--border);border-radius:20px;padding:18px;max-width:760px;margin:20px auto}
+.userrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel2);border-radius:14px;padding:12px;margin:10px 0}
+.userrow .who{flex:1;min-width:200px;word-break:break-all}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="20" fill="#161616"/><circle cx="50" cy="50" r="34" fill="#e62117"/><path d="M42 35 L68 50 L42 65 Z" fill="#fff"/></svg>
+  <h1 id="appTitle">Moje filmy</h1>
+</header>
+<div id="userBar" class="hidden">
+  <span id="userChip"></span>
+  <button id="bellBtn" class="hidden" type="button">🔔<span id="bellCount"></span></button>
+  <button id="logoutBtn" type="button"></button>
+</div>
+<div id="testBanner" class="banner hidden"></div>
+
+<section id="loginScreen" class="hidden">
+  <p id="loginText"></p>
+  <button id="loginBtn" class="big btn-yellow" type="button"></button>
+</section>
+
+<section id="pendingScreen" class="hidden">
+  <p id="pendingText" style="font-size:26px;font-weight:800"></p>
+  <p id="pendingText2" class="muted"></p>
+</section>
+
+<main id="app" class="hidden">
+  <nav class="tabs">
+    <button id="tabFilms" type="button"></button>
+    <button id="tabFolders" type="button"></button>
+    <button id="tabPlaylists" type="button"></button>
+  </nav>
+
+  <section id="viewFilms">
+    <div class="panel">
+      <h2 id="addHeading" style="margin-top:0"></h2>
+      <label for="urlInput" id="urlLabel"></label>
+      <input id="urlInput" type="url" inputmode="url" autocomplete="off">
+      <button id="previewBtn" class="big btn-blue" type="button"></button>
+      <div id="previewInfo" class="muted" style="margin-top:10px"></div>
+      <label for="titleInput" id="titleLabel"></label>
+      <input id="titleInput" type="text" autocomplete="off">
+      <label for="categoryInput" id="categoryLabel"></label>
+      <input id="categoryInput" type="text" list="categoryList" autocomplete="off">
+      <datalist id="categoryList"></datalist>
+      <div class="grid2">
+        <div>
+          <label for="folderSelect" id="folderLabel"></label>
+          <select id="folderSelect"></select>
+        </div>
+        <div>
+          <label for="playlistSelect" id="playlistLabel"></label>
+          <select id="playlistSelect"></select>
+        </div>
+      </div>
+      <button id="addBtn" class="big btn-yellow" type="button"></button>
+    </div>
+
+    <div class="panel">
+      <h2 id="filterHeading" style="margin-top:0"></h2>
+      <label for="searchInput" id="searchLabel"></label>
+      <input id="searchInput" type="search" autocomplete="off">
+      <div class="grid2">
+        <div>
+          <label for="sortSelect" id="sortLabel"></label>
+          <select id="sortSelect">
+            <option value="date"></option>
+            <option value="title"></option>
+            <option value="author"></option>
+            <option value="category"></option>
+            <option value="folder"></option>
+          </select>
+        </div>
+        <div>
+          <label for="dirSelect" id="dirLabel"></label>
+          <select id="dirSelect">
+            <option value="asc">A–Z</option>
+            <option value="desc">Z–A</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterCategory" id="filterCategoryLabel"></label>
+          <select id="filterCategory"></select>
+        </div>
+        <div>
+          <label for="filterAuthor" id="filterAuthorLabel"></label>
+          <select id="filterAuthor"></select>
+        </div>
+        <div>
+          <label for="filterFolder" id="filterFolderLabel"></label>
+          <select id="filterFolder"></select>
+        </div>
+        <div>
+          <label for="filterWatched" id="filterWatchedLabel"></label>
+          <select id="filterWatched">
+            <option value="all"></option>
+            <option value="unwatched"></option>
+            <option value="watched"></option>
+          </select>
+        </div>
+      </div>
+      <p id="countInfo" class="muted" style="margin-top:12px"></p>
+      <button id="playListBtn" class="big btn-red" type="button"></button>
+    </div>
+
+    <div id="filmList"></div>
+  </section>
+
+  <section id="viewFolders" class="hidden">
+    <div class="panel">
+      <h2 id="newFolderHeading" style="margin-top:0"></h2>
+      <label for="newFolderInput" id="newFolderLabel"></label>
+      <input id="newFolderInput" type="text" autocomplete="off">
+      <button id="createFolderBtn" class="big btn-yellow" type="button"></button>
+    </div>
+    <div id="folderList"></div>
+  </section>
+
+  <section id="viewPlaylists" class="hidden">
+    <div class="panel">
+      <h2 id="newPlaylistHeading" style="margin-top:0"></h2>
+      <label for="newPlaylistInput" id="newPlaylistLabel"></label>
+      <input id="newPlaylistInput" type="text" autocomplete="off">
+      <button id="createPlaylistBtn" class="big btn-yellow" type="button"></button>
+    </div>
+    <div id="playlistList"></div>
+  </section>
+</main>
+
+<div id="playerOverlay" class="hidden">
+  <div id="playerWrap"></div>
+  <div id="playerInfo">
+    <div id="playerTitle"></div>
+    <div id="playerMeta"></div>
+    <p id="playerHint"></p>
+    <div class="playerBtns">
+      <button id="prevBtn" type="button"></button>
+      <button id="nextBtn" type="button"></button>
+      <button id="closePlayerBtn" class="btn-yellow" type="button"></button>
+      <button id="fullscreenBtn" class="btn-red" type="button"></button>
+      <button id="playerWatchedBtn" class="btn-green" type="button"></button>
+    </div>
+    <div id="queueBox">
+      <h3 id="queueHeading"></h3>
+      <div id="queueList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="editModal" class="modal hidden">
+  <div class="box">
+    <h2 id="editHeading" style="margin-top:0"></h2>
+    <label for="editTitle" id="editTitleLabel"></label>
+    <input id="editTitle" type="text" autocomplete="off">
+    <p id="editTitleHint" class="muted small"></p>
+    <label for="editCategory" id="editCategoryLabel"></label>
+    <input id="editCategory" type="text" list="categoryList" autocomplete="off">
+    <label for="editFolder" id="editFolderLabel"></label>
+    <select id="editFolder"></select>
+    <button id="editSaveBtn" class="big btn-yellow" type="button"></button>
+    <button id="editCancelBtn" class="big" type="button"></button>
+  </div>
+</div>
+
+<div id="usersModal" class="modal hidden">
+  <div class="box">
+    <h2 id="usersHeading" style="margin-top:0"></h2>
+    <div id="usersList"></div>
+    <button id="usersCloseBtn" class="big btn-yellow" type="button"></button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+/* ============================================================
+   KONFIGURACJA FIREBASE — WKLEJ TUTAJ SWÓJ CONFIG
+   Zastąp null obiektem firebaseConfig z konsoli Firebase, np.:
+   const FIREBASE_CONFIG = { apiKey:"...", authDomain:"...",
+     projectId:"...", storageBucket:"...", messagingSenderId:"...",
+     appId:"..." };
+   Dopóki jest null, strona działa w trybie testowym na tym
+   urządzeniu (localStorage), bez logowania.
+   ============================================================ */
+const FIREBASE_CONFIG = null;
+const ADMIN_EMAIL = "dariusz.warsaw@gmail.com";
+
+/* ---------- Język interfejsu: PL / JA / EN wg przeglądarki ---------- */
+const LANG = (navigator.language || "pl").toLowerCase().startsWith("ja") ? "ja"
+  : (navigator.language || "pl").toLowerCase().startsWith("pl") ? "pl" : "en";
+document.documentElement.lang = LANG;
+const STR = {
+pl:{appTitle:"Moje filmy",logout:"Wyloguj",loginText:"Zaloguj się kontem Google, aby zobaczyć swoją bibliotekę filmów.",
+loginBtn:"Zaloguj przez Google",pending:"Twoje konto czeka na zatwierdzenie.",
+pending2:"Administrator musi zatwierdzić Twój dostęp. Gdy to zrobi, biblioteka otworzy się sama.",
+rejected:"Administrator nie zatwierdził tego konta.",testBanner:"TRYB TESTOWY bez logowania — filmy zapisują się tylko na tym urządzeniu. Po podłączeniu Firebase zalogujesz się kontem Google i biblioteka będzie ta sama na każdym urządzeniu.",
+tabFilms:"Filmy",tabFolders:"Foldery",tabPlaylists:"Playlisty",addHeading:"Dodaj film",
+urlLabel:"Link z YouTube",urlPh:"Wklej link, np. https://youtu.be/…",previewBtn:"Pobierz tytuł z YouTube",
+titleLabel:"Tytuł (możesz zmienić)",categoryLabel:"Kategoria",folderLabel:"Folder",playlistLabel:"Dodaj też do playlisty",
+addBtn:"➕ Dodaj film",filterHeading:"Szukaj i sortuj",searchLabel:"Szukaj po tytule",
+sortLabel:"Sortuj według",dirLabel:"Kolejność",sortDate:"Data dodania",sortTitle:"Tytuł",sortAuthor:"Autor",
+sortCategory:"Kategoria",sortFolder:"Folder",filterCategory:"Kategoria",filterAuthor:"Autor",filterFolder:"Folder",
+filterWatched:"Obejrzenie",all:"Wszystkie",allFolders:"Wszystkie foldery",noFolder:"— bez folderu —",
+noPlaylist:"— bez playlisty —",watchedAll:"Wszystkie",watchedNo:"Do obejrzenia",watchedYes:"Obejrzane",
+showing:(a,b)=>"Pokazuję "+a+" z "+b+" filmów.",playList:(n)=>"▶ Odtwórz tę listę od początku ("+n+")",
+emptyFilms:"Brak filmów. Wklej link z YouTube powyżej i naciśnij „Dodaj film”.",
+emptyFiltered:"Żaden film nie pasuje do filtrów.",play:"▶ Odtwórz tutaj — pełny ekran",edit:"✏️ Edytuj",
+markWatched:"Oznacz jako obejrzany",markUnwatched:"Oznacz jako do obejrzenia",watchedBadge:"✔ Obejrzany",
+deleteFilm:"🗑 Usuń film",channel:"Kanał",addToPlaylist:"Dodaj do playlisty",choosePlaylist:"— wybierz playlistę —",
+inPlaylist:"Playlista",removeFromPlaylist:"Usuń z playlisty",
+newFolder:"Nowy folder",folderName:"Nazwa folderu",createFolder:"➕ Utwórz folder",
+newPlaylist:"Nowa playlista",playlistName:"Nazwa playlisty",createPlaylist:"➕ Utwórz playlistę",
+filmsCount:(n)=>n===1?"1 film":n+" filmów",openFolder:"Otwórz folder",playFolder:"▶ Odtwórz folder",
+rename:"Zmień nazwę",saveName:"Zapisz nazwę",deleteFolder:"🗑 Usuń folder",deletePlaylist:"🗑 Usuń playlistę",
+emptyFolders:"Nie masz jeszcze folderów.",emptyPlaylists:"Nie masz jeszcze playlist.",
+emptyPlaylist:"Playlista jest pusta. Dodaj filmy przyciskiem przy filmie na zakładce Filmy.",
+playPlaylist:"▶ Odtwórz playlistę",up:"⬆ W górę",down:"⬇ W dół",remove:"Usuń",
+prev:"⏮ Poprzedni",next:"Następny ⏭",closeFilm:"✕ Zamknij film",fullscreen:"⛶ Pełny ekran",
+queue:"Kolejka odtwarzania",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"Następny: "+t,
+playerHint:"Jeśli film sam nie ruszy, naciśnij trójkąt ▶ w środku filmu. Następny film z kolejki włączy się sam.",
+editHeading:"Edytuj film",editTitleHint:"Pusty tytuł przywraca tytuł z YouTube.",
+save:"Zapisz",cancel:"Anuluj",users:"Użytkownicy",approve:"Zatwierdź",reject:"Odrzuć",revoke:"Cofnij dostęp",
+statusPending:"oczekuje",statusApproved:"zatwierdzony",statusRejected:"odrzucony",close:"Zamknij",
+added:"Film dodany ✔",saved:"Zapisano ✔",deleted:"Usunięto ✔",folderCreated:"Folder utworzony ✔",
+playlistCreated:"Playlista utworzona ✔",addedToPlaylist:"Dodano do playlisty ✔",
+badLink:"To nie wygląda na link do filmu z YouTube.",already:"Ten film już jest w bibliotece.",
+previewOk:(a)=>"Autor: "+a,previewFail:"Nie udało się pobrać tytułu z YouTube — wpisz tytuł sam.",
+confirmDeleteFilm:(t)=>"Usunąć film „"+t+"” z biblioteki?",
+confirmDeleteFolder:(t)=>"Usunąć folder „"+t+"”? Filmy zostaną w bibliotece bez folderu.",
+confirmDeletePlaylist:(t)=>"Usunąć playlistę „"+t+"”? Filmy zostaną w bibliotece.",
+needName:"Wpisz nazwę.",needLink:"Najpierw wklej link z YouTube.",loginError:"Logowanie nie udało się. Spróbuj jeszcze raz.",
+queueEnd:"Koniec kolejki."},
+ja:{appTitle:"マイ動画",logout:"ログアウト",loginText:"Googleアカウントでログインして、自分の動画ライブラリを開きます。",
+loginBtn:"Googleでログイン",pending:"アカウントは承認待ちです。",
+pending2:"管理者が承認すると、ライブラリが自動で開きます。",
+rejected:"管理者はこのアカウントを承認しませんでした。",testBanner:"ログインなしのテストモード — 動画はこの端末にだけ保存されます。Firebase接続後はGoogleログインで、どの端末でも同じライブラリになります。",
+tabFilms:"動画",tabFolders:"フォルダ",tabPlaylists:"プレイリスト",addHeading:"動画を追加",
+urlLabel:"YouTubeリンク",urlPh:"リンクを貼る（例 https://youtu.be/…）",previewBtn:"YouTubeからタイトル取得",
+titleLabel:"タイトル（変更できます）",categoryLabel:"カテゴリ",folderLabel:"フォルダ",playlistLabel:"プレイリストにも追加",
+addBtn:"➕ 動画を追加",filterHeading:"検索と並び替え",searchLabel:"タイトルで検索",
+sortLabel:"並び替え",dirLabel:"順序",sortDate:"追加日",sortTitle:"タイトル",sortAuthor:"作者",
+sortCategory:"カテゴリ",sortFolder:"フォルダ",filterCategory:"カテゴリ",filterAuthor:"作者",filterFolder:"フォルダ",
+filterWatched:"視聴",all:"すべて",allFolders:"すべてのフォルダ",noFolder:"— フォルダなし —",
+noPlaylist:"— プレイリストなし —",watchedAll:"すべて",watchedNo:"未視聴",watchedYes:"視聴済み",
+showing:(a,b)=>b+"本中"+a+"本を表示。",playList:(n)=>"▶ このリストを最初から再生 ("+n+")",
+emptyFilms:"動画がありません。上の欄にYouTubeリンクを貼って「動画を追加」を押してください。",
+emptyFiltered:"条件に合う動画がありません。",play:"▶ ここで再生 — 全画面",edit:"✏️ 編集",
+markWatched:"視聴済みにする",markUnwatched:"未視聴に戻す",watchedBadge:"✔ 視聴済み",
+deleteFilm:"🗑 動画を削除",channel:"チャンネル",addToPlaylist:"プレイリストに追加",choosePlaylist:"— プレイリストを選ぶ —",
+inPlaylist:"プレイリスト",removeFromPlaylist:"プレイリストから削除",
+newFolder:"新しいフォルダ",folderName:"フォルダ名",createFolder:"➕ フォルダを作成",
+newPlaylist:"新しいプレイリスト",playlistName:"プレイリスト名",createPlaylist:"➕ プレイリストを作成",
+filmsCount:(n)=>n+"本",openFolder:"フォルダを開く",playFolder:"▶ フォルダを再生",
+rename:"名前を変更",saveName:"名前を保存",deleteFolder:"🗑 フォルダを削除",deletePlaylist:"🗑 プレイリストを削除",
+emptyFolders:"フォルダはまだありません。",emptyPlaylists:"プレイリストはまだありません。",
+emptyPlaylist:"プレイリストは空です。「動画」タブのボタンから追加してください。",
+playPlaylist:"▶ プレイリストを再生",up:"⬆ 上へ",down:"⬇ 下へ",remove:"削除",
+prev:"⏮ 前へ",next:"次へ ⏭",closeFilm:"✕ 閉じる",fullscreen:"⛶ 全画面",
+queue:"再生キュー",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"次: "+t,
+playerHint:"自動で始まらないときは、動画中央の ▶ を押してください。次の動画は自動で始まります。",
+editHeading:"動画を編集",editTitleHint:"タイトルを空にするとYouTubeのタイトルに戻ります。",
+save:"保存",cancel:"キャンセル",users:"ユーザー",approve:"承認",reject:"拒否",revoke:"アクセス取消",
+statusPending:"承認待ち",statusApproved:"承認済み",statusRejected:"拒否済み",close:"閉じる",
+added:"動画を追加しました ✔",saved:"保存しました ✔",deleted:"削除しました ✔",folderCreated:"フォルダを作成しました ✔",
+playlistCreated:"プレイリストを作成しました ✔",addedToPlaylist:"プレイリストに追加しました ✔",
+badLink:"YouTube動画のリンクではないようです。",already:"この動画はすでにライブラリにあります。",
+previewOk:(a)=>"作者: "+a,previewFail:"タイトルを取得できませんでした。自分で入力してください。",
+confirmDeleteFilm:(t)=>"「"+t+"」をライブラリから削除しますか？",
+confirmDeleteFolder:(t)=>"フォルダ「"+t+"」を削除しますか？動画はフォルダなしで残ります。",
+confirmDeletePlaylist:(t)=>"プレイリスト「"+t+"」を削除しますか？動画はライブラリに残ります。",
+needName:"名前を入力してください。",needLink:"まずYouTubeリンクを貼ってください。",loginError:"ログインに失敗しました。もう一度お試しください。",
+queueEnd:"キューの終わりです。"},
+en:{appTitle:"My Videos",logout:"Log out",loginText:"Sign in with your Google account to open your video library.",
+loginBtn:"Sign in with Google",pending:"Your account is waiting for approval.",
+pending2:"The administrator must approve your access. The library will open by itself once approved.",
+rejected:"The administrator did not approve this account.",testBanner:"TEST MODE without sign-in — videos are saved only on this device. Once Firebase is connected you will sign in with Google and see the same library on every device.",
+tabFilms:"Videos",tabFolders:"Folders",tabPlaylists:"Playlists",addHeading:"Add a video",
+urlLabel:"YouTube link",urlPh:"Paste a link, e.g. https://youtu.be/…",previewBtn:"Get title from YouTube",
+titleLabel:"Title (you can change it)",categoryLabel:"Category",folderLabel:"Folder",playlistLabel:"Also add to playlist",
+addBtn:"➕ Add video",filterHeading:"Search and sort",searchLabel:"Search by title",
+sortLabel:"Sort by",dirLabel:"Order",sortDate:"Date added",sortTitle:"Title",sortAuthor:"Author",
+sortCategory:"Category",sortFolder:"Folder",filterCategory:"Category",filterAuthor:"Author",filterFolder:"Folder",
+filterWatched:"Watched",all:"All",allFolders:"All folders",noFolder:"— no folder —",
+noPlaylist:"— no playlist —",watchedAll:"All",watchedNo:"To watch",watchedYes:"Watched",
+showing:(a,b)=>"Showing "+a+" of "+b+" videos.",playList:(n)=>"▶ Play this list from the start ("+n+")",
+emptyFilms:"No videos yet. Paste a YouTube link above and press “Add video”.",
+emptyFiltered:"No video matches the filters.",play:"▶ Play here — full screen",edit:"✏️ Edit",
+markWatched:"Mark as watched",markUnwatched:"Mark as to watch",watchedBadge:"✔ Watched",
+deleteFilm:"🗑 Delete video",channel:"Channel",addToPlaylist:"Add to playlist",choosePlaylist:"— choose a playlist —",
+inPlaylist:"Playlist",removeFromPlaylist:"Remove from playlist",
+newFolder:"New folder",folderName:"Folder name",createFolder:"➕ Create folder",
+newPlaylist:"New playlist",playlistName:"Playlist name",createPlaylist:"➕ Create playlist",
+filmsCount:(n)=>n===1?"1 video":n+" videos",openFolder:"Open folder",playFolder:"▶ Play folder",
+rename:"Rename",saveName:"Save name",deleteFolder:"🗑 Delete folder",deletePlaylist:"🗑 Delete playlist",
+emptyFolders:"You have no folders yet.",emptyPlaylists:"You have no playlists yet.",
+emptyPlaylist:"This playlist is empty. Add videos with the button on the Videos tab.",
+playPlaylist:"▶ Play playlist",up:"⬆ Up",down:"⬇ Down",remove:"Remove",
+prev:"⏮ Previous",next:"Next ⏭",closeFilm:"✕ Close video",fullscreen:"⛶ Full screen",
+queue:"Play queue",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"Next: "+t,
+playerHint:"If the video does not start by itself, press the ▶ triangle in the middle of the video. The next video in the queue will start automatically.",
+editHeading:"Edit video",editTitleHint:"An empty title restores the YouTube title.",
+save:"Save",cancel:"Cancel",users:"Users",approve:"Approve",reject:"Reject",revoke:"Revoke access",
+statusPending:"pending",statusApproved:"approved",statusRejected:"rejected",close:"Close",
+added:"Video added ✔",saved:"Saved ✔",deleted:"Deleted ✔",folderCreated:"Folder created ✔",
+playlistCreated:"Playlist created ✔",addedToPlaylist:"Added to playlist ✔",
+badLink:"This does not look like a YouTube video link.",already:"This video is already in the library.",
+previewOk:(a)=>"Author: "+a,previewFail:"Could not get the title from YouTube — type the title yourself.",
+confirmDeleteFilm:(t)=>"Delete “"+t+"” from the library?",
+confirmDeleteFolder:(t)=>"Delete folder “"+t+"”? Videos stay in the library without a folder.",
+confirmDeletePlaylist:(t)=>"Delete playlist “"+t+"”? Videos stay in the library.",
+needName:"Type a name.",needLink:"Paste a YouTube link first.",loginError:"Sign-in failed. Please try again.",
+queueEnd:"End of queue."}
+};
+const T = STR[LANG];
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastTimer=null;
+function toast(msg,isError){const el=$("toast");el.textContent=msg;el.className=isError?"error":"";el.style.display="block";
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.style.display="none";},3600);}
+function newId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():"id"+Date.now()+"-"+Math.random().toString(36).slice(2,10);}
+
+/* ---------- Stan ---------- */
+const TEST_MODE = !FIREBASE_CONFIG;
+let videos=[], folders=[], playlists=[];
+let currentUser=null, currentProfile=null, isAdmin=false;
+let previewData=null; // {videoId,title,author}
+let editingVideoId=null;
+
+/* ---------- Warstwa danych: localStorage (test) / Firestore ---------- */
+const LS_KEY="moje-filmy-test-v1";
+let db=null, auth=null, unsubscribers=[];
+function userCol(name){return db.collection("users").doc(currentUser.uid).collection(name);}
+function saveLocal(){localStorage.setItem(LS_KEY,JSON.stringify({videos,folders,playlists}));}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS_KEY)||"{}");
+  videos=Array.isArray(d.videos)?d.videos:[];folders=Array.isArray(d.folders)?d.folders:[];
+  playlists=Array.isArray(d.playlists)?d.playlists:[];}catch(e){videos=[];folders=[];playlists=[];}}
+
+const store={
+  async addVideo(v){ if(TEST_MODE){v.id=newId();videos.unshift(v);saveLocal();renderAll();return v;}
+    const ref=await userCol("videos").add(v); return Object.assign({id:ref.id},v); },
+  async updateVideo(id,fields){ if(TEST_MODE){const v=videos.find(x=>x.id===id);if(v)Object.assign(v,fields);saveLocal();renderAll();return;}
+    await userCol("videos").doc(id).update(fields); },
+  async deleteVideo(id){ if(TEST_MODE){videos=videos.filter(x=>x.id!==id);
+      playlists.forEach(p=>p.items=p.items.filter(i=>i!==id));saveLocal();renderAll();return;}
+    await userCol("videos").doc(id).delete();
+    for(const p of playlists){ if(p.items.includes(id))
+      await userCol("playlists").doc(p.id).update({items:p.items.filter(i=>i!==id)}); } },
+  async addFolder(name){ if(TEST_MODE){const f={id:newId(),name};folders.push(f);saveLocal();renderAll();return f;}
+    const ref=await userCol("folders").add({name}); return {id:ref.id,name}; },
+  async renameFolder(id,name){ if(TEST_MODE){const f=folders.find(x=>x.id===id);if(f)f.name=name;saveLocal();renderAll();return;}
+    await userCol("folders").doc(id).update({name}); },
+  async deleteFolder(id){ if(TEST_MODE){folders=folders.filter(x=>x.id!==id);
+      videos.forEach(v=>{if(v.folderId===id)v.folderId=null;});saveLocal();renderAll();return;}
+    await userCol("folders").doc(id).delete();
+    for(const v of videos){ if(v.folderId===id) await userCol("videos").doc(v.id).update({folderId:null}); } },
+  async addPlaylist(name){ if(TEST_MODE){const p={id:newId(),name,items:[]};playlists.push(p);saveLocal();renderAll();return p;}
+    const ref=await userCol("playlists").add({name,items:[]}); return {id:ref.id,name,items:[]}; },
+  async renamePlaylist(id,name){ if(TEST_MODE){const p=playlists.find(x=>x.id===id);if(p)p.name=name;saveLocal();renderAll();return;}
+    await userCol("playlists").doc(id).update({name}); },
+  async deletePlaylist(id){ if(TEST_MODE){playlists=playlists.filter(x=>x.id!==id);saveLocal();renderAll();return;}
+    await userCol("playlists").doc(id).delete(); },
+  async setPlaylistItems(id,items){ if(TEST_MODE){const p=playlists.find(x=>x.id===id);if(p)p.items=items;saveLocal();renderAll();return;}
+    await userCol("playlists").doc(id).update({items}); }
+};
+
+
+/* ---------- YouTube: link i tytuł ---------- */
+function parseVideoId(url){
+  if(!url) return null;
+  url=String(url).trim();
+  let m=url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if(m) return m[1];
+  if(/^[A-Za-z0-9_-]{11}$/.test(url)) return url;
+  return null;
+}
+async function fetchPreview(url){
+  const videoId=parseVideoId(url);
+  if(!videoId) return null;
+  let title="",author="";
+  try{
+    const r=await fetch("https://www.youtube.com/oembed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+videoId)+"&format=json");
+    if(r.ok){const d=await r.json();title=d.title||"";author=d.author_name||"";}
+  }catch(e){/* offline / sandbox: tytuł zapasowy poniżej */}
+  if(!title) title="https://www.youtube.com/watch?v="+videoId;
+  return {videoId,title,author};
+}
+async function doPreview(){
+  const url=$("urlInput").value.trim();
+  if(!url){toast(T.needLink,true);return null;}
+  if(!parseVideoId(url)){toast(T.badLink,true);return null;}
+  $("previewBtn").disabled=true;
+  const p=await fetchPreview(url);
+  $("previewBtn").disabled=false;
+  previewData=p;
+  if(p){
+    if(!$("titleInput").value.trim()||$("titleInput").dataset.auto==="1"){
+      $("titleInput").value=p.title;$("titleInput").dataset.auto="1";}
+    $("previewInfo").textContent=p.author?T.previewOk(p.author):T.previewFail;
+    if(videos.some(v=>v.videoId===p.videoId)) $("previewInfo").textContent+=" · "+T.already;
+  }
+  return p;
+}
+
+/* ---------- Pomocnicze ---------- */
+function folderName(id){const f=folders.find(x=>x.id===id);return f?f.name:"";}
+function videoById(id){return videos.find(v=>v.id===id);}
+function uniqueSorted(vals){return [...new Set(vals.filter(Boolean))].sort((a,b)=>a.localeCompare(b,LANG));}
+function fillSelect(sel,options,current){
+  sel.innerHTML=options.map(o=>'<option value="'+esc(o.value)+'">'+esc(o.label)+"</option>").join("");
+  if(options.some(o=>o.value===current)) sel.value=current;
+}
+function visibleVideos(){
+  const q=$("searchInput").value.trim().toLowerCase();
+  const fc=$("filterCategory").value, fa=$("filterAuthor").value,
+        ff=$("filterFolder").value, fw=$("filterWatched").value;
+  let list=videos.filter(v=>{
+    if(q && !(v.title||"").toLowerCase().includes(q)) return false;
+    if(fc && (v.category||"")!==fc) return false;
+    if(fa && (v.author||"")!==fa) return false;
+    if(ff==="__none" && v.folderId) return false;
+    if(ff && ff!=="__none" && v.folderId!==ff) return false;
+    if(fw==="watched" && !v.watched) return false;
+    if(fw==="unwatched" && v.watched) return false;
+    return true;
+  });
+  const key=$("sortSelect").value, dir=$("dirSelect").value==="desc"?-1:1;
+  const val=v=>key==="title"?(v.title||""):key==="author"?(v.author||""):
+    key==="category"?(v.category||""):key==="folder"?folderName(v.folderId):"";
+  list.sort((a,b)=>{
+    if(key==="date") return dir*((a.createdAt||0)-(b.createdAt||0));
+    return dir*val(a).localeCompare(val(b),LANG,{sensitivity:"base"});
+  });
+  return list;
+}
+
+/* ---------- Renderowanie ---------- */
+function renderSelects(){
+  const cats=uniqueSorted(videos.map(v=>v.category));
+  $("categoryList").innerHTML=cats.map(c=>'<option value="'+esc(c)+'">').join("");
+  fillSelect($("folderSelect"),
+    [{value:"",label:T.noFolder}].concat(folders.map(f=>({value:f.id,label:f.name}))),
+    $("folderSelect").value);
+  fillSelect($("playlistSelect"),
+    [{value:"",label:T.noPlaylist}].concat(playlists.map(p=>({value:p.id,label:p.name}))),
+    $("playlistSelect").value);
+  fillSelect($("filterCategory"),
+    [{value:"",label:T.all}].concat(cats.map(c=>({value:c,label:c}))),$("filterCategory").value);
+  fillSelect($("filterAuthor"),
+    [{value:"",label:T.all}].concat(uniqueSorted(videos.map(v=>v.author)).map(a=>({value:a,label:a}))),
+    $("filterAuthor").value);
+  fillSelect($("filterFolder"),
+    [{value:"",label:T.allFolders},{value:"__none",label:T.noFolder}]
+      .concat(folders.map(f=>({value:f.id,label:f.name}))),$("filterFolder").value);
+}
+function renderFilms(){
+  const list=visibleVideos();
+  $("countInfo").textContent=T.showing(list.length,videos.length);
+  $("playListBtn").textContent=T.playList(list.length);
+  $("playListBtn").disabled=list.length===0;
+  const box=$("filmList");
+  if(videos.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFilms)+"</div>";return;}
+  if(list.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFiltered)+"</div>";return;}
+  box.innerHTML=list.map(v=>{
+    const pls=playlists.filter(p=>p.items.includes(v.id));
+    return '<article class="card">'
+    +'<img class="thumb" alt="" loading="lazy" src="https://i.ytimg.com/vi/'+esc(v.videoId)+'/hqdefault.jpg">'
+    +'<div class="title">'+esc(v.title)+"</div>"
+    +(v.author?'<div class="muted">'+esc(T.channel)+": "+esc(v.author)+"</div>":"")
+    +"<div>"
+    +(v.category?'<span class="badge">'+esc(v.category)+"</span>":"")
+    +(v.folderId?'<span class="badge">📁 '+esc(folderName(v.folderId))+"</span>":"")
+    +(v.watched?'<span class="badge watched">'+esc(T.watchedBadge)+"</span>":"")
+    +pls.map(p=>'<span class="badge">🎵 '+esc(p.name)
+      +' <button type="button" data-act="rmpl" data-id="'+esc(v.id)+'" data-pl="'+esc(p.id)
+      +'" style="min-height:0;padding:2px 10px;border-radius:999px" aria-label="'+esc(T.removeFromPlaylist)+'">✕</button></span>').join("")
+    +"</div>"
+    +'<div class="actions">'
+    +'<button type="button" class="play btn-red" data-act="play" data-id="'+esc(v.id)+'">'+esc(T.play)+"</button>"
+    +'<button type="button" data-act="edit" data-id="'+esc(v.id)+'">'+esc(T.edit)+"</button>"
+    +'<button type="button" class="btn-green" data-act="watched" data-id="'+esc(v.id)+'">'
+      +esc(v.watched?T.markUnwatched:T.markWatched)+"</button>"
+    +"</div>"
+    +(playlists.length?'<label>'+esc(T.addToPlaylist)+'</label><div class="row">'
+      +'<select id="plsel-'+esc(v.id)+'"><option value="">'+esc(T.choosePlaylist)+"</option>"
+      +playlists.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+"</option>").join("")+"</select>"
+      +'<button type="button" data-act="addpl" data-id="'+esc(v.id)+'">➕</button></div>':"")
+    +'<button type="button" class="big" data-act="delete" data-id="'+esc(v.id)+'">'+esc(T.deleteFilm)+"</button>"
+    +"</article>";
+  }).join("");
+}
+function renderFolders(){
+  const box=$("folderList");
+  if(folders.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFolders)+"</div>";return;}
+  box.innerHTML=folders.map(f=>{
+    const n=videos.filter(v=>v.folderId===f.id).length;
+    return '<div class="listitem"><div class="name">📁 '+esc(f.name)+'</div>'
+    +'<div class="muted">'+esc(T.filmsCount(n))+"</div>"
+    +'<div class="row" style="margin-top:10px">'
+    +'<button type="button" class="btn-red" data-fact="play" data-id="'+esc(f.id)+'" '+(n?"":"disabled")+">"+esc(T.playFolder)+"</button>"
+    +'<button type="button" data-fact="open" data-id="'+esc(f.id)+'">'+esc(T.openFolder)+"</button></div>"
+    +'<label>'+esc(T.rename)+'</label><div class="row">'
+    +'<input type="text" id="fname-'+esc(f.id)+'" value="'+esc(f.name)+'">'
+    +'<button type="button" data-fact="rename" data-id="'+esc(f.id)+'">'+esc(T.saveName)+"</button></div>"
+    +'<button type="button" class="big" data-fact="delete" data-id="'+esc(f.id)+'">'+esc(T.deleteFolder)+"</button>"
+    +"</div>";
+  }).join("");
+}
+function renderPlaylists(){
+  const box=$("playlistList");
+  if(playlists.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyPlaylists)+"</div>";return;}
+  box.innerHTML=playlists.map(p=>{
+    const items=p.items.map(videoById).filter(Boolean);
+    return '<div class="listitem"><div class="name">🎵 '+esc(p.name)+'</div>'
+    +'<div class="muted">'+esc(T.filmsCount(items.length))+"</div>"
+    +'<button type="button" class="big btn-red" data-pact="play" data-id="'+esc(p.id)+'" '
+      +(items.length?"":"disabled")+">"+esc(T.playPlaylist)+"</button>"
+    +(items.length?items.map((v,i)=>
+      '<div class="listitem" style="margin:8px 0"><div style="font-weight:700">'+(i+1)+". "+esc(v.title)+"</div>"
+      +'<div class="row" style="margin-top:8px">'
+      +'<button type="button" data-pact="playfrom" data-id="'+esc(p.id)+'" data-idx="'+i+'">▶</button>'
+      +'<button type="button" data-pact="up" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===0?"disabled":"")+">"+esc(T.up)+"</button>"
+      +'<button type="button" data-pact="down" data-id="'+esc(p.id)+'" data-idx="'+i+'" '+(i===items.length-1?"disabled":"")+">"+esc(T.down)+"</button>"
+      +'<button type="button" data-pact="remove" data-id="'+esc(p.id)+'" data-idx="'+i+'">'+esc(T.remove)+"</button>"
+      +"</div></div>").join("")
+      :'<p class="muted" style="margin-top:10px">'+esc(T.emptyPlaylist)+"</p>")
+    +'<label>'+esc(T.rename)+'</label><div class="row">'
+    +'<input type="text" id="pname-'+esc(p.id)+'" value="'+esc(p.name)+'">'
+    +'<button type="button" data-pact="rename" data-id="'+esc(p.id)+'">'+esc(T.saveName)+"</button></div>"
+    +'<button type="button" class="big" data-pact="delete" data-id="'+esc(p.id)+'">'+esc(T.deletePlaylist)+"</button>"
+    +"</div>";
+  }).join("");
+}
+function renderAll(){renderSelects();renderFilms();renderFolders();renderPlaylists();}
+function showTab(name){
+  $("viewFilms").classList.toggle("hidden",name!=="films");
+  $("viewFolders").classList.toggle("hidden",name!=="folders");
+  $("viewPlaylists").classList.toggle("hidden",name!=="playlists");
+  $("tabFilms").classList.toggle("active",name==="films");
+  $("tabFolders").classList.toggle("active",name==="folders");
+  $("tabPlaylists").classList.toggle("active",name==="playlists");
+  window.scrollTo(0,0);
+}
+
+/* ---------- Odtwarzacz z kolejką w parametrze playlist ---------- */
+let queue=[], queueIndex=0;
+function embedSrc(fromIndex){
+  const cur=queue[fromIndex];
+  const rest=queue.slice(fromIndex+1).map(v=>v.videoId);
+  let src="https://www.youtube.com/embed/"+encodeURIComponent(cur.videoId)
+    +"?autoplay=1&playsinline=1&rel=0&enablejsapi=1";
+  if(rest.length) src+="&playlist="+rest.map(encodeURIComponent).join(",");
+  return src;
+}
+function openPlayer(list,startIndex){
+  queue=list.filter(Boolean);
+  if(queue.length===0) return;
+  queueIndex=Math.min(Math.max(startIndex||0,0),queue.length-1);
+  $("playerOverlay").classList.remove("hidden");
+  document.body.style.overflow="hidden";
+  loadQueueAt(queueIndex);
+}
+function loadQueueAt(index){
+  queueIndex=index;
+  const v=queue[queueIndex];
+  /* Żadnych nakładek nad filmem: samo iframe, klik trafia prosto do YouTube.
+     Sandbox bez allow-popups/allow-top-navigation blokuje otwieranie
+     youtube.com po kliknięciu tytułu/logo wewnątrz odtwarzacza. */
+  $("playerWrap").innerHTML='<iframe src="'+esc(embedSrc(queueIndex))+'" title="'+esc(v.title)+'"'
+    +' sandbox="allow-scripts allow-same-origin allow-presentation"'
+    +' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"'
+    +' allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  const iframe=$("playerWrap").querySelector("iframe");
+  iframe.addEventListener("load",()=>{
+    try{iframe.contentWindow.postMessage(JSON.stringify({event:"listening",id:"moje-filmy"}),"https://www.youtube.com");}catch(e){}
+  });
+  updatePlayerInfo();
+}
+function updatePlayerInfo(){
+  const v=queue[queueIndex]; if(!v) return;
+  $("playerTitle").textContent=v.title;
+  let meta=T.nowPlaying(queueIndex+1,queue.length);
+  if(queue[queueIndex+1]) meta+=" · "+T.nextIs(queue[queueIndex+1].title);
+  $("playerMeta").textContent=meta;
+  $("prevBtn").disabled=queueIndex===0;
+  $("nextBtn").disabled=queueIndex>=queue.length-1;
+  $("playerWatchedBtn").textContent=v.watched?T.markUnwatched:T.markWatched;
+  $("queueList").innerHTML=queue.map((q,i)=>
+    '<button type="button" class="queueitem'+(i===queueIndex?" current":"")+'" data-qidx="'+i+'">'
+    +(i===queueIndex?"▶ ":"")+(i+1)+". "+esc(q.title)+"</button>").join("");
+}
+function closePlayer(){
+  $("playerWrap").innerHTML="";
+  $("playerOverlay").classList.add("hidden");
+  document.body.style.overflow="";
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+}
+/* Synchronizacja tytułu/kolejki, gdy sam YouTube przejdzie do następnego
+   filmu (parametr playlist). Tylko nasłuch — start nie zależy od API. */
+window.addEventListener("message",e=>{
+  if(e.origin!=="https://www.youtube.com") return;
+  let d=e.data;
+  try{ if(typeof d==="string") d=JSON.parse(d); }catch(err){ return; }
+  const vid=d&&d.info&&d.info.videoData&&d.info.videoData.video_id;
+  if(!vid||$("playerOverlay").classList.contains("hidden")) return;
+  const idx=queue.findIndex((v,i)=>i>=queueIndex&&v.videoId===vid);
+  if(idx>queueIndex){queueIndex=idx;updatePlayerInfo();}
+});
+
+/* ---------- Akcje: filmy ---------- */
+async function addVideoFromForm(){
+  const url=$("urlInput").value.trim();
+  if(!url){toast(T.needLink,true);return;}
+  let p=previewData;
+  if(!p||p.videoId!==parseVideoId(url)) p=await doPreview();
+  if(!p) return;
+  if(videos.some(v=>v.videoId===p.videoId)){toast(T.already,true);return;}
+  const title=$("titleInput").value.trim()||p.title;
+  const v={videoId:p.videoId,url:"https://www.youtube.com/watch?v="+p.videoId,
+    title,youtubeTitle:p.title,author:p.author||"",
+    category:$("categoryInput").value.trim(),
+    folderId:$("folderSelect").value||null,watched:false,createdAt:Date.now()};
+  $("addBtn").disabled=true;
+  try{
+    const saved=await store.addVideo(v);
+    const plId=$("playlistSelect").value;
+    if(plId){const pl=playlists.find(x=>x.id===plId);
+      if(pl&&!pl.items.includes(saved.id)) await store.setPlaylistItems(plId,pl.items.concat(saved.id));}
+    $("urlInput").value="";$("titleInput").value="";$("titleInput").dataset.auto="";
+    $("categoryInput").value="";$("previewInfo").textContent="";previewData=null;
+    toast(T.added);
+  }catch(e){toast(String(e&&e.message||e),true);}
+  $("addBtn").disabled=false;
+}
+function openEdit(v){
+  editingVideoId=v.id;
+  $("editTitle").value=v.title||"";
+  $("editCategory").value=v.category||"";
+  fillSelect($("editFolder"),
+    [{value:"",label:T.noFolder}].concat(folders.map(f=>({value:f.id,label:f.name}))),
+    v.folderId||"");
+  $("editModal").classList.remove("hidden");
+}
+document.addEventListener("click",async e=>{
+  const btn=e.target.closest("button"); if(!btn) return;
+  const act=btn.dataset.act, fact=btn.dataset.fact, pact=btn.dataset.pact;
+  try{
+    if(act){
+      const v=videoById(btn.dataset.id); if(!v) return;
+      if(act==="play"){const list=visibleVideos();openPlayer(list,Math.max(0,list.findIndex(x=>x.id===v.id)));}
+      else if(act==="edit") openEdit(v);
+      else if(act==="watched"){await store.updateVideo(v.id,{watched:!v.watched});toast(T.saved);}
+      else if(act==="delete"){if(confirm(T.confirmDeleteFilm(v.title))){await store.deleteVideo(v.id);toast(T.deleted);}}
+      else if(act==="addpl"){const sel=$("plsel-"+v.id);const pl=playlists.find(x=>x.id===(sel&&sel.value));
+        if(pl&&!pl.items.includes(v.id)){await store.setPlaylistItems(pl.id,pl.items.concat(v.id));toast(T.addedToPlaylist);}}
+      else if(act==="rmpl"){const pl=playlists.find(x=>x.id===btn.dataset.pl);
+        if(pl) await store.setPlaylistItems(pl.id,pl.items.filter(i=>i!==v.id));}
+    }
+    if(fact){
+      const f=folders.find(x=>x.id===btn.dataset.id); if(!f) return;
+      if(fact==="play") openPlayer(videos.filter(v=>v.folderId===f.id),0);
+      else if(fact==="open"){showTab("films");$("filterFolder").value=f.id;renderFilms();}
+      else if(fact==="rename"){const name=$("fname-"+f.id).value.trim();
+        if(!name){toast(T.needName,true);return;} await store.renameFolder(f.id,name);toast(T.saved);}
+      else if(fact==="delete"){if(confirm(T.confirmDeleteFolder(f.name))){await store.deleteFolder(f.id);toast(T.deleted);}}
+    }
+    if(pact){
+      const p=playlists.find(x=>x.id===btn.dataset.id); if(!p) return;
+      const items=p.items.map(videoById).filter(Boolean);
+      const idx=parseInt(btn.dataset.idx||"0",10);
+      if(pact==="play") openPlayer(items,0);
+      else if(pact==="playfrom") openPlayer(items,idx);
+      else if(pact==="up"&&idx>0){const it=p.items.slice();[it[idx-1],it[idx]]=[it[idx],it[idx-1]];
+        await store.setPlaylistItems(p.id,it);}
+      else if(pact==="down"&&idx<p.items.length-1){const it=p.items.slice();[it[idx+1],it[idx]]=[it[idx],it[idx+1]];
+        await store.setPlaylistItems(p.id,it);}
+      else if(pact==="remove"){await store.setPlaylistItems(p.id,p.items.filter((_,i)=>i!==idx));toast(T.deleted);}
+      else if(pact==="rename"){const name=$("pname-"+p.id).value.trim();
+        if(!name){toast(T.needName,true);return;} await store.renamePlaylist(p.id,name);toast(T.saved);}
+      else if(pact==="delete"){if(confirm(T.confirmDeletePlaylist(p.name))){await store.deletePlaylist(p.id);toast(T.deleted);}}
+    }
+    if(btn.dataset.qidx!==undefined&&btn.classList.contains("queueitem"))
+      loadQueueAt(parseInt(btn.dataset.qidx,10));
+  }catch(err){toast(String(err&&err.message||err),true);}
+});
+
+/* ---------- Logowanie i panel użytkowników ---------- */
+function showScreen(name){
+  $("loginScreen").classList.toggle("hidden",name!=="login");
+  $("pendingScreen").classList.toggle("hidden",name!=="pending");
+  $("app").classList.toggle("hidden",name!=="app");
+  $("userBar").classList.toggle("hidden",TEST_MODE||name==="login");
+}
+async function renderUsersPanel(){
+  const snap=await db.collection("users").get();
+  const users=snap.docs.map(d=>Object.assign({uid:d.id},d.data()))
+    .sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const pending=users.filter(u=>u.status==="pending").length;
+  $("bellCount").textContent=pending;
+  $("bellCount").style.display=pending?"block":"none";
+  $("usersList").innerHTML=users.map(u=>{
+    const st=u.status==="approved"?T.statusApproved:u.status==="rejected"?T.statusRejected:T.statusPending;
+    return '<div class="userrow"><div class="who"><b>'+esc(u.displayName||"")+"</b><br>"+esc(u.email||"")
+      +'<br><span class="muted">'+esc(st)+"</span></div>"
+      +(u.status!=="approved"?'<button type="button" class="btn-green" data-ustat="approved" data-uid="'+esc(u.uid)+'">'+esc(T.approve)+"</button>":"")
+      +(u.status==="pending"?'<button type="button" class="btn-red" data-ustat="rejected" data-uid="'+esc(u.uid)+'">'+esc(T.reject)+"</button>":"")
+      +(u.status==="approved"&&u.email!==ADMIN_EMAIL?'<button type="button" data-ustat="pending" data-uid="'+esc(u.uid)+'">'+esc(T.revoke)+"</button>":"")
+      +"</div>";
+  }).join("");
+}
+function subscribeLibrary(){
+  unsubscribers.forEach(u=>u());unsubscribers=[];
+  const sub=(name,setter)=>unsubscribers.push(userCol(name).onSnapshot(snap=>{
+    setter(snap.docs.map(d=>Object.assign({id:d.id},d.data())));renderAll();
+  },err=>toast(String(err&&err.message||err),true)));
+  sub("videos",d=>{videos=d;});
+  sub("folders",d=>{folders=d;});
+  sub("playlists",d=>{playlists=d.map(p=>Object.assign({},p,{items:Array.isArray(p.items)?p.items:[]}));});
+}
+function initFirebase(){
+  firebase.initializeApp(FIREBASE_CONFIG);
+  auth=firebase.auth(); db=firebase.firestore();
+  showScreen("login");
+  auth.onAuthStateChanged(async user=>{
+    unsubscribers.forEach(u=>u());unsubscribers=[];
+    currentUser=user;currentProfile=null;isAdmin=false;
+    if(!user){showScreen("login");return;}
+    isAdmin=(user.email||"").toLowerCase()===ADMIN_EMAIL;
+    $("userChip").textContent=user.email||"";
+    $("bellBtn").classList.toggle("hidden",!isAdmin);
+    const ref=db.collection("users").doc(user.uid);
+    try{
+      const snap=await ref.get();
+      if(!snap.exists){
+        await ref.set({email:user.email||"",displayName:user.displayName||"",
+          status:isAdmin?"approved":"pending",createdAt:Date.now(),lastSeen:Date.now()});
+      }else{
+        await ref.update({lastSeen:Date.now(),displayName:user.displayName||snap.data().displayName||""});
+      }
+    }catch(e){toast(String(e&&e.message||e),true);}
+    unsubscribers.push(ref.onSnapshot(snap=>{
+      currentProfile=snap.exists?snap.data():null;
+      if(!currentProfile){showScreen("pending");return;}
+      if(currentProfile.status==="approved"){
+        if($("app").classList.contains("hidden")){showScreen("app");subscribeLibrary();}
+      }else{
+        $("pendingText").textContent=currentProfile.status==="rejected"?T.rejected:T.pending;
+        $("pendingText2").textContent=currentProfile.status==="rejected"?"":T.pending2;
+        showScreen("pending");
+      }
+      if(isAdmin) renderUsersPanel().catch(()=>{});
+    },err=>toast(String(err&&err.message||err),true)));
+    if(isAdmin){
+      unsubscribers.push(db.collection("users").where("status","==","pending").onSnapshot(snap=>{
+        $("bellCount").textContent=snap.size;
+        $("bellCount").style.display=snap.size?"block":"none";
+      },()=>{}));
+    }
+  });
+}
+
+/* ---------- Start ---------- */
+function applyTexts(){
+  document.title=T.appTitle;
+  $("appTitle").textContent="🎬 "+T.appTitle;
+  $("logoutBtn").textContent=T.logout;
+  $("loginText").textContent=T.loginText;
+  $("loginBtn").textContent=T.loginBtn;
+  $("testBanner").textContent=T.testBanner;
+  $("tabFilms").textContent=T.tabFilms;$("tabFolders").textContent=T.tabFolders;
+  $("tabPlaylists").textContent=T.tabPlaylists;
+  $("addHeading").textContent=T.addHeading;$("urlLabel").textContent=T.urlLabel;
+  $("urlInput").placeholder=T.urlPh;$("previewBtn").textContent=T.previewBtn;
+  $("titleLabel").textContent=T.titleLabel;$("categoryLabel").textContent=T.categoryLabel;
+  $("folderLabel").textContent=T.folderLabel;$("playlistLabel").textContent=T.playlistLabel;
+  $("addBtn").textContent=T.addBtn;
+  $("filterHeading").textContent=T.filterHeading;$("searchLabel").textContent=T.searchLabel;
+  $("sortLabel").textContent=T.sortLabel;$("dirLabel").textContent=T.dirLabel;
+  const so=$("sortSelect").options;
+  so[0].textContent=T.sortDate;so[1].textContent=T.sortTitle;so[2].textContent=T.sortAuthor;
+  so[3].textContent=T.sortCategory;so[4].textContent=T.sortFolder;
+  $("filterCategoryLabel").textContent=T.filterCategory;
+  $("filterAuthorLabel").textContent=T.filterAuthor;
+  $("filterFolderLabel").textContent=T.filterFolder;
+  $("filterWatchedLabel").textContent=T.filterWatched;
+  const wo=$("filterWatched").options;
+  wo[0].textContent=T.watchedAll;wo[1].textContent=T.watchedNo;wo[2].textContent=T.watchedYes;
+  $("newFolderHeading").textContent=T.newFolder;$("newFolderLabel").textContent=T.folderName;
+  $("createFolderBtn").textContent=T.createFolder;
+  $("newPlaylistHeading").textContent=T.newPlaylist;$("newPlaylistLabel").textContent=T.playlistName;
+  $("createPlaylistBtn").textContent=T.createPlaylist;
+  $("prevBtn").textContent=T.prev;$("nextBtn").textContent=T.next;
+  $("closePlayerBtn").textContent=T.closeFilm;$("fullscreenBtn").textContent=T.fullscreen;
+  $("playerHint").textContent=T.playerHint;$("queueHeading").textContent=T.queue;
+  $("editHeading").textContent=T.editHeading;$("editTitleLabel").textContent=T.titleLabel;
+  $("editTitleHint").textContent=T.editTitleHint;$("editCategoryLabel").textContent=T.categoryLabel;
+  $("editFolderLabel").textContent=T.folderLabel;
+  $("editSaveBtn").textContent=T.save;$("editCancelBtn").textContent=T.cancel;
+  $("usersHeading").textContent=T.users;$("usersCloseBtn").textContent=T.close;
+}
+function bindEvents(){
+  $("tabFilms").onclick=()=>showTab("films");
+  $("tabFolders").onclick=()=>showTab("folders");
+  $("tabPlaylists").onclick=()=>showTab("playlists");
+  $("previewBtn").onclick=doPreview;
+  let previewTimer=null;
+  $("urlInput").addEventListener("input",()=>{
+    previewData=null;clearTimeout(previewTimer);
+    if(parseVideoId($("urlInput").value)) previewTimer=setTimeout(doPreview,600);
+  });
+  $("titleInput").addEventListener("input",()=>{$("titleInput").dataset.auto="";});
+  $("addBtn").onclick=addVideoFromForm;
+  ["searchInput","sortSelect","dirSelect","filterCategory","filterAuthor","filterFolder","filterWatched"]
+    .forEach(id=>{$(id).addEventListener("input",renderFilms);$(id).addEventListener("change",renderFilms);});
+  $("playListBtn").onclick=()=>openPlayer(visibleVideos(),0);
+  $("createFolderBtn").onclick=async()=>{
+    const name=$("newFolderInput").value.trim();
+    if(!name){toast(T.needName,true);return;}
+    try{await store.addFolder(name);$("newFolderInput").value="";toast(T.folderCreated);}
+    catch(e){toast(String(e&&e.message||e),true);}};
+  $("createPlaylistBtn").onclick=async()=>{
+    const name=$("newPlaylistInput").value.trim();
+    if(!name){toast(T.needName,true);return;}
+    try{await store.addPlaylist(name);$("newPlaylistInput").value="";toast(T.playlistCreated);}
+    catch(e){toast(String(e&&e.message||e),true);}};
+  $("prevBtn").onclick=()=>{if(queueIndex>0)loadQueueAt(queueIndex-1);};
+  $("nextBtn").onclick=()=>{if(queueIndex<queue.length-1)loadQueueAt(queueIndex+1);};
+  $("closePlayerBtn").onclick=closePlayer;
+  $("fullscreenBtn").onclick=()=>{
+    const el=$("playerOverlay");
+    if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    else if(el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+  };
+  $("playerWatchedBtn").onclick=async()=>{
+    const v=queue[queueIndex];if(!v)return;
+    try{await store.updateVideo(v.id,{watched:!v.watched});
+      v.watched=!v.watched;updatePlayerInfo();}catch(e){toast(String(e&&e.message||e),true);}};
+  $("editCancelBtn").onclick=()=>$("editModal").classList.add("hidden");
+  $("editSaveBtn").onclick=async()=>{
+    const v=videoById(editingVideoId);if(!v)return;
+    const title=$("editTitle").value.trim()||v.youtubeTitle||v.title;
+    try{await store.updateVideo(v.id,{title,category:$("editCategory").value.trim(),
+      folderId:$("editFolder").value||null});
+      $("editModal").classList.add("hidden");toast(T.saved);}
+    catch(e){toast(String(e&&e.message||e),true);}};
+  $("loginBtn").onclick=async()=>{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    try{await auth.signInWithPopup(provider);}
+    catch(e){
+      if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment")){
+        try{await auth.signInWithRedirect(provider);return;}catch(e2){}
+      }
+      toast(T.loginError,true);}};
+  $("logoutBtn").onclick=()=>auth&&auth.signOut();
+  $("bellBtn").onclick=async()=>{
+    $("usersModal").classList.remove("hidden");
+    try{await renderUsersPanel();}catch(e){toast(String(e&&e.message||e),true);}};
+  $("usersCloseBtn").onclick=()=>$("usersModal").classList.add("hidden");
+  $("usersList").addEventListener("click",async e=>{
+    const btn=e.target.closest("button[data-ustat]");if(!btn)return;
+    try{await db.collection("users").doc(btn.dataset.uid).update({status:btn.dataset.ustat});
+      await renderUsersPanel();toast(T.saved);}
+    catch(err){toast(String(err&&err.message||err),true);}});
+}
+applyTexts();
+bindEvents();
+showTab("films");
+if(TEST_MODE){
+  $("testBanner").classList.remove("hidden");
+  loadLocal();
+  showScreen("app");
+  renderAll();
+}else{
+  initFirebase();
+}
+</script>
+</body>
+</html>

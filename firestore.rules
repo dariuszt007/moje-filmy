@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// Moje filmy — reguły Firestore
+// - Logowanie kontem Google (Firebase Auth).
+// - Nowa osoba tworzy własny dokument users/{uid} tylko jako "pending"
+//   (administrator dariusz.warsaw@gmail.com jako "approved").
+// - Użytkownik nie może sam zmienić swojego statusu.
+// - Administrator listuje użytkowników i zmienia statusy
+//   (zatwierdzenie / odrzucenie / cofnięcie dostępu).
+// - Biblioteka (videos / folders / playlists) jest prywatna:
+//   dostęp ma tylko jej zatwierdzony właściciel. Administrator
+//   widzi tylko własną bibliotekę, cudzych nie widzi.
+// - Wszystko poza kolekcją users jest zamknięte.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'dariusz.warsaw@gmail.com';
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function isApproved(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.status == 'approved';
+    }
+
+    match /users/{uid} {
+      // Własny dokument widzi właściciel; wszystkie widzi administrator
+      // (panel użytkowników i dzwonek z liczbą oczekujących).
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+
+      // Pierwsze logowanie: własny dokument, e-mail zgodny z kontem,
+      // status pending — administrator od razu approved.
+      allow create: if isOwner(uid)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == (isAdmin() ? 'approved' : 'pending');
+
+      // Właściciel może aktualizować profil (np. lastSeen, displayName),
+      // ale nie status ani e-mail. Administrator zmienia tylko status.
+      allow update: if
+        (isOwner(uid)
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.email == resource.data.email)
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+
+      allow delete: if isAdmin();
+
+      // Prywatna biblioteka: tylko zatwierdzony właściciel.
+      match /videos/{videoId} {
+        allow read, write: if isOwner(uid) && isApproved(uid);
+      }
+      match /folders/{folderId} {
+        allow read, write: if isOwner(uid) && isApproved(uid);
+      }
+      match /playlists/{playlistId} {
+        allow read, write: if isOwner(uid) && isApproved(uid);
+      }
+    }
+
+    // Reszta zamknięta.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
