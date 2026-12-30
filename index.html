@@ -48,11 +48,11 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row>*{flex:1}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:560px){.grid2{grid-template-columns:1fr 1fr}}
-#countRow{display:flex;align-items:center;gap:10px;margin:8px 2px 2px}
+#countRow{display:flex;align-items:center;gap:10px;margin:8px 2px 2px;flex-wrap:wrap}
 #countInfo{flex:1;color:var(--muted);font-size:16px}
 #playListBtn{flex:none;min-height:46px;font-size:18px;padding:8px 14px}
-.shufflebtn{flex:none;min-height:46px;font-size:17px;padding:8px 12px}
-.shufflebtn.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
+.shufflebtn,.loopbtn{flex:none;min-height:46px;font-size:17px;padding:8px 12px}
+.shufflebtn.active,.loopbtn.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
 #activeFilterInfo{color:var(--yellow);font-weight:700;font-size:16px;margin:4px 2px 0;cursor:pointer}
 .card{display:flex;gap:11px;background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:9px;margin:9px 0}
 .card img.thumb{width:138px;height:78px;flex:none;object-fit:cover;border-radius:9px;display:block;background:#333;cursor:pointer}
@@ -222,6 +222,7 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       <span id="countInfo"></span>
       <button id="playListBtn" class="btn-red" type="button"></button>
       <button id="shuffleListBtn" class="shufflebtn" type="button" aria-pressed="false"></button>
+      <button id="loopListBtn" class="loopbtn" type="button" aria-pressed="false"></button>
     </div>
     <div id="filmList"></div>
   </section>
@@ -459,13 +460,13 @@ queueEnd:"End of queue."}
 };
 Object.assign(STR.pl,{testBanner:"TRYB TESTOWY — dane tylko na tym urządzeniu.",
 filtersActive:"Aktywne filtry: ",clearFilters:"Wyczyść filtry",addToggle:"Dodaj",filterToggle:"Szukaj i filtruj",
-playShort:"▶ Lista",shuffle:"Losowo",emptyFilms:"Brak filmów. Naciśnij ➕ u góry i wklej link z YouTube."});
+playShort:"▶ Lista",shuffle:"Losowo",loop:"Pętla",emptyFilms:"Brak filmów. Naciśnij ➕ u góry i wklej link z YouTube."});
 Object.assign(STR.ja,{testBanner:"テストモード — データはこの端末だけです。",
 filtersActive:"有効なフィルター: ",clearFilters:"フィルターを消す",addToggle:"追加",filterToggle:"検索とフィルター",
-playShort:"▶ 再生",shuffle:"シャッフル",emptyFilms:"動画がありません。上の ➕ を押してYouTubeリンクを貼ってください。"});
+playShort:"▶ 再生",shuffle:"シャッフル",loop:"ループ",emptyFilms:"動画がありません。上の ➕ を押してYouTubeリンクを貼ってください。"});
 Object.assign(STR.en,{testBanner:"TEST MODE — data only on this device.",
 filtersActive:"Active filters: ",clearFilters:"Clear filters",addToggle:"Add",filterToggle:"Search and filter",
-playShort:"▶ Play",shuffle:"Shuffle",emptyFilms:"No videos yet. Press ➕ at the top and paste a YouTube link."});
+playShort:"▶ Play",shuffle:"Shuffle",loop:"Loop",emptyFilms:"No videos yet. Press ➕ at the top and paste a YouTube link."});
 Object.assign(STR.pl,{myPlaylists:"Moje playlisty",sharedPlaylists:"Wspólne playlisty",
 newShared:"➕ Nowa wspólna",newSharedHeading:"Nowa wspólna playlista",
 sharedMembers:"Osoby, które mogą współedytować",createShared:"➕ Utwórz wspólną playlistę",
@@ -533,6 +534,25 @@ function setShuffle(on){
   shuffleOn=!!on;
   try{localStorage.setItem(SHUFFLE_KEY,shuffleOn?"1":"0");}catch(e){}
   updateShuffleButtons();
+}
+/* Pętla odtwarzania (🔁): po ostatnim filmie kolejka leci od
+   początku; przy losowym każda runda losuje od nowa. Ustawienie
+   pamiętane na urządzeniu, domyślnie wyłączone. */
+const LOOP_KEY="moje-filmy-loop";
+let loopOn=false;
+try{loopOn=localStorage.getItem(LOOP_KEY)==="1";}catch(e){}
+function updateLoopButtons(){
+  document.querySelectorAll(".loopbtn").forEach(b=>{
+    b.classList.toggle("active",loopOn);
+    b.setAttribute("aria-pressed",loopOn?"true":"false");
+    b.textContent="🔁 "+T.loop;
+  });
+  if(queue.length) updatePlayerInfo();
+}
+function setLoop(on){
+  loopOn=!!on;
+  try{localStorage.setItem(LOOP_KEY,loopOn?"1":"0");}catch(e){}
+  updateLoopButtons();
 }
 function shuffledCopy(arr){
   const a=arr.slice();
@@ -745,6 +765,7 @@ function renderFolders(){
     +'<div class="actions">'
     +'<button type="button" class="btn-red" data-fact="play" data-id="'+esc(f.id)+'" '+(n?"":"disabled")+">▶</button>"
     +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'">🔀 '+esc(T.shuffle)+"</button>"
+    +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'">🔁 '+esc(T.loop)+"</button>"
     +'<button type="button" data-fact="open" data-id="'+esc(f.id)+'">'+esc(T.openFolder)+"</button>"
     +'<button type="button" data-fact="delete" data-id="'+esc(f.id)+'" aria-label="'+esc(T.deleteFolder)+'">🗑</button></div>'
     +'<div class="row" style="margin-top:8px">'
@@ -764,6 +785,7 @@ function renderPlaylists(){
     +'<button type="button" class="btn-red" data-pact="play" data-id="'+esc(p.id)+'" '
       +(items.length?"":"disabled")+">"+esc(T.playPlaylist)+"</button>"
     +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'">🔀 '+esc(T.shuffle)+"</button>"
+    +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'">🔁 '+esc(T.loop)+"</button>"
     +'<button type="button" data-pact="delete" data-id="'+esc(p.id)+'" aria-label="'+esc(T.deletePlaylist)+'">🗑</button></div>'
     +(items.length?items.map((v,i)=>
       '<div class="plitem"><div class="t">'+(i+1)+". "+esc(v.title)+"</div>"
@@ -868,6 +890,7 @@ function renderSharedPlaylists(){
     +'<button type="button" class="btn-red" data-sact="play" data-id="'+esc(p.id)+'" '
       +(p.items.length?"":"disabled")+">"+esc(T.playPlaylist)+"</button>"
     +'<button type="button" class="shufflebtn'+(shuffleOn?" active":"")+'" data-shuffle="1" aria-pressed="'+(shuffleOn?"true":"false")+'">🔀 '+esc(T.shuffle)+"</button>"
+    +'<button type="button" class="loopbtn'+(loopOn?" active":"")+'" data-loop="1" aria-pressed="'+(loopOn?"true":"false")+'">🔁 '+esc(T.loop)+"</button>"
     +(mine?'<button type="button" data-sact="members" data-id="'+esc(p.id)+'">'+esc(T.membersBtn)+"</button>"
       +'<button type="button" data-sact="delete" data-id="'+esc(p.id)+'" aria-label="'+esc(T.deletePlaylist)+'">🗑</button>'
       :'<button type="button" data-sact="leave" data-id="'+esc(p.id)+'">'+esc(T.leaveShared)+"</button>")
@@ -902,7 +925,7 @@ function renderSharedPlaylists(){
   }).join("");
   Object.entries(drafts.values).forEach(([id,val])=>{
     const el=$(id); if(el&&val)el.value=val;});
-  updateShuffleButtons();
+  updateShuffleButtons();updateLoopButtons();
 }
 async function previewSharedFilm(id){
   const urlEl=$("spurl-"+id); if(!urlEl) return null;
@@ -917,7 +940,7 @@ async function previewSharedFilm(id){
   return p;
 }
 
-function renderAll(){renderSelects();renderFilms();renderFolders();renderPlaylists();renderSharedPlaylists();updateShuffleButtons();}
+function renderAll(){renderSelects();renderFilms();renderFolders();renderPlaylists();renderSharedPlaylists();updateShuffleButtons();updateLoopButtons();}
 let currentTab="films";
 function showTab(name){
   currentTab=name;
@@ -951,6 +974,9 @@ let playerReady=false, playerIframe=null;
 let pendingStartTimer=null, pendingStartAt=0, pendingFallbackUsed=false;
 /* Stan wewnętrznej playlisty odtwarzacza. */
 let playlistSent=false, playlistMode=false, playlistFailed=false;
+/* Po przelosowaniu rundy pętli czekamy na start nowego pierwszego
+   filmu; komunikaty o starym zapętleniu odtwarzacza ignorujemy. */
+let expectedLoopVideoId=null, expectedLoopUntil=0;
 let playlistWatchdog=null, advanceWatchdog=null;
 function embedSrc(index){
   return "https://www.youtube.com/embed/"+encodeURIComponent(queue[index].videoId)
@@ -980,6 +1006,7 @@ function openPlayer(list,startIndex,keepFirst){
     queueIndex=0;
   }
   playlistFailed=false;
+  expectedLoopVideoId=null;expectedLoopUntil=0;
   $("playerOverlay").classList.remove("hidden");
   document.body.style.overflow="hidden";
   createPlayerIframe(queueIndex);
@@ -1047,7 +1074,7 @@ function startInternalPlaylist(){
   if(!sendPlayerCommand("loadPlaylist",[ids,queueIndex,0])){
     playlistFailed=true;playlistSent=false;return;
   }
-  sendPlayerCommand("setLoop",[false]); /* bez zapętlenia kolejki */
+  sendPlayerCommand("setLoop",[false]); /* pętlę robi strona (losowa runda = nowe losowanie) */
   resetPlayerFlags();
   const token=playerLoadToken;
   clearPlaylistWatchdog();
@@ -1117,10 +1144,13 @@ function updatePlayerInfo(){
   const v=queue[queueIndex]; if(!v) return;
   $("playerTitle").textContent=v.title;
   let meta=T.nowPlaying(queueIndex+1,queue.length);
-  if(queue[queueIndex+1]) meta+=" · "+T.nextIs(queue[queueIndex+1].title);
+  const nextItem=queue[queueIndex+1]
+    ||(loopOn&&!shuffleOn?queue[0]:null);
+  if(nextItem&&queue.length>1) meta+=" · "+T.nextIs(nextItem.title);
+  else if(nextItem&&loopOn) meta+=" · 🔁";
   $("playerMeta").textContent=meta;
-  $("prevBtn").disabled=queueIndex===0;
-  $("nextBtn").disabled=queueIndex>=queue.length-1;
+  $("prevBtn").disabled=queueIndex===0&&!loopOn;
+  $("nextBtn").disabled=queueIndex>=queue.length-1&&!loopOn;
   $("queueList").innerHTML=queue.map((q,i)=>
     '<button type="button" class="queueitem'+(i===queueIndex?" current":"")+'" data-qidx="'+i+'">'
     +(i===queueIndex?"▶ ":"")+(i+1)+". "+esc(q.title)+"</button>").join("");
@@ -1133,16 +1163,61 @@ function closePlayer(){
   playerReady=false;
   playlistSent=false;
   playlistMode=false;
+  expectedLoopVideoId=null;expectedLoopUntil=0;
   $("playerWrap").innerHTML="";
   $("playerOverlay").classList.add("hidden");
   document.body.style.overflow="";
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
+/* Start nowej rundy pętli w tym samym odtwarzaczu (pełny ekran się
+   utrzymuje). Zwykła kolejność: playVideoAt(0)/loadVideoById przez
+   goToQueue(0). Losowe: cała kolejka losuje od nowa i wysyłamy
+   loadPlaylist z nową kolejnością i indeksem 0; gdyby odtwarzacz
+   nie potwierdził startu w 3 s, fallback loadVideoById. */
+function startLoopRound(){
+  if(queue.length===0) return;
+  if(!(shuffleOn&&queue.length>1)){goToQueue(0);return;}
+  queue=shuffledCopy(queue);
+  queueIndex=0;
+  clearAdvanceWatchdog();
+  clearPlaylistWatchdog();
+  clearPendingStart();
+  resetPlayerFlags();
+  pendingFallbackUsed=false;
+  pendingStartAt=Date.now();
+  updatePlayerInfo();
+  if(!playerReady||!playerIframe||!playlistSent||playlistFailed){
+    goToQueue(0);return;
+  }
+  playlistMode=false; /* potwierdzi sygnał startu nowego filmu */
+  expectedLoopVideoId=queue[0].videoId;
+  expectedLoopUntil=Date.now()+3500;
+  if(!sendPlayerCommand("loadPlaylist",[queue.map(v=>v.videoId),0,0])){
+    playlistFailed=true;
+    expectedLoopVideoId=null;expectedLoopUntil=0;
+    goToQueue(0);return;
+  }
+  sendPlayerCommand("setLoop",[false]);
+  const token=playerLoadToken;
+  playlistWatchdog=setTimeout(()=>{
+    playlistWatchdog=null;
+    if(token!==playerLoadToken) return;
+    if($("playerOverlay").classList.contains("hidden")) return;
+    if(playerSawPlaying) return; /* nowa runda gra — wszystko dobrze */
+    playlistFailed=true;
+    playlistMode=false;
+    expectedLoopVideoId=null;expectedLoopUntil=0;
+    goToQueue(0);
+  },3000);
+}
 function handlePlayerEnded(){
   if(playerEndHandled) return;              /* podwójny komunikat końca = jedno przejście */
   if(Date.now()-playerLoadedAt<1200) return; /* spóźniony komunikat poprzedniego filmu */
   playerEndHandled=true;
-  if(queueIndex>=queue.length-1){toast(T.queueEnd);return;}
+  if(queueIndex>=queue.length-1){
+    if(loopOn){startLoopRound();return;}
+    toast(T.queueEnd);return;
+  }
   if(playlistMode){
     /* Sam odtwarzacz przechodzi do następnego filmu (wewnętrzna
        playlista) — nie wysyłamy loadVideoById, żeby nie wyjść
@@ -1194,9 +1269,22 @@ window.addEventListener("message",e=>{
   const dur=typeof info.duration==="number"?info.duration:null;
   /* Odtwarzacz gra inny film niż bieżący w kolejce. */
   if(vid&&queue[queueIndex]&&vid!==queue[queueIndex].videoId){
+    /* Trwa przelosowanie rundy pętli: komunikaty o innym filmie to
+       stare zapętlenie odtwarzacza — ignorujemy, czekamy na nowy
+       pierwszy film (watchdog zrobi fallback, gdyby nie ruszył). */
+    if(expectedLoopVideoId&&Date.now()<expectedLoopUntil) return;
+    /* Odtwarzacz sam zapętlił się do pierwszego filmu po ostatnim:
+       przy pętli+losowe to nie jest nowa runda — losujemy od nowa.
+       Przy pętli w kolejności synchronizacja niżej przejdzie do 0. */
+    if(loopOn&&shuffleOn&&queue.length>1
+       &&queueIndex===queue.length-1&&vid===queue[0].videoId
+       &&(state===1||state===3)){
+      startLoopRound();
+      return;
+    }
     /* Zapętlenie po końcu ostatniego filmu (mimo setLoop false):
-       zatrzymujemy odtwarzacz zamiast wracać do pierwszego filmu. */
-    if(playerEndHandled&&queue.length>1&&queueIndex===queue.length-1
+       bez pętli zatrzymujemy odtwarzacz zamiast wracać do początku. */
+    if(!loopOn&&playerEndHandled&&queue.length>1&&queueIndex===queue.length-1
        &&vid===queue[0].videoId){
       sendPlayerCommand("pauseVideo",[]);
       toast(T.queueEnd);
@@ -1229,6 +1317,7 @@ window.addEventListener("message",e=>{
   if(state===1||state===3){
     if(vid&&cur&&vid===cur.videoId){
       if(playlistSent&&!playlistFailed){playlistMode=true;clearPlaylistWatchdog();}
+      if(expectedLoopVideoId===vid){expectedLoopVideoId=null;expectedLoopUntil=0;}
       clearPendingStart();
     }else if(!vid&&Date.now()-pendingStartAt>600){
       clearPendingStart();
@@ -1281,6 +1370,7 @@ document.addEventListener("click",async e=>{
   const btn=e.target.closest("button,[data-act]"); if(!btn) return;
   const act=btn.dataset.act, fact=btn.dataset.fact, pact=btn.dataset.pact, sact=btn.dataset.sact;
   if(btn.dataset.shuffle!==undefined){setShuffle(!shuffleOn);return;}
+  if(btn.dataset.loop!==undefined){setLoop(!loopOn);return;}
   try{
     if(act){
       const v=videoById(btn.dataset.id); if(!v) return;
@@ -1477,7 +1567,7 @@ function applyTexts(){
   $("addToggleBtn").title=T.addToggle;$("addToggleBtn").setAttribute("aria-label",T.addToggle);
   $("filterToggleBtn").title=T.filterToggle;$("filterToggleBtn").setAttribute("aria-label",T.filterToggle);
   $("clearFiltersBtn").textContent=T.clearFilters;
-  updateShuffleButtons();
+  updateShuffleButtons();updateLoopButtons();
   $("editPlaylistLabel").textContent=T.addToPlaylist;
   $("loginText").textContent=T.loginText;
   $("loginBtn").textContent=T.loginBtn;
@@ -1567,6 +1657,7 @@ function bindEvents(){
     .forEach(id=>{$(id).addEventListener("input",renderFilms);$(id).addEventListener("change",renderFilms);});
   $("playListBtn").onclick=()=>openPlayer(visibleVideos(),0);
   $("shuffleListBtn").onclick=()=>setShuffle(!shuffleOn);
+  $("loopListBtn").onclick=()=>setLoop(!loopOn);
   $("createFolderBtn").onclick=async()=>{
     const name=$("newFolderInput").value.trim();
     if(!name){toast(T.needName,true);return;}
@@ -1594,8 +1685,12 @@ function bindEvents(){
       $("newSharedToggleBtn").classList.remove("active");
       toast(T.sharedCreated);}
     catch(e){toast(String(e&&e.message||e),true);}};
-  $("prevBtn").onclick=()=>{if(queueIndex>0)goToQueue(queueIndex-1);};
-  $("nextBtn").onclick=()=>{if(queueIndex<queue.length-1)goToQueue(queueIndex+1);};
+  $("prevBtn").onclick=()=>{
+    if(queueIndex>0)goToQueue(queueIndex-1);
+    else if(loopOn&&queue.length)goToQueue(queue.length-1);};
+  $("nextBtn").onclick=()=>{
+    if(queueIndex<queue.length-1)goToQueue(queueIndex+1);
+    else if(loopOn)startLoopRound();};
   $("closePlayerBtn").onclick=closePlayer;
   $("editCancelBtn").onclick=()=>$("editModal").classList.add("hidden");
   $("editSaveBtn").onclick=async()=>{
