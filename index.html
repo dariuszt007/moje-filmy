@@ -84,8 +84,8 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #playerWrap iframe{width:100%;height:100%;border:0;display:block}
 #playerTitle{font-size:23px;font-weight:800;margin:10px 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #playerMeta{color:var(--muted);font-size:17px;margin-bottom:8px}
-.playerBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-.playerBtns button{font-size:20px;padding:13px 6px}
+.playerBtns{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;margin:8px 0}
+.playerBtns button{font-size:19px;padding:13px 4px}
 #playerHint{font-size:17px;color:var(--yellow);font-weight:700;margin:8px 0}
 @media(orientation:landscape) and (max-height:560px){
   #playerOverlay{padding:0;overflow:hidden}
@@ -93,7 +93,7 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #playerInfo{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);padding:5px 10px;max-height:46dvh;overflow-y:auto}
   #playerTitle{font-size:19px;margin:3px 0 0}
   #playerMeta{display:none}
-  .playerBtns{grid-template-columns:repeat(5,1fr)}
+  .playerBtns{grid-template-columns:repeat(3,1fr)}
   .playerBtns button{font-size:16px;padding:8px 3px;min-height:46px}
   #playerHint,#queueBox{display:none}
 }
@@ -243,8 +243,6 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       <button id="prevBtn" type="button"></button>
       <button id="nextBtn" type="button"></button>
       <button id="closePlayerBtn" class="btn-yellow" type="button"></button>
-      <button id="fullscreenBtn" class="btn-red" type="button"></button>
-      <button id="playerWatchedBtn" class="btn-green" type="button"></button>
     </div>
     <div id="queueBox">
       <h3 id="queueHeading"></h3>
@@ -330,7 +328,7 @@ rename:"Zmień nazwę",saveName:"Zapisz nazwę",deleteFolder:"🗑 Usuń folder"
 emptyFolders:"Nie masz jeszcze folderów.",emptyPlaylists:"Nie masz jeszcze playlist.",
 emptyPlaylist:"Playlista jest pusta. Dodaj filmy przyciskiem przy filmie na zakładce Filmy.",
 playPlaylist:"▶ Odtwórz playlistę",up:"⬆ W górę",down:"⬇ W dół",remove:"Usuń",
-prev:"⏮ Poprzedni",next:"Następny ⏭",closeFilm:"✕ Zamknij film",fullscreen:"⛶ Pełny ekran",
+prev:"⏮ Poprzedni",next:"Następny ⏭",closeFilm:"✕ Zamknij film",
 queue:"Kolejka odtwarzania",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"Następny: "+t,
 playerHint:"Jeśli film sam nie ruszy, naciśnij trójkąt ▶ w środku filmu. Następny film z kolejki włączy się sam.",
 editHeading:"Edytuj film",editTitleHint:"Pusty tytuł przywraca tytuł z YouTube.",
@@ -370,7 +368,7 @@ rename:"名前を変更",saveName:"名前を保存",deleteFolder:"🗑 フォル
 emptyFolders:"フォルダはまだありません。",emptyPlaylists:"プレイリストはまだありません。",
 emptyPlaylist:"プレイリストは空です。「動画」タブのボタンから追加してください。",
 playPlaylist:"▶ プレイリストを再生",up:"⬆ 上へ",down:"⬇ 下へ",remove:"削除",
-prev:"⏮ 前へ",next:"次へ ⏭",closeFilm:"✕ 閉じる",fullscreen:"⛶ 全画面",
+prev:"⏮ 前へ",next:"次へ ⏭",closeFilm:"✕ 閉じる",
 queue:"再生キュー",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"次: "+t,
 playerHint:"自動で始まらないときは、動画中央の ▶ を押してください。次の動画は自動で始まります。",
 editHeading:"動画を編集",editTitleHint:"タイトルを空にするとYouTubeのタイトルに戻ります。",
@@ -410,7 +408,7 @@ rename:"Rename",saveName:"Save name",deleteFolder:"🗑 Delete folder",deletePla
 emptyFolders:"You have no folders yet.",emptyPlaylists:"You have no playlists yet.",
 emptyPlaylist:"This playlist is empty. Add videos with the button on the Videos tab.",
 playPlaylist:"▶ Play playlist",up:"⬆ Up",down:"⬇ Down",remove:"Remove",
-prev:"⏮ Previous",next:"Next ⏭",closeFilm:"✕ Close video",fullscreen:"⛶ Full screen",
+prev:"⏮ Previous",next:"Next ⏭",closeFilm:"✕ Close video",
 queue:"Play queue",nowPlaying:(a,b)=>a+" / "+b,nextIs:(t)=>"Next: "+t,
 playerHint:"If the video does not start by itself, press the ▶ triangle in the middle of the video. The next video in the queue will start automatically.",
 editHeading:"Edit video",editTitleHint:"An empty title restores the YouTube title.",
@@ -686,10 +684,13 @@ function showTab(name){
    iPhonie parametr playlist nie przechodził do następnego filmu.
    Koniec filmu wykrywamy z komunikatów odtwarzacza (postMessage,
    enablejsapi=1): playerState 0 = koniec, a jako zabezpieczenie także
-   currentTime dobiegający do duration. Wtedy ładujemy następny film
-   nowym iframe z autoplay. */
+   currentTime dobiegający do duration. Następny film ładujemy komendą
+   loadVideoById do tego samego odtwarzacza (nowy iframe z autoplay
+   iOS blokuje bez gestu użytkownika). */
 let queue=[], queueIndex=0;
 let playerLoadToken=0, playerLoadedAt=0, playerSawPlaying=false, playerEndHandled=false;
+let playerReady=false, playerIframe=null;
+let pendingStartTimer=null, pendingStartAt=0, pendingFallbackUsed=false;
 function embedSrc(index){
   return "https://www.youtube.com/embed/"+encodeURIComponent(queue[index].videoId)
     +"?autoplay=1&playsinline=1&rel=0&enablejsapi=1";
@@ -700,30 +701,75 @@ function openPlayer(list,startIndex){
   queueIndex=Math.min(Math.max(startIndex||0,0),queue.length-1);
   $("playerOverlay").classList.remove("hidden");
   document.body.style.overflow="hidden";
-  loadQueueAt(queueIndex);
+  createPlayerIframe(queueIndex);
 }
-function loadQueueAt(index){
-  queueIndex=index;
+function resetPlayerFlags(){
   playerLoadToken++;
   playerLoadedAt=Date.now();
   playerSawPlaying=false;
   playerEndHandled=false;
+}
+function clearPendingStart(){
+  if(pendingStartTimer){clearTimeout(pendingStartTimer);pendingStartTimer=null;}
+}
+/* Pierwsze otwarcie: nowy iframe w geście kliknięcia użytkownika.
+   Żadnych nakładek nad filmem: samo iframe, klik trafia prosto do YouTube.
+   Sandbox bez allow-popups/allow-top-navigation blokuje otwieranie
+   youtube.com po kliknięciu tytułu/logo wewnątrz odtwarzacza. */
+function createPlayerIframe(index){
+  queueIndex=index;
+  resetPlayerFlags();
+  clearPendingStart();
+  playerReady=false;
   const v=queue[queueIndex];
-  /* Żadnych nakładek nad filmem: samo iframe, klik trafia prosto do YouTube.
-     Sandbox bez allow-popups/allow-top-navigation blokuje otwieranie
-     youtube.com po kliknięciu tytułu/logo wewnątrz odtwarzacza. */
   $("playerWrap").innerHTML='<iframe src="'+esc(embedSrc(queueIndex))+'" title="'+esc(v.title)+'"'
     +' sandbox="allow-scripts allow-same-origin allow-presentation"'
     +' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"'
     +' allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-  const iframe=$("playerWrap").querySelector("iframe");
+  playerIframe=$("playerWrap").querySelector("iframe");
+  const iframe=playerIframe;
   iframe.addEventListener("load",()=>{
     try{
       iframe.contentWindow.postMessage(JSON.stringify({event:"listening",id:"moje-filmy"}),"https://www.youtube.com");
+      iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"addEventListener",args:["onReady"]}),"https://www.youtube.com");
       iframe.contentWindow.postMessage(JSON.stringify({event:"command",func:"addEventListener",args:["onStateChange"]}),"https://www.youtube.com");
     }catch(e){}
   });
   updatePlayerInfo();
+}
+function sendPlayerCommand(func,args){
+  if(!playerIframe||!playerIframe.contentWindow) return false;
+  try{
+    playerIframe.contentWindow.postMessage(
+      JSON.stringify({event:"command",func:func,args:args||[]}),"https://www.youtube.com");
+    return true;
+  }catch(e){return false;}
+}
+/* Przejście do innego filmu z kolejki BEZ wymiany iframe: nowy iframe
+   z autoplay iOS blokuje (brak gestu), a odtwarzacz, który już grał
+   z dźwiękiem, sam zaczyna kolejny film po komendzie loadVideoById. */
+function goToQueue(index){
+  if(index<0||index>=queue.length) return;
+  if(!playerReady||!playerIframe){createPlayerIframe(index);return;}
+  queueIndex=index;
+  resetPlayerFlags();
+  clearPendingStart();
+  pendingFallbackUsed=false;
+  pendingStartAt=Date.now();
+  updatePlayerInfo();
+  if(!sendPlayerCommand("loadVideoById",[queue[queueIndex].videoId])){
+    createPlayerIframe(index);return;
+  }
+  const token=playerLoadToken;
+  pendingStartTimer=setTimeout(()=>{
+    pendingStartTimer=null;
+    /* Brak sygnału odtwarzania/buforowania w 3 s: jednorazowo wymieniamy
+       iframe (użytkownik kliknie trójkąt) — bez pętli. */
+    if(token!==playerLoadToken||pendingFallbackUsed) return;
+    if($("playerOverlay").classList.contains("hidden")) return;
+    pendingFallbackUsed=true;
+    createPlayerIframe(queueIndex);
+  },3000);
 }
 function updatePlayerInfo(){
   const v=queue[queueIndex]; if(!v) return;
@@ -733,12 +779,14 @@ function updatePlayerInfo(){
   $("playerMeta").textContent=meta;
   $("prevBtn").disabled=queueIndex===0;
   $("nextBtn").disabled=queueIndex>=queue.length-1;
-  $("playerWatchedBtn").textContent=v.watched?T.markUnwatched:T.markWatched;
   $("queueList").innerHTML=queue.map((q,i)=>
     '<button type="button" class="queueitem'+(i===queueIndex?" current":"")+'" data-qidx="'+i+'">'
     +(i===queueIndex?"▶ ":"")+(i+1)+". "+esc(q.title)+"</button>").join("");
 }
 function closePlayer(){
+  clearPendingStart();
+  playerIframe=null;
+  playerReady=false;
   $("playerWrap").innerHTML="";
   $("playerOverlay").classList.add("hidden");
   document.body.style.overflow="";
@@ -748,7 +796,7 @@ function handlePlayerEnded(){
   if(playerEndHandled) return;              /* podwójny komunikat końca = jedno przejście */
   if(Date.now()-playerLoadedAt<1200) return; /* spóźniony komunikat poprzedniego filmu */
   playerEndHandled=true;
-  if(queueIndex<queue.length-1) loadQueueAt(queueIndex+1);
+  if(queueIndex<queue.length-1) goToQueue(queueIndex+1);
   else toast(T.queueEnd);
 }
 window.addEventListener("message",e=>{
@@ -757,14 +805,22 @@ window.addEventListener("message",e=>{
   let d=e.data;
   try{ if(typeof d==="string") d=JSON.parse(d); }catch(err){ return; }
   if(!d||typeof d!=="object") return;
+  playerReady=true; /* odtwarzacz odpowiada — można wysyłać komendy */
   const info=(d.info&&typeof d.info==="object")?d.info:{};
-  /* Komunikat o innym filmie niż bieżący = spóźniony, ignorujemy. */
   const vid=info.videoData&&info.videoData.video_id;
   const cur=queue[queueIndex];
-  if(vid&&cur&&vid!==cur.videoId) return;
   let state=null;
   if(d.event==="onStateChange"&&typeof d.info==="number") state=d.info;
   if(typeof info.playerState==="number") state=info.playerState;
+  /* Sygnał startu nowego filmu kasuje zabezpieczenie wymiany iframe.
+     Komunikat bez video_id przyjmujemy dopiero po 600 ms od komendy,
+     żeby spóźniony sygnał poprzedniego filmu go nie skasował. */
+  if(pendingStartTimer&&(state===1||state===3)){
+    if(vid&&cur&&vid===cur.videoId) clearPendingStart();
+    else if(!vid&&Date.now()-pendingStartAt>600) clearPendingStart();
+  }
+  /* Komunikat o innym filmie niż bieżący = spóźniony, ignorujemy. */
+  if(vid&&cur&&vid!==cur.videoId) return;
   const ct=typeof info.currentTime==="number"?info.currentTime:null;
   const dur=typeof info.duration==="number"?info.duration:null;
   if(state===1||(ct!==null&&ct>1)) playerSawPlaying=true;
@@ -849,7 +905,7 @@ document.addEventListener("click",async e=>{
       else if(pact==="delete"){if(confirm(T.confirmDeletePlaylist(p.name))){await store.deletePlaylist(p.id);toast(T.deleted);}}
     }
     if(btn.dataset.qidx!==undefined&&btn.classList.contains("queueitem"))
-      loadQueueAt(parseInt(btn.dataset.qidx,10));
+      goToQueue(parseInt(btn.dataset.qidx,10));
   }catch(err){toast(String(err&&err.message||err),true);}
 });
 
@@ -968,7 +1024,7 @@ function applyTexts(){
   $("newPlaylistHeading").textContent=T.newPlaylist;$("newPlaylistLabel").textContent=T.playlistName;
   $("createPlaylistBtn").textContent=T.createPlaylist;
   $("prevBtn").textContent=T.prev;$("nextBtn").textContent=T.next;
-  $("closePlayerBtn").textContent=T.closeFilm;$("fullscreenBtn").textContent=T.fullscreen;
+  $("closePlayerBtn").textContent=T.closeFilm;
   $("playerHint").textContent=T.playerHint;$("queueHeading").textContent=T.queue;
   $("editHeading").textContent=T.editHeading;$("editTitleLabel").textContent=T.titleLabel;
   $("editTitleHint").textContent=T.editTitleHint;$("editCategoryLabel").textContent=T.categoryLabel;
@@ -1032,18 +1088,9 @@ function bindEvents(){
     if(!name){toast(T.needName,true);return;}
     try{await store.addPlaylist(name);$("newPlaylistInput").value="";setPanel("newPlaylistPanel",false);toast(T.playlistCreated);}
     catch(e){toast(String(e&&e.message||e),true);}};
-  $("prevBtn").onclick=()=>{if(queueIndex>0)loadQueueAt(queueIndex-1);};
-  $("nextBtn").onclick=()=>{if(queueIndex<queue.length-1)loadQueueAt(queueIndex+1);};
+  $("prevBtn").onclick=()=>{if(queueIndex>0)goToQueue(queueIndex-1);};
+  $("nextBtn").onclick=()=>{if(queueIndex<queue.length-1)goToQueue(queueIndex+1);};
   $("closePlayerBtn").onclick=closePlayer;
-  $("fullscreenBtn").onclick=()=>{
-    const el=$("playerOverlay");
-    if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
-    else if(el.requestFullscreen) el.requestFullscreen().catch(()=>{});
-  };
-  $("playerWatchedBtn").onclick=async()=>{
-    const v=queue[queueIndex];if(!v)return;
-    try{await store.updateVideo(v.id,{watched:!v.watched});
-      v.watched=!v.watched;updatePlayerInfo();}catch(e){toast(String(e&&e.message||e),true);}};
   $("editCancelBtn").onclick=()=>$("editModal").classList.add("hidden");
   $("editSaveBtn").onclick=async()=>{
     const v=videoById(editingVideoId);if(!v)return;
