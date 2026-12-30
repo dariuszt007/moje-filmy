@@ -77,7 +77,8 @@ header.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflo
 .shufflebtn.active,.loopbtn.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
 #activeFilterInfo{color:var(--accent-text);font-weight:700;font-size:calc(16px * var(--font-scale));margin:4px 2px 0;cursor:pointer}
 .card{display:flex;gap:11px;background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:9px;margin:9px 0}
-.card img.thumb{width:138px;height:78px;flex:none;object-fit:cover;border-radius:9px;display:block;background:var(--thumb-bg);cursor:pointer}
+.card img.thumb,.card .filethumb{width:138px;height:78px;flex:none;object-fit:cover;border-radius:9px;display:block;background:var(--thumb-bg);cursor:pointer}
+.card .filethumb{display:flex;align-items:center;justify-content:center;font-size:44px}
 .card .body{flex:1;min-width:0}
 .card .title{font-size:calc(19px * var(--font-scale));font-weight:800;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;word-break:break-word}
 .card .meta{color:var(--muted);font-size:calc(15px * var(--font-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
@@ -87,7 +88,7 @@ header.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflo
 .card .actions button{flex:1 1 0;min-width:0;min-height:44px;padding:5px 4px;font-size:calc(19px * var(--font-scale))}
 .card .actions .play{background:var(--red);border-color:var(--red);color:#fff;flex:.9 1 0;min-width:0}
 html[data-card-size="large"] .card{flex-direction:column}
-html[data-card-size="large"] .card img.thumb{width:100%;height:auto;aspect-ratio:16/9}
+html[data-card-size="large"] .card img.thumb,html[data-card-size="large"] .card .filethumb{width:100%;height:auto;aspect-ratio:16/9}
 html[data-card-size="large"] .card .title{font-size:calc(23px * var(--font-scale))}
 html[data-card-size="large"] .card .meta{font-size:calc(17px * var(--font-scale))}
 html[data-card-size="large"] .card .actions button{min-height:52px}
@@ -113,11 +114,15 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
 #toast.error{background:var(--toast-error-bg);border-color:var(--red)}
 /* Odtwarzacz */
 #playerOverlay{position:fixed;inset:0;background:var(--player-bg);color:var(--text);z-index:100;overflow-y:auto;padding:8px 10px calc(20px + env(safe-area-inset-bottom))}
-#playerWrap{width:100%;aspect-ratio:16/9;background:#000}
-#playerWrap iframe{width:100%;height:100%;border:0;display:block}
+#playerWrap{width:100%;aspect-ratio:16/9;background:#000;position:relative}
+#playerWrap iframe,#playerWrap video{width:100%;height:100%;border:0;display:block;background:#000}
+#fileErrorMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(0,0,0,.85);color:#fff;font-size:calc(20px * var(--font-scale));font-weight:700}
+#fileErrorMsg.hidden{display:none}
 #playerTitle{font-size:calc(23px * var(--font-scale));font-weight:800;margin:10px 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #playerMeta{color:var(--muted);font-size:calc(17px * var(--font-scale));margin-bottom:8px}
 .playerBtns{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;margin:8px 0}
+.playerBtns.has-pip{grid-template-columns:1fr 1fr 1fr 1.2fr}
+#pipBtn{font-size:calc(28px * var(--font-scale));min-height:58px}
 .playerBtns button{font-size:calc(19px * var(--font-scale));padding:13px 4px}
 #playerHint{font-size:calc(17px * var(--font-scale));color:var(--accent-text);font-weight:700;margin:8px 0}
 @media(orientation:landscape) and (max-height:560px){
@@ -125,11 +130,12 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
      bez natywnego fullscreen; przyciski jako zwarty pasek na dole. */
   #playerOverlay{padding:0;overflow:hidden}
   #playerWrap{position:absolute;inset:0;width:100vw;height:100dvh;aspect-ratio:auto}
-  #playerWrap iframe{width:100%;height:100%}
+  #playerWrap iframe,#playerWrap video{width:100%;height:100%}
   #playerInfo{position:absolute;left:0;right:0;bottom:0;background:var(--player-info-bg);color:var(--player-info-text);padding:5px calc(10px + env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));max-height:46dvh;overflow-y:auto}
   #playerTitle{font-size:calc(19px * var(--font-scale));margin:3px 0 0}
   #playerMeta{display:none}
   .playerBtns{grid-template-columns:repeat(3,1fr)}
+  .playerBtns.has-pip{grid-template-columns:repeat(4,1fr)}
   .playerBtns button{font-size:calc(16px * var(--font-scale));padding:8px 3px;min-height:46px}
   #playerHint,#queueBox{display:none}
 }
@@ -314,6 +320,7 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
     <div class="playerBtns">
       <button id="prevBtn" type="button"></button>
       <button id="nextBtn" type="button"></button>
+      <button id="pipBtn" class="hidden" type="button">🖼</button>
       <button id="closePlayerBtn" class="btn-yellow" type="button"></button>
     </div>
     <div id="queueBox">
@@ -974,6 +981,15 @@ Object.assign(STR.es,{theme:"Tema",themeDark:"🌙 Oscuro",themeLight:"☀️ Cl
 Object.assign(STR.de,{theme:"Design",themeDark:"🌙 Dunkel",themeLight:"☀️ Hell",themeAuto:"🔄 Automatisch",cardSize:"Größe der Videokarten",cardCompact:"Kompakt",cardLarge:"Groß"});
 Object.assign(STR.fr,{theme:"Thème",themeDark:"🌙 Sombre",themeLight:"☀️ Clair",themeAuto:"🔄 Automatique",cardSize:"Taille des cartes vidéo",cardCompact:"Compactes",cardLarge:"Grandes"});
 Object.assign(STR.pt,{theme:"Tema",themeDark:"🌙 Escuro",themeLight:"☀️ Claro",themeAuto:"🔄 Automático",cardSize:"Tamanho dos cartões",cardCompact:"Compactos",cardLarge:"Grandes"});
+
+/* Własne pliki wideo (Box / bezpośredni link) obok YouTube. */
+Object.assign(STR.pl,{urlLabel:"Link z YouTube albo do własnego pliku wideo (Box, .mp4)",urlPh:"Wklej link YouTube, Box albo .mp4…",previewBtn:"Pobierz tytuł / sprawdź link",badLink:"To nie wygląda na link z YouTube ani do pliku wideo (Box, .mp4, .webm, .mov).",needLink:"Najpierw wklej link.",emptyFilms:"Brak filmów. Wklej link z YouTube albo do własnego pliku powyżej i naciśnij „Dodaj film”.",filePreview:"Własny plik wideo ✔ — wpisz tytuł, jeśli chcesz inny.",ownFile:"📁 Własny plik",pip:"Obraz w obrazie (małe okienko)",pipFail:"Obraz w obrazie nie działa w tej przeglądarce.",fileError:"Nie udało się wczytać pliku. Sprawdź, czy link jest udostępniony publicznie (Box) i czy format działa w tej przeglądarce. Możesz przejść dalej przyciskiem ⏭.",filePlayerHint:"Własny plik: przyciskiem 🖼 włączysz małe okienko (obraz w obrazie) i możesz używać innych aplikacji. Następny film włączy się sam.",editTitleHintFile:"Pusty tytuł zostawia obecny tytuł."});
+Object.assign(STR.ja,{urlLabel:"YouTubeリンク、または自分の動画ファイル（Box、.mp4）",urlPh:"YouTube、Box、.mp4のリンクを貼る…",previewBtn:"タイトル取得／リンク確認",badLink:"YouTubeリンクでも動画ファイル（Box、.mp4、.webm、.mov）でもないようです。",needLink:"まずリンクを貼ってください。",emptyFilms:"動画がありません。YouTubeリンクか自分のファイルのリンクを貼って「動画を追加」を押してください。",filePreview:"自分の動画ファイル ✔ — 必要ならタイトルを入力してください。",ownFile:"📁 自分のファイル",pip:"ピクチャ・イン・ピクチャ（小窓）",pipFail:"このブラウザではピクチャ・イン・ピクチャが使えません。",fileError:"ファイルを読み込めませんでした。リンクが公開共有されているか（Box）、形式がこのブラウザで再生できるか確認してください。⏭で次へ進めます。",filePlayerHint:"自分のファイル：🖼ボタンで小窓（ピクチャ・イン・ピクチャ）にでき、他のアプリも使えます。次の動画は自動で始まります。",editTitleHintFile:"タイトルを空にすると現在のタイトルが残ります。"});
+Object.assign(STR.en,{urlLabel:"YouTube link or your own video file (Box, .mp4)",urlPh:"Paste a YouTube, Box or .mp4 link…",previewBtn:"Get title / check link",badLink:"This does not look like a YouTube link or a video file (Box, .mp4, .webm, .mov).",needLink:"Paste a link first.",emptyFilms:"No videos yet. Paste a YouTube link or a link to your own file above and press “Add video”.",filePreview:"Your own video file ✔ — type a title if you want a different one.",ownFile:"📁 Own file",pip:"Picture in picture (small window)",pipFail:"Picture in picture does not work in this browser.",fileError:"Could not load the file. Check that the link is shared publicly (Box) and the format plays in this browser. You can skip ahead with ⏭.",filePlayerHint:"Own file: use the 🖼 button for a small picture-in-picture window and use other apps. The next video starts by itself.",editTitleHintFile:"An empty title keeps the current title."});
+Object.assign(STR.es,{urlLabel:"Enlace de YouTube o de tu propio vídeo (Box, .mp4)",urlPh:"Pega un enlace de YouTube, Box o .mp4…",previewBtn:"Obtener título / comprobar enlace",badLink:"Esto no parece un enlace de YouTube ni un archivo de vídeo (Box, .mp4, .webm, .mov).",needLink:"Primero pega un enlace.",emptyFilms:"Aún no hay vídeos. Pega un enlace de YouTube o de tu propio archivo y pulsa «Añadir vídeo».",filePreview:"Tu propio archivo de vídeo ✔ — escribe un título si quieres otro.",ownFile:"📁 Archivo propio",pip:"Imagen en imagen (ventana pequeña)",pipFail:"La imagen en imagen no funciona en este navegador.",fileError:"No se pudo cargar el archivo. Comprueba que el enlace sea público (Box) y que el formato se reproduzca en este navegador. Puedes saltar con ⏭.",filePlayerHint:"Archivo propio: con el botón 🖼 activas la ventana pequeña y puedes usar otras aplicaciones. El siguiente vídeo empieza solo.",editTitleHintFile:"Un título vacío conserva el título actual."});
+Object.assign(STR.de,{urlLabel:"YouTube-Link oder eigene Videodatei (Box, .mp4)",urlPh:"YouTube-, Box- oder .mp4-Link einfügen…",previewBtn:"Titel holen / Link prüfen",badLink:"Das sieht nicht nach einem YouTube-Link oder einer Videodatei aus (Box, .mp4, .webm, .mov).",needLink:"Füge zuerst einen Link ein.",emptyFilms:"Noch keine Videos. Füge oben einen YouTube-Link oder einen Link zu deiner eigenen Datei ein und drücke „Video hinzufügen“.",filePreview:"Eigene Videodatei ✔ — gib einen Titel ein, wenn du einen anderen möchtest.",ownFile:"📁 Eigene Datei",pip:"Bild-in-Bild (kleines Fenster)",pipFail:"Bild-in-Bild funktioniert in diesem Browser nicht.",fileError:"Die Datei konnte nicht geladen werden. Prüfe, ob der Link öffentlich geteilt ist (Box) und das Format in diesem Browser läuft. Mit ⏭ geht es weiter.",filePlayerHint:"Eigene Datei: Mit der 🖼-Taste öffnest du ein kleines Bild-in-Bild-Fenster und kannst andere Apps nutzen. Das nächste Video startet von selbst.",editTitleHintFile:"Ein leerer Titel behält den aktuellen Titel."});
+Object.assign(STR.fr,{urlLabel:"Lien YouTube ou votre propre vidéo (Box, .mp4)",urlPh:"Collez un lien YouTube, Box ou .mp4…",previewBtn:"Obtenir le titre / vérifier le lien",badLink:"Cela ne ressemble ni à un lien YouTube ni à un fichier vidéo (Box, .mp4, .webm, .mov).",needLink:"Collez d’abord un lien.",emptyFilms:"Aucune vidéo. Collez un lien YouTube ou vers votre propre fichier ci-dessus et appuyez sur « Ajouter une vidéo ».",filePreview:"Votre propre fichier vidéo ✔ — saisissez un titre si vous en voulez un autre.",ownFile:"📁 Fichier personnel",pip:"Image dans l’image (petite fenêtre)",pipFail:"L’image dans l’image ne fonctionne pas dans ce navigateur.",fileError:"Impossible de charger le fichier. Vérifiez que le lien est partagé publiquement (Box) et que le format se lit dans ce navigateur. Vous pouvez passer au suivant avec ⏭.",filePlayerHint:"Fichier personnel : le bouton 🖼 ouvre une petite fenêtre et vous pouvez utiliser d’autres applications. La vidéo suivante démarre toute seule.",editTitleHintFile:"Un titre vide conserve le titre actuel."});
+Object.assign(STR.pt,{urlLabel:"Link do YouTube ou do seu próprio vídeo (Box, .mp4)",urlPh:"Cole um link do YouTube, Box ou .mp4…",previewBtn:"Obter título / verificar link",badLink:"Isso não parece um link do YouTube nem um arquivo de vídeo (Box, .mp4, .webm, .mov).",needLink:"Cole um link primeiro.",emptyFilms:"Ainda não há vídeos. Cole um link do YouTube ou do seu próprio arquivo acima e toque em “Adicionar vídeo”.",filePreview:"Seu próprio arquivo de vídeo ✔ — digite um título se quiser outro.",ownFile:"📁 Arquivo próprio",pip:"Imagem dentro da imagem (janela pequena)",pipFail:"A imagem dentro da imagem não funciona neste navegador.",fileError:"Não foi possível carregar o arquivo. Verifique se o link está compartilhado publicamente (Box) e se o formato toca neste navegador. Você pode avançar com ⏭.",filePlayerHint:"Arquivo próprio: com o botão 🖼 você abre a janelinha e pode usar outros aplicativos. O próximo vídeo começa sozinho.",editTitleHintFile:"Um título vazio mantém o título atual."});
 const T = STR[LANG];
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1218,6 +1234,63 @@ function parseVideoId(url){
   if(/^[A-Za-z0-9_-]{11}$/.test(url)) return url;
   return null;
 }
+
+/* ---------- Własne pliki wideo (Box / bezpośredni link) ----------
+   Plik nie jest wgrywany na stronę — zapisujemy tylko link.
+   Link udostępniania Box zamieniamy na adres strumienia
+   https://app.box.com/shared/static/{token}.mp4 (działa, gdy
+   udostępnianie jest publiczne). Identyfikator filmu własnego
+   to "file-" + hash adresu strumienia: ten sam link = ten sam
+   film (deduplikacja, playlisty, ❤️ wirtualnych jak przy YT). */
+function isFileVideo(v){return !!v&&v.type==="file";}
+function fileVideoId(streamUrl){
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  const str=String(streamUrl||"");
+  for(let i=0;i<str.length;i++){
+    const ch=str.charCodeAt(i);
+    h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);
+  }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return "file-"+(h2>>>0).toString(36)+(h1>>>0).toString(36);
+}
+function fileTitleGuess(pathname){
+  try{
+    const name=decodeURIComponent(String(pathname||"").split("/").pop()||"")
+      .replace(/\.(mp4|webm|mov|m4v)$/i,"").replace(/[_-]+/g," ").trim();
+    return name;
+  }catch(e){return "";}
+}
+/* Zwraca {type:"file",videoId,url,sourceUrl,title,author:""} albo null. */
+function parseFileLink(url){
+  if(!url) return null;
+  const text=String(url).trim();
+  let u=null;
+  try{u=new URL(text);}catch(e){return null;}
+  if(u.protocol!=="http:"&&u.protocol!=="https:") return null;
+  const host=u.hostname.toLowerCase();
+  /* Box: app.box.com/s/{token}, box.com/s/{token}, firmowe
+     subdomeny *.box.com/s/{token}. */
+  if(host==="box.com"||host.endsWith(".box.com")){
+    const m=u.pathname.match(/^\/s\/([A-Za-z0-9_-]+)/);
+    if(m){
+      const stream="https://app.box.com/shared/static/"+m[1]+".mp4";
+      return {type:"file",videoId:fileVideoId(stream),url:stream,
+        sourceUrl:text,title:"",author:""};
+    }
+  }
+  if(/\.(mp4|webm|mov|m4v)$/i.test(u.pathname)){
+    return {type:"file",videoId:fileVideoId(text),url:text,
+      sourceUrl:text,title:fileTitleGuess(u.pathname),author:""};
+  }
+  return null;
+}
+function parseAnyLink(url){
+  const file=parseFileLink(url);
+  if(file) return file;
+  const videoId=parseVideoId(url);
+  return videoId?{videoId}:null;
+}
 async function fetchPreview(url){
   const videoId=parseVideoId(url);
   if(!videoId) return null;
@@ -1232,6 +1305,15 @@ async function fetchPreview(url){
 async function doPreview(){
   const url=$("urlInput").value.trim();
   if(!url){toast(T.needLink,true);return null;}
+  const file=parseFileLink(url);
+  if(file){
+    previewData=file;
+    if(file.title&&(!$("titleInput").value.trim()||$("titleInput").dataset.auto==="1")){
+      $("titleInput").value=file.title;$("titleInput").dataset.auto="1";}
+    $("previewInfo").textContent=T.filePreview
+      +(videos.some(v=>v.videoId===file.videoId)?" · "+T.already:"");
+    return file;
+  }
   if(!parseVideoId(url)){toast(T.badLink,true);return null;}
   $("previewBtn").disabled=true;
   const p=await fetchPreview(url);
@@ -1274,7 +1356,10 @@ function virtualVideos(){
       let v=byId.get(it.videoId);
       if(!v){
         v={id:"shared:"+it.videoId,videoId:it.videoId,
-          url:"https://www.youtube.com/watch?v="+it.videoId,
+          type:it.type==="file"?"file":undefined,
+          url:it.type==="file"&&it.url?it.url
+            :"https://www.youtube.com/watch?v="+it.videoId,
+          sourceUrl:it.sourceUrl||"",
           title:it.title,author:it.author||"",category:"",
           createdAt:0,shared:true,sharedPlaylists:[]};
         byId.set(it.videoId,v);
@@ -1381,10 +1466,12 @@ function renderFilms(){
        Wirtualny: badge'e wszystkich cudzych playlist, w których jest. */
     const pls=v.shared?v.sharedPlaylists
       :accessiblePlaylists().filter(p=>p.items.some(i=>i.videoId===v.videoId)).slice(0,1);
-    const meta=[v.author,v.category].filter(Boolean).join(" · ");
+    const meta=[isFileVideo(v)?T.ownFile:v.author,v.category].filter(Boolean).join(" · ");
     return '<article class="card">'
-    +'<img class="thumb" alt="" loading="lazy" data-act="play" data-id="'+esc(v.id)
-      +'" src="https://i.ytimg.com/vi/'+esc(v.videoId)+'/hqdefault.jpg">'
+    +(isFileVideo(v)
+      ?'<div class="filethumb" data-act="play" data-id="'+esc(v.id)+'" aria-hidden="true">🎬</div>'
+      :'<img class="thumb" alt="" loading="lazy" data-act="play" data-id="'+esc(v.id)
+        +'" src="https://i.ytimg.com/vi/'+esc(v.videoId)+'/hqdefault.jpg">')
     +'<div class="body">'
     +'<div class="title" data-act="play" data-id="'+esc(v.id)+'">'+esc(v.title)+"</div>"
     +(meta?'<div class="meta">'+esc(meta)+"</div>":"")
@@ -1406,8 +1493,15 @@ function renderFilms(){
 /* ---------- Playlisty: jedna lista 🔒/👥 ---------- */
 function normalizePlaylistItem(it){
   if(!it||!it.videoId) return null;
-  return {videoId:String(it.videoId),title:String(it.title||it.videoId),
+  const item={videoId:String(it.videoId),title:String(it.title||it.videoId),
     author:String(it.author||"")};
+  /* Własny plik: pozycja playlisty niesie typ i adres strumienia,
+     żeby współedytorzy mogli go odtworzyć bez kopii w bibliotece. */
+  if(it.type==="file"&&it.url){
+    item.type="file";item.url=String(it.url);
+    if(it.sourceUrl) item.sourceUrl=String(it.sourceUrl);
+  }
+  return item;
 }
 function normalizePlaylist(p){
   return Object.assign({},p,{
@@ -1415,7 +1509,12 @@ function normalizePlaylist(p){
     items:(Array.isArray(p.items)?p.items:[]).map(normalizePlaylistItem).filter(Boolean)});
 }
 function playlistItemFromVideo(v){
-  return {videoId:v.videoId,title:v.title||v.videoId,author:v.author||""};
+  const item={videoId:v.videoId,title:v.title||v.videoId,author:v.author||""};
+  if(isFileVideo(v)&&v.url){
+    item.type="file";item.url=v.url;
+    if(v.sourceUrl) item.sourceUrl=v.sourceUrl;
+  }
+  return item;
 }
 function movePlaylistItem(items,idx,dir){
   const it=items.slice(), j=idx+dir;
@@ -1970,7 +2069,7 @@ function showTab(name){
    filmami i gubił pełny ekran na iOS. */
 let queue=[], queueIndex=0;
 let playerLoadToken=0, playerLoadedAt=0, playerSawPlaying=false, playerEndHandled=false;
-let playerReady=false, playerIframe=null;
+let playerReady=false, playerIframe=null, playerVideoEl=null;
 let pendingStartTimer=null, pendingStartAt=0, pendingFallbackUsed=false;
 /* Stan wewnętrznej playlisty odtwarzacza. */
 let playlistSent=false, playlistMode=false, playlistFailed=false;
@@ -2032,6 +2131,8 @@ function clearAdvanceWatchdog(){
    Sandbox bez allow-popups/allow-top-navigation blokuje otwieranie
    youtube.com po kliknięciu tytułu/logo wewnątrz odtwarzacza. */
 function createPlayerIframe(index){
+  if(isFileVideo(queue[index])){createFilePlayer(index);return;}
+  playerVideoEl=null;
   queueIndex=index;
   resetPlayerFlags();
   clearPendingStart();
@@ -2056,6 +2157,76 @@ function createPlayerIframe(index){
   });
   updatePlayerInfo();
 }
+
+/* Własny plik: natywny <video> w tym samym overlayu. Działa
+   obraz w obrazie (iPhone), więc film gra dalej przy innych
+   aplikacjach. Koniec pliku = następny z kolejki jak przy YT. */
+function pipSupported(video){
+  if(!video) return false;
+  if(document.pictureInPictureEnabled&&typeof video.requestPictureInPicture==="function")
+    return true;
+  return typeof video.webkitSupportsPresentationMode==="function"
+    &&video.webkitSupportsPresentationMode("picture-in-picture")
+    &&typeof video.webkitSetPresentationMode==="function";
+}
+async function togglePip(){
+  const video=playerVideoEl;
+  if(!video) return;
+  try{
+    if(document.pictureInPictureElement===video){
+      await document.exitPictureInPicture();return;
+    }
+    if(typeof video.requestPictureInPicture==="function"
+      &&document.pictureInPictureEnabled){
+      await video.requestPictureInPicture();return;
+    }
+    if(typeof video.webkitSetPresentationMode==="function"){
+      video.webkitSetPresentationMode(
+        video.webkitPresentationMode==="picture-in-picture"?"inline":"picture-in-picture");
+      return;
+    }
+    toast(T.pipFail,true);
+  }catch(e){toast(T.pipFail,true);}
+}
+function createFilePlayer(index){
+  queueIndex=index;
+  resetPlayerFlags();
+  clearPendingStart();
+  clearPlaylistWatchdog();
+  clearAdvanceWatchdog();
+  playerReady=false;
+  playlistSent=false;
+  playlistMode=false;
+  playerIframe=null;
+  const v=queue[queueIndex];
+  $("playerWrap").innerHTML='<video controls playsinline preload="auto" src="'
+    +esc(v.url)+'"></video>'
+    +'<div id="fileErrorMsg" class="hidden"></div>';
+  playerVideoEl=$("playerWrap").querySelector("video");
+  const video=playerVideoEl;
+  video.addEventListener("ended",()=>{
+    if(playerVideoEl!==video) return;
+    if(queueIndex>=queue.length-1){
+      if(loopOn){startLoopRound();return;}
+      toast(T.queueEnd);return;
+    }
+    goToQueue(queueIndex+1);
+  });
+  video.addEventListener("error",()=>{
+    if(playerVideoEl!==video) return;
+    const box=$("fileErrorMsg");
+    if(box){box.textContent=T.fileError;box.classList.remove("hidden");}
+  },true);
+  video.addEventListener("playing",()=>{
+    playerSawPlaying=true;
+    const box=$("fileErrorMsg");
+    if(box) box.classList.add("hidden");
+  });
+  updatePlayerInfo();
+  const playPromise=video.play();
+  if(playPromise&&typeof playPromise.catch==="function")
+    playPromise.catch(()=>{/* autoplay zablokowane: użytkownik kliknie ▶ */});
+}
 function sendPlayerCommand(func,args){
   if(!playerIframe||!playerIframe.contentWindow) return false;
   try{
@@ -2070,6 +2241,10 @@ function sendPlayerCommand(func,args){
    może się przez to przeładować na samym początku — akceptowalne. */
 function startInternalPlaylist(){
   if(playlistSent||playlistFailed||queue.length<2) return;
+  /* Kolejka mieszana z plikami: wewnętrzna playlista YT nie może
+     dostać ID plików — przejścia robi strona (loadVideoById /
+     natywny <video>), koniec filmu wykrywamy jak w fallbacku. */
+  if(queue.some(isFileVideo)){playlistFailed=true;return;}
   playlistSent=true;
   const ids=queue.map(v=>v.videoId);
   if(!sendPlayerCommand("loadPlaylist",[ids,queueIndex,0])){
@@ -2098,6 +2273,7 @@ function startInternalPlaylist(){
 function goToQueue(index){
   if(index<0||index>=queue.length) return;
   markWatched(queue[index].videoId);
+  if(isFileVideo(queue[index])||playerVideoEl){createPlayerIframe(index);return;}
   if(!playerReady||!playerIframe){createPlayerIframe(index);return;}
   clearAdvanceWatchdog();
   if(playlistMode){
@@ -2153,6 +2329,10 @@ function updatePlayerInfo(){
   $("playerMeta").textContent=meta;
   $("prevBtn").disabled=queueIndex===0&&!loopOn;
   $("nextBtn").disabled=queueIndex>=queue.length-1&&!loopOn;
+  const showPip=isFileVideo(v)&&pipSupported(playerVideoEl);
+  $("pipBtn").classList.toggle("hidden",!showPip);
+  document.querySelector(".playerBtns").classList.toggle("has-pip",showPip);
+  $("playerHint").textContent=isFileVideo(v)?T.filePlayerHint:T.playerHint;
   $("queueList").innerHTML=queue.map((q,i)=>
     '<button type="button" class="queueitem'+(i===queueIndex?" current":"")+'" data-qidx="'+i+'">'
     +(i===queueIndex?"▶ ":"")+(i+1)+". "+esc(q.title)+"</button>").join("");
@@ -2161,8 +2341,12 @@ function closePlayer(){
   clearPendingStart();
   clearPlaylistWatchdog();
   clearAdvanceWatchdog();
+  if(playerVideoEl){try{playerVideoEl.pause();}catch(e){}}
+  playerVideoEl=null;
   playerIframe=null;
   playerReady=false;
+  if(document.pictureInPictureElement&&document.exitPictureInPicture)
+    document.exitPictureInPicture().catch(()=>{});
   playlistSent=false;
   playlistMode=false;
   expectedLoopVideoId=null;expectedLoopUntil=0;
@@ -2178,6 +2362,12 @@ function closePlayer(){
    nie potwierdził startu w 3 s, fallback loadVideoById. */
 function startLoopRound(){
   if(queue.length===0) return;
+  if(queue.some(isFileVideo)){
+    if(shuffleOn&&queue.length>1) queue=shuffledCopy(queue);
+    markWatched(queue[0].videoId);
+    createPlayerIframe(0);
+    return;
+  }
   if(!(shuffleOn&&queue.length>1)){goToQueue(0);return;}
   queue=shuffledCopy(queue);
   queueIndex=0;
@@ -2495,13 +2685,17 @@ async function importPlaylistFromForm(){
 function buildBackup(){
   return {
     app:"moje-filmy",version:1,exportedAt:new Date().toISOString(),
-    videos:videos.map(v=>({videoId:v.videoId,title:v.title||"",
-      author:v.author||"",category:v.category||"",
-      favorite:!!v.favorite,createdAt:v.createdAt||null,
-      lastWatchedAt:v.lastWatchedAt||null})),
+    videos:videos.map(v=>{
+      const out={videoId:v.videoId,title:v.title||"",
+        author:v.author||"",category:v.category||"",
+        favorite:!!v.favorite,createdAt:v.createdAt||null,
+        lastWatchedAt:v.lastWatchedAt||null};
+      if(isFileVideo(v)){out.type="file";out.url=v.url||"";
+        out.sourceUrl=v.sourceUrl||"";}
+      return out;}),
     playlists:unifiedPlaylists().map(p=>({name:p.name,
       shared:isShared(p),ownerEmail:p.ownerEmail||"",
-      items:p.items.map(i=>({videoId:i.videoId,title:i.title,author:i.author||""}))}))
+      items:p.items.map(i=>normalizePlaylistItem(i)).filter(Boolean)}))
   };
 }
 function downloadBackup(){
@@ -2536,12 +2730,20 @@ async function importBackupData(data){
     const v=list[i];
     if(!v||!/^[A-Za-z0-9_-]{6,}$/.test(String(v.videoId||""))){skipped++;continue;}
     if(known.has(v.videoId)){skipped++;continue;}
-    const doc={videoId:v.videoId,
-      url:"https://www.youtube.com/watch?v="+v.videoId,
-      title:String(v.title||v.videoId),youtubeTitle:String(v.title||v.videoId),
-      author:String(v.author||""),category:String(v.category||""),
-      favorite:!!v.favorite,
-      createdAt:typeof v.createdAt==="number"?v.createdAt:base+i};
+    const isFile=v.type==="file"&&/^https?:\/\//.test(String(v.url||""));
+    const doc=isFile
+      ?{videoId:v.videoId,type:"file",url:String(v.url),
+        sourceUrl:String(v.sourceUrl||v.url),
+        title:String(v.title||v.videoId),
+        author:String(v.author||""),category:String(v.category||""),
+        favorite:!!v.favorite,
+        createdAt:typeof v.createdAt==="number"?v.createdAt:base+i}
+      :{videoId:v.videoId,
+        url:"https://www.youtube.com/watch?v="+v.videoId,
+        title:String(v.title||v.videoId),youtubeTitle:String(v.title||v.videoId),
+        author:String(v.author||""),category:String(v.category||""),
+        favorite:!!v.favorite,
+        createdAt:typeof v.createdAt==="number"?v.createdAt:base+i};
     if(typeof v.lastWatchedAt==="number") doc.lastWatchedAt=v.lastWatchedAt;
     await store.addVideo(doc);
     known.add(v.videoId);
@@ -2625,6 +2827,16 @@ function singlePlaylistChanges(video,selectedId,title){
   return accessiblePlaylists().map(pl=>{
     const has=pl.items.some(i=>i.videoId===video.videoId);
     const want=!!selectedId&&pl.id===selectedId;
+    if(has&&want){
+      /* Ten sam film w tej samej playliście: odśwież tytuł pozycji
+         po edycji filmu, inaczej playlista pokazuje stary. */
+      const cur=pl.items.find(i=>i.videoId===video.videoId);
+      const fresh=playlistItemFromVideo(Object.assign({},video,
+        title?{title}:{}));
+      if(cur.title===fresh.title) return null;
+      return {id:pl.id,items:pl.items.map(i=>
+        i.videoId===video.videoId?fresh:i)};
+    }
     if(has===want) return null;
     const items=want
       ? pl.items.filter(i=>i.videoId!==video.videoId)
@@ -2641,7 +2853,8 @@ async function addVideoFromForm(){
   const url=$("urlInput").value.trim();
   if(!url){toast(T.needLink,true);return;}
   let p=previewData;
-  if(!p||p.videoId!==parseVideoId(url)) p=await doPreview();
+  const any=parseAnyLink(url);
+  if(!p||!any||p.videoId!==any.videoId) p=await doPreview();
   if(!p) return;
   /* Wybraną playlistę czytamy przed zapisem filmu (re-render po
      zapisie mógłby zresetować select). */
@@ -2661,10 +2874,14 @@ async function addVideoFromForm(){
     }else toast(T.already,true);
     return;
   }
-  const title=$("titleInput").value.trim()||p.title;
-  const v={videoId:p.videoId,url:"https://www.youtube.com/watch?v="+p.videoId,
-    title,youtubeTitle:p.title,author:p.author||"",
-    category:$("categoryInput").value.trim(),createdAt:Date.now()};
+  const title=$("titleInput").value.trim()||p.title||T.ownFile;
+  const v=p.type==="file"
+    ?{videoId:p.videoId,type:"file",url:p.url,sourceUrl:p.sourceUrl,
+      title,author:"",category:$("categoryInput").value.trim(),
+      createdAt:Date.now()}
+    :{videoId:p.videoId,url:"https://www.youtube.com/watch?v="+p.videoId,
+      title,youtubeTitle:p.title,author:p.author||"",
+      category:$("categoryInput").value.trim(),createdAt:Date.now()};
   $("addBtn").disabled=true;
   try{
     const saved=await store.addVideo(v);
@@ -2679,6 +2896,7 @@ async function addVideoFromForm(){
 }
 function openEdit(v){
   editingVideoId=v.id;
+  $("editTitleHint").textContent=isFileVideo(v)?T.editTitleHintFile:T.editTitleHint;
   $("editTitle").value=v.title||"";
   $("editCategory").value=v.category||"";
   /* Playlista: rozwijana lista pokazuje bieżącą playlistę
@@ -2720,10 +2938,14 @@ document.addEventListener("click",async e=>{
         /* Wirtualny film do własnej biblioteki: tytuł/autor z pozycji
            playlisty, ❤️ i czas oglądania przechodzą na własny film,
            film zostaje też na wspólnej playliście. */
-        const doc={videoId:v.videoId,
-          url:"https://www.youtube.com/watch?v="+v.videoId,
-          title:v.title,youtubeTitle:v.title,author:v.author||"",
-          category:"",createdAt:Date.now()};
+        const doc=isFileVideo(v)
+          ?{videoId:v.videoId,type:"file",url:v.url,
+            sourceUrl:v.sourceUrl||v.url,title:v.title,
+            author:v.author||"",category:"",createdAt:Date.now()}
+          :{videoId:v.videoId,
+            url:"https://www.youtube.com/watch?v="+v.videoId,
+            title:v.title,youtubeTitle:v.title,author:v.author||"",
+            category:"",createdAt:Date.now()};
         if(favoriteShared[v.videoId]) doc.favorite=true;
         if(watchedShared[v.videoId]) doc.lastWatchedAt=watchedShared[v.videoId];
         await store.addVideo(doc);
@@ -3009,6 +3231,7 @@ function applyTexts(){
   $("nextBtn").textContent="⏭";$("nextBtn").setAttribute("aria-label",T.next);$("nextBtn").title=T.next;
   $("closePlayerBtn").textContent="✕";$("closePlayerBtn").setAttribute("aria-label",T.closeFilm);$("closePlayerBtn").title=T.closeFilm;
   $("playerHint").textContent=T.playerHint;$("queueHeading").textContent=T.queue;
+  $("pipBtn").setAttribute("aria-label",T.pip);$("pipBtn").title=T.pip;
   $("editHeading").textContent=T.editHeading;$("editTitleLabel").textContent=T.titleLabel;
   $("editTitleHint").textContent=T.editTitleHint;$("editCategoryLabel").textContent=T.categoryLabel;
   $("editSaveBtn").textContent=T.save;$("editCancelBtn").textContent=T.cancel;
@@ -3089,7 +3312,7 @@ function bindEvents(){
   let previewTimer=null;
   $("urlInput").addEventListener("input",()=>{
     previewData=null;clearTimeout(previewTimer);
-    if(parseVideoId($("urlInput").value)) previewTimer=setTimeout(doPreview,600);
+    if(parseAnyLink($("urlInput").value)) previewTimer=setTimeout(doPreview,600);
   });
   $("titleInput").addEventListener("input",()=>{$("titleInput").dataset.auto="";});
   $("addBtn").onclick=addVideoFromForm;
@@ -3112,6 +3335,7 @@ function bindEvents(){
     if(queueIndex<queue.length-1)goToQueue(queueIndex+1);
     else if(loopOn)startLoopRound();};
   $("closePlayerBtn").onclick=closePlayer;
+  $("pipBtn").onclick=togglePip;
   $("editCancelBtn").onclick=()=>$("editModal").classList.add("hidden");
   $("editSaveBtn").onclick=async()=>{
     const v=videoById(editingVideoId);if(!v)return;
@@ -3203,7 +3427,10 @@ window.__mojeFilmyLogic={STR,LANG,normalizePlaylist,normalizePlaylistItem,playli
   avatarHtml,profileDisplayName,validAvatarDataUrl,resizeAvatarFile,READY_AVATARS,
   openProfileModal,saveProfile,renderHeaderProfile,validFontScale,applyFontScale,saveFontScale,
   validTheme,effectiveTheme,applyTheme,saveTheme,validCardSize,applyCardSize,saveCardSize,
-  setShuffle,setLoop,savePlaybackDefaults,applyPlaybackDefaults,accountSettings};
+  setShuffle,setLoop,savePlaybackDefaults,applyPlaybackDefaults,accountSettings,
+  parseFileLink,parseAnyLink,fileVideoId,isFileVideo,openPlayer,goToQueue,
+  closePlayer,togglePip,pipSupported,addVideoFromForm,doPreview,
+  getQueue:()=>({queue,queueIndex,playerVideoEl})};
 applyTexts();
 bindEvents();
 showTab("films");
