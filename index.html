@@ -112,9 +112,6 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .memberpick{margin:6px 0}
 .memberpick label{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:11px;padding:10px 12px;margin:7px 0;font-size:17px;word-break:break-all}
 .memberpick input[type=checkbox]{width:30px;height:30px;min-height:30px;flex:none;accent-color:var(--yellow)}
-.editpllist{max-height:240px;overflow-y:auto;margin:6px 0}
-.editpllist label{display:flex;align-items:center;gap:12px;background:var(--panel2);border-radius:11px;padding:13px 12px;margin:7px 0;font-size:19px;font-weight:700;word-break:break-word;cursor:pointer}
-.editpllist input[type=checkbox]{width:32px;height:32px;min-height:32px;flex:none;accent-color:var(--yellow)}
 .plhead{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;padding:2px 0;min-height:48px}
 .plhead .plname{flex:1;min-width:0;font-size:21px;font-weight:800;word-break:break-word}
 .plhead .plcount{flex:none;color:var(--muted);font-size:16px;font-weight:700}
@@ -275,8 +272,8 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     <input id="editCategory" type="text" list="categoryList" autocomplete="off">
     <label for="editFolder" id="editFolderLabel"></label>
     <select id="editFolder"></select>
-    <label id="editPlaylistLabel"></label>
-    <div id="editPlaylistList" class="editpllist"></div>
+    <label for="editPlaylist" id="editPlaylistLabel"></label>
+    <select id="editPlaylist"></select>
     <button id="editSaveBtn" class="big btn-yellow" type="button"></button>
     <button id="editCancelBtn" class="big" type="button"></button>
   </div>
@@ -327,7 +324,7 @@ pending2:"Administrator musi zatwierdzić Twój dostęp. Gdy to zrobi, bibliotek
 rejected:"Administrator nie zatwierdził tego konta.",testBanner:"TRYB TESTOWY bez logowania — filmy zapisują się tylko na tym urządzeniu. Po podłączeniu Firebase zalogujesz się kontem Google i biblioteka będzie ta sama na każdym urządzeniu.",
 tabFilms:"Filmy",tabFolders:"Foldery",tabPlaylists:"Playlisty",addHeading:"Dodaj film",
 urlLabel:"Link z YouTube",urlPh:"Wklej link, np. https://youtu.be/…",previewBtn:"Pobierz tytuł z YouTube",
-titleLabel:"Tytuł (możesz zmienić)",categoryLabel:"Kategoria",folderLabel:"Folder",playlistLabel:"Dodaj też do playlisty",
+titleLabel:"Tytuł (możesz zmienić)",categoryLabel:"Kategoria",folderLabel:"Folder",playlistLabel:"Playlista",
 addBtn:"➕ Dodaj film",filterHeading:"Szukaj i sortuj",searchLabel:"Szukaj po tytule",
 sortLabel:"Sortuj według",dirLabel:"Kolejność",sortDate:"Data dodania",sortTitle:"Tytuł",sortAuthor:"Autor",
 sortCategory:"Kategoria",sortFolder:"Folder",filterCategory:"Kategoria",filterAuthor:"Autor",filterFolder:"Folder",
@@ -337,8 +334,7 @@ showing:(a,b)=>"Pokazuję "+a+" z "+b+" filmów.",playList:(n)=>"▶ Odtwórz t�
 emptyFilms:"Brak filmów. Wklej link z YouTube powyżej i naciśnij „Dodaj film”.",
 emptyFiltered:"Żaden film nie pasuje do filtrów.",play:"▶ Odtwórz tutaj — pełny ekran",edit:"✏️ Edytuj",
 
-deleteFilm:"🗑 Usuń film",channel:"Kanał",addToPlaylist:"Dodaj do playlisty",filmPlaylists:"Playlisty filmu",choosePlaylist:"— wybierz playlistę —",
-inPlaylist:"Playlista",removeFromPlaylist:"Usuń z playlisty",
+deleteFilm:"🗑 Usuń film",channel:"Kanał",removeFromPlaylist:"Usuń z playlisty",
 newFolder:"Nowy folder",folderName:"Nazwa folderu",createFolder:"➕ Utwórz folder",
 newPlaylist:"Nowa playlista",playlistName:"Nazwa playlisty",createPlaylist:"➕ Utwórz playlistę",
 filmsCount:(n)=>n===1?"1 film":n+" filmów",openFolder:"Otwórz folder",playFolder:"▶ Odtwórz folder",
@@ -367,7 +363,7 @@ pending2:"管理者が承認すると、ライブラリが自動で開きます�
 rejected:"管理者はこのアカウントを承認しませんでした。",testBanner:"ログインなしのテストモード — 動画はこの端末にだけ保存されます。Firebase接続後はGoogleログインで、どの端末でも同じライブラリになります。",
 tabFilms:"動画",tabFolders:"フォルダ",tabPlaylists:"プレイリスト",addHeading:"動画を追加",
 urlLabel:"YouTubeリンク",urlPh:"リンクを貼る（例 https://youtu.be/…）",previewBtn:"YouTubeからタイトル取得",
-titleLabel:"タイトル（変更できます）",categoryLabel:"カテゴリ",folderLabel:"フォルダ",playlistLabel:"プレイリストにも追加",
+titleLabel:"タイトル（変更できます）",categoryLabel:"カテゴリ",folderLabel:"フォルダ",playlistLabel:"プレイリスト",
 addBtn:"➕ 動画を追加",filterHeading:"検索と並び替え",searchLabel:"タイトルで検索",
 sortLabel:"並び替え",dirLabel:"順序",sortDate:"追加日",sortTitle:"タイトル",sortAuthor:"作者",
 sortCategory:"カテゴリ",sortFolder:"フォルダ",filterCategory:"カテゴリ",filterAuthor:"作者",filterFolder:"フォルダ",
@@ -377,8 +373,7 @@ showing:(a,b)=>b+"本中"+a+"本を表示。",playList:(n)=>"▶ このリスト
 emptyFilms:"動画がありません。上の欄にYouTubeリンクを貼って「動画を追加」を押してください。",
 emptyFiltered:"条件に合う動画がありません。",play:"▶ ここで再生 — 全画面",edit:"✏️ 編集",
 
-deleteFilm:"🗑 動画を削除",channel:"チャンネル",addToPlaylist:"プレイリストに追加",filmPlaylists:"この動画のプレイリスト",choosePlaylist:"— プレイリストを選ぶ —",
-inPlaylist:"プレイリスト",removeFromPlaylist:"プレイリストから削除",
+deleteFilm:"🗑 動画を削除",channel:"チャンネル",removeFromPlaylist:"プレイリストから削除",
 newFolder:"新しいフォルダ",folderName:"フォルダ名",createFolder:"➕ フォルダを作成",
 newPlaylist:"新しいプレイリスト",playlistName:"プレイリスト名",createPlaylist:"➕ プレイリストを作成",
 filmsCount:(n)=>n+"本",openFolder:"フォルダを開く",playFolder:"▶ フォルダを再生",
@@ -407,7 +402,7 @@ pending2:"The administrator must approve your access. The library will open by i
 rejected:"The administrator did not approve this account.",testBanner:"TEST MODE without sign-in — videos are saved only on this device. Once Firebase is connected you will sign in with Google and see the same library on every device.",
 tabFilms:"Videos",tabFolders:"Folders",tabPlaylists:"Playlists",addHeading:"Add a video",
 urlLabel:"YouTube link",urlPh:"Paste a link, e.g. https://youtu.be/…",previewBtn:"Get title from YouTube",
-titleLabel:"Title (you can change it)",categoryLabel:"Category",folderLabel:"Folder",playlistLabel:"Also add to playlist",
+titleLabel:"Title (you can change it)",categoryLabel:"Category",folderLabel:"Folder",playlistLabel:"Playlist",
 addBtn:"➕ Add video",filterHeading:"Search and sort",searchLabel:"Search by title",
 sortLabel:"Sort by",dirLabel:"Order",sortDate:"Date added",sortTitle:"Title",sortAuthor:"Author",
 sortCategory:"Category",sortFolder:"Folder",filterCategory:"Category",filterAuthor:"Author",filterFolder:"Folder",
@@ -417,8 +412,7 @@ showing:(a,b)=>"Showing "+a+" of "+b+" videos.",playList:(n)=>"▶ Play this lis
 emptyFilms:"No videos yet. Paste a YouTube link above and press “Add video”.",
 emptyFiltered:"No video matches the filters.",play:"▶ Play here — full screen",edit:"✏️ Edit",
 
-deleteFilm:"🗑 Delete video",channel:"Channel",addToPlaylist:"Add to playlist",filmPlaylists:"Playlists for this video",choosePlaylist:"— choose a playlist —",
-inPlaylist:"Playlist",removeFromPlaylist:"Remove from playlist",
+deleteFilm:"🗑 Delete video",channel:"Channel",removeFromPlaylist:"Remove from playlist",
 newFolder:"New folder",folderName:"Folder name",createFolder:"➕ Create folder",
 newPlaylist:"New playlist",playlistName:"Playlist name",createPlaylist:"➕ Create playlist",
 filmsCount:(n)=>n===1?"1 video":n+" videos",openFolder:"Open folder",playFolder:"▶ Play folder",
@@ -775,7 +769,7 @@ function renderFilms(){
   if(videos.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFilms)+"</div>";return;}
   if(list.length===0){box.innerHTML='<div class="empty">'+esc(T.emptyFiltered)+"</div>";return;}
   box.innerHTML=list.map(v=>{
-    const pls=accessiblePlaylists().filter(p=>p.items.some(i=>i.videoId===v.videoId));
+    const pls=accessiblePlaylists().filter(p=>p.items.some(i=>i.videoId===v.videoId)).slice(0,1);
     const meta=[v.author,v.category,v.folderId?("📁 "+folderName(v.folderId)):""]
       .filter(Boolean).join(" · ");
     return '<article class="card">'
@@ -1437,6 +1431,26 @@ window.addEventListener("message",e=>{
 });
 
 /* ---------- Akcje: filmy ---------- */
+/* Film należy tylko do JEDNEJ playlisty, jak do jednego folderu.
+   Zwraca listę zmian items: wybrana playlista dostaje film (jeśli go
+   nie ma), wszystkie pozostałe dostępne playlisty go tracą.
+   selectedId pusty = bez playlisty (usuń ze wszystkich). */
+function singlePlaylistChanges(video,selectedId,title){
+  return accessiblePlaylists().map(pl=>{
+    const has=pl.items.some(i=>i.videoId===video.videoId);
+    const want=!!selectedId&&pl.id===selectedId;
+    if(has===want) return null;
+    const items=want
+      ? pl.items.filter(i=>i.videoId!==video.videoId)
+          .concat(playlistItemFromVideo(Object.assign({},video,
+            title?{title}:{})))
+      : pl.items.filter(i=>i.videoId!==video.videoId);
+    return {id:pl.id,items};
+  }).filter(Boolean);
+}
+async function applyPlaylistChanges(changes){
+  for(const ch of changes) await store.setPlaylistItems(ch.id,ch.items);
+}
 async function addVideoFromForm(){
   const url=$("urlInput").value.trim();
   if(!url){toast(T.needLink,true);return;}
@@ -1449,12 +1463,15 @@ async function addVideoFromForm(){
   const pl=plId?accessiblePlaylists().find(x=>x.id===plId):null;
   const existing=videos.find(v=>v.videoId===p.videoId);
   if(existing){
-    /* Film już jest w bibliotece: jeśli wybrano playlistę, dodajemy
-       go na nią (np. ponowna próba po błędzie zapisu playlisty). */
-    if(pl&&!pl.items.some(i=>i.videoId===existing.videoId)){
-      try{await store.setPlaylistItems(pl.id,pl.items.concat(
-        playlistItemFromVideo(existing)));toast(T.addedToPlaylist);}
-      catch(e){toastError(e);}
+    /* Film już jest w bibliotece: jeśli wybrano playlistę, film ma
+       trafić tylko do tej jednej (znika z pozostałych), np. ponowna
+       próba po błędzie zapisu playlisty. */
+    if(pl){
+      const changes=singlePlaylistChanges(existing,pl.id);
+      if(changes.length){
+        try{await applyPlaylistChanges(changes);toast(T.addedToPlaylist);}
+        catch(e){toastError(e);}
+      }else toast(T.already,true);
     }else toast(T.already,true);
     return;
   }
@@ -1466,9 +1483,8 @@ async function addVideoFromForm(){
   $("addBtn").disabled=true;
   try{
     const saved=await store.addVideo(v);
-    if(pl&&!pl.items.some(i=>i.videoId===saved.videoId))
-      await store.setPlaylistItems(pl.id,pl.items.concat(
-        {videoId:saved.videoId,title:saved.title,author:saved.author||""}));
+    if(pl) await applyPlaylistChanges(
+      singlePlaylistChanges(saved,pl.id));
     $("urlInput").value="";$("titleInput").value="";$("titleInput").dataset.auto="";
     setPanel("addPanel",false);
     $("categoryInput").value="";$("previewInfo").textContent="";previewData=null;
@@ -1483,12 +1499,14 @@ function openEdit(v){
   fillSelect($("editFolder"),
     [{value:"",label:T.noFolder}].concat(folders.map(f=>({value:f.id,label:f.name}))),
     v.folderId||"");
-  const pls=accessiblePlaylists();
-  $("editPlaylistList").innerHTML=pls.length?pls.map(p=>
-    '<label><input type="checkbox" class="editplcheck" data-pl="'+esc(p.id)+'"'
-    +(p.items.some(i=>i.videoId===v.videoId)?" checked":"")
-    +'><span>'+playlistIcon(p)+" "+esc(p.name)+"</span></label>").join("")
-    :'<p class="muted small">'+esc(T.emptyPlaylists)+"</p>";
+  /* Playlista jak folder: rozwijana lista pokazuje bieżącą playlistę
+     filmu (pierwszą, gdyby stare dane miały go w kilku). */
+  const current=accessiblePlaylists()
+    .find(p=>p.items.some(i=>i.videoId===v.videoId));
+  fillSelect($("editPlaylist"),
+    [{value:"",label:T.noPlaylist}].concat(accessiblePlaylists()
+      .map(p=>({value:p.id,label:playlistIcon(p)+" "+p.name}))),
+    current?current.id:"");
   $("editModal").classList.remove("hidden");
 }
 document.addEventListener("click",async e=>{
@@ -1675,7 +1693,7 @@ function applyTexts(){
   $("filterToggleBtn").title=T.filterToggle;$("filterToggleBtn").setAttribute("aria-label",T.filterToggle);
   $("clearFiltersBtn").textContent=T.clearFilters;
   updateShuffleButtons();updateLoopButtons();
-  $("editPlaylistLabel").textContent=T.filmPlaylists;
+  $("editPlaylistLabel").textContent=T.playlistLabel;
   $("loginText").textContent=T.loginText;
   $("loginBtn").textContent=T.loginBtn;
   $("testBanner").textContent="⚠ "+T.testBanner;$("testBanner").title=T.testBanner;
@@ -1772,26 +1790,16 @@ function bindEvents(){
   $("editSaveBtn").onclick=async()=>{
     const v=videoById(editingVideoId);if(!v)return;
     /* Wszystkie wartości czytamy PRZED zapisem: re-render po zapisie
-       filmu mógłby zresetować checkboxy playlist. Checkbox zaznaczony
-       = film ma być na playliście, odznaczony = ma go tam nie być. */
+       filmu mógłby zresetować select playlisty. Film należy tylko do
+       jednej playlisty, jak do folderu: wybrana dostaje film,
+       pozostałe go tracą (też przy starych danych z kilku playlist). */
     const title=$("editTitle").value.trim()||v.youtubeTitle||v.title;
     const category=$("editCategory").value.trim();
     const folderId=$("editFolder").value||null;
-    const wanted=new Set([...document.querySelectorAll(".editplcheck:checked")]
-      .map(c=>c.dataset.pl));
-    const changes=accessiblePlaylists().map(pl=>{
-      const has=pl.items.some(i=>i.videoId===v.videoId);
-      const want=wanted.has(pl.id);
-      if(has===want) return null;
-      const items=want
-        ? pl.items.filter(i=>i.videoId!==v.videoId)
-            .concat(playlistItemFromVideo(Object.assign({},v,{title})))
-        : pl.items.filter(i=>i.videoId!==v.videoId);
-      return {id:pl.id,items};
-    }).filter(Boolean);
+    const changes=singlePlaylistChanges(v,$("editPlaylist").value,title);
     try{
       await store.updateVideo(v.id,{title,category,folderId});
-      for(const ch of changes) await store.setPlaylistItems(ch.id,ch.items);
+      await applyPlaylistChanges(changes);
       $("editModal").classList.add("hidden");
       toast(T.saved);
     }
@@ -1818,7 +1826,7 @@ function bindEvents(){
 window.__mojeFilmyLogic={normalizePlaylist,normalizePlaylistItem,playlistItemFromVideo,
   movePlaylistItem,playlistIcon,isShared,isMine,
   migratedPlaylistId,legacyPlaylistData,unifiedPlaylists,ownPlaylists,accessiblePlaylists,
-  migrateLegacyPlaylists,parseVideoId,
+  migrateLegacyPlaylists,parseVideoId,singlePlaylistChanges,
   validSortKey,validSortDir,applySortPref,saveSortPref};
 applyTexts();
 bindEvents();
