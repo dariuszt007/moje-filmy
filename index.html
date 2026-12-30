@@ -80,8 +80,12 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plitem button{flex:none;min-height:42px;padding:4px 10px;font-size:17px}
 .queueitem{display:block;width:100%;text-align:left;margin:7px 0;font-size:18px;min-height:46px}
 .queueitem.current{background:var(--yellow);color:#000;border-color:var(--yellow)}
-#loginScreen,#pendingScreen{text-align:center;padding:40px 10px}
-#loginScreen p,#pendingScreen p{font-size:21px;margin:14px 0}
+#loginScreen,#pendingScreen,#loadingScreen,#authErrorScreen{text-align:center;padding:40px 10px}
+#loginScreen p,#pendingScreen p,#authErrorScreen p{font-size:21px;margin:14px 0}
+#loadingScreen .loadingIcon{font-size:72px;line-height:1.1}
+#loadingText{font-size:30px;font-weight:800;margin:16px 0}
+.spinner{width:56px;height:56px;margin:10px auto;border:8px solid var(--panel2);border-top-color:var(--yellow);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .hidden{display:none!important}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:#0b3d22;border:3px solid var(--green);color:#fff;border-radius:14px;padding:13px;font-size:19px;font-weight:700;z-index:200;display:none;max-width:860px;margin:0 auto}
 #toast.error{background:#4d0b0b;border-color:var(--red)}
@@ -129,12 +133,38 @@ header.top h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="20" fill="#161616"/><circle cx="50" cy="50" r="34" fill="#e62117"/><path d="M42 35 L68 50 L42 65 Z" fill="#fff"/></svg>
   <h1 id="appTitle">Moje filmy</h1>
   <span id="userChip" class="hidden"></span>
-  <button id="addToggleBtn" class="iconbtn" type="button" aria-expanded="false">➕</button>
-  <button id="filterToggleBtn" class="iconbtn" type="button" aria-expanded="false">🔎</button>
+  <button id="addToggleBtn" class="iconbtn hidden" type="button" aria-expanded="false">➕</button>
+  <button id="filterToggleBtn" class="iconbtn hidden" type="button" aria-expanded="false">🔎</button>
   <button id="bellBtn" class="iconbtn hidden" type="button">🔔<span id="bellCount"></span></button>
   <button id="logoutBtn" class="iconbtn hidden" type="button">⎋</button>
 </header>
 <div id="testBanner" class="banner hidden"></div>
+
+<section id="loadingScreen" aria-live="polite">
+  <div class="loadingIcon" aria-hidden="true">🎬</div>
+  <p id="loadingText">Trwa logowanie…</p>
+  <div class="spinner" aria-hidden="true"></div>
+</section>
+<script>
+(function(){
+  var texts={pl:"Trwa logowanie…",ja:"ログイン中…",en:"Signing in…",es:"Iniciando sesión…",
+    de:"Anmeldung läuft…",fr:"Connexion en cours…",pt:"Entrando…"};
+  var langs=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"en"];
+  var lang="en";
+  for(var i=0;i<langs.length;i++){
+    var code=String(langs[i]||"").toLowerCase().split("-")[0];
+    if(texts[code]){lang=code;break;}
+  }
+  document.documentElement.lang=lang;
+  document.getElementById("loadingText").textContent=texts[lang];
+})();
+</script>
+
+<section id="authErrorScreen" class="hidden">
+  <div style="font-size:64px;line-height:1.1" aria-hidden="true">🎬</div>
+  <p id="authErrorText"></p>
+  <button id="authRetryBtn" class="big btn-yellow" type="button"></button>
+</section>
 
 <section id="loginScreen" class="hidden">
   <p id="loginText"></p>
@@ -692,6 +722,13 @@ sharedLeft:"Você saiu da playlist ✔",sharedAlready:"Este vídeo já está nes
 genericError:"Algo deu errado. Tente de novo.",
 permissionError:"Sem acesso a estes dados. Atualize a página ou entre de novo."}
 });
+Object.assign(STR.pl,{signingIn:"Trwa logowanie…",authCheckError:"Nie udało się sprawdzić logowania. Sprawdź internet i spróbuj jeszcze raz.",retry:"Spróbuj jeszcze raz"});
+Object.assign(STR.ja,{signingIn:"ログイン中…",authCheckError:"ログイン状態を確認できませんでした。インターネット接続を確認して、もう一度お試しください。",retry:"もう一度試す"});
+Object.assign(STR.en,{signingIn:"Signing in…",authCheckError:"We couldn't check your sign-in. Check your internet connection and try again.",retry:"Try again"});
+Object.assign(STR.es,{signingIn:"Iniciando sesión…",authCheckError:"No se pudo comprobar tu sesión. Revisa tu conexión a internet e inténtalo de nuevo.",retry:"Intentar de nuevo"});
+Object.assign(STR.de,{signingIn:"Anmeldung läuft…",authCheckError:"Die Anmeldung konnte nicht geprüft werden. Prüfe deine Internetverbindung und versuch es noch einmal.",retry:"Noch einmal versuchen"});
+Object.assign(STR.fr,{signingIn:"Connexion en cours…",authCheckError:"Impossible de vérifier ta connexion. Vérifie ta connexion internet et réessaie.",retry:"Réessayer"});
+Object.assign(STR.pt,{signingIn:"Entrando…",authCheckError:"Não foi possível verificar seu login. Verifique sua internet e tente de novo.",retry:"Tentar de novo"});
 const T = STR[LANG];
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -802,7 +839,7 @@ let editingVideoId=null;
 
 /* ---------- Warstwa danych: localStorage (test) / Firestore ---------- */
 const LS_KEY="moje-filmy-test-v1";
-let db=null, auth=null, unsubscribers=[];
+let db=null, auth=null, unsubscribers=[], libraryUnsubscribers=[];
 function userCol(name){return db.collection("users").doc(currentUser.uid).collection(name);}
 function saveLocal(){localStorage.setItem(LS_KEY,JSON.stringify({videos,folders,playlists}));}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS_KEY)||"{}");
@@ -1780,14 +1817,17 @@ document.addEventListener("click",async e=>{
 
 /* ---------- Logowanie i panel użytkowników ---------- */
 function showScreen(name){
+  $("loadingScreen").classList.toggle("hidden",name!=="loading");
+  $("authErrorScreen").classList.toggle("hidden",name!=="authError");
   $("loginScreen").classList.toggle("hidden",name!=="login");
   $("pendingScreen").classList.toggle("hidden",name!=="pending");
   $("app").classList.toggle("hidden",name!=="app");
   const inApp=name==="app";
   $("addToggleBtn").classList.toggle("hidden",!inApp);
   $("filterToggleBtn").classList.toggle("hidden",!inApp);
-  $("logoutBtn").classList.toggle("hidden",TEST_MODE||name==="login");
-  $("userChip").classList.toggle("hidden",TEST_MODE||name==="login");
+  const noUser=TEST_MODE||name==="login"||name==="loading"||name==="authError";
+  $("logoutBtn").classList.toggle("hidden",noUser);
+  $("userChip").classList.toggle("hidden",noUser);
   if(!inApp) $("bellBtn").classList.add("hidden");
 }
 async function renderUsersPanel(){
@@ -1808,10 +1848,10 @@ async function renderUsersPanel(){
   }).join("");
 }
 function subscribeLibrary(){
-  unsubscribers.forEach(u=>u());unsubscribers=[];
+  libraryUnsubscribers.forEach(u=>u());libraryUnsubscribers=[];
   videosLoaded=false;legacyLoaded=false;
   playlistsOwnerLoaded=false;playlistsMemberLoaded=false;
-  const sub=(name,setter)=>unsubscribers.push(userCol(name).onSnapshot(snap=>{
+  const sub=(name,setter)=>libraryUnsubscribers.push(userCol(name).onSnapshot(snap=>{
     setter(snap.docs.map(d=>Object.assign({id:d.id},d.data())));renderAll();
   },err=>toastError(err)));
   sub("videos",d=>{videos=d;videosLoaded=true;migrateLegacyPlaylists();});
@@ -1822,7 +1862,7 @@ function subscribeLibrary(){
     legacyPlaylists=d.map(pl=>Object.assign({},pl,{items:Array.isArray(pl.items)?pl.items:[]}));
     legacyLoaded=true;migrateLegacyPlaylists();});
   /* Lista zaakceptowanych osób do wyboru współedytorów. */
-  unsubscribers.push(db.collection("users").where("status","==","approved").onSnapshot(snap=>{
+  libraryUnsubscribers.push(db.collection("users").where("status","==","approved").onSnapshot(snap=>{
     approvedUsers=snap.docs.map(d=>Object.assign({uid:d.id},d.data()));
     renderPlaylists();
   },err=>toastError(err)));
@@ -1833,7 +1873,7 @@ function subscribeLibrary(){
     const ids=new Set([...plSets.owner,...plSets.member]);
     playlists=[...ids].map(id=>plDocs[id]).filter(Boolean);
     renderAll();migrateLegacyPlaylists();};
-  const subPlaylists=(query,tag)=>unsubscribers.push(query.onSnapshot(snap=>{
+  const subPlaylists=(query,tag)=>libraryUnsubscribers.push(query.onSnapshot(snap=>{
     if(tag==="owner")playlistsOwnerLoaded=true;else playlistsMemberLoaded=true;
     plSets[tag]=new Set(snap.docs.map(d=>d.id));
     snap.docs.forEach(d=>{
@@ -1843,32 +1883,60 @@ function subscribeLibrary(){
   subPlaylists(db.collection("sharedPlaylists").where("ownerUid","==",currentUser.uid),"owner");
   subPlaylists(db.collection("sharedPlaylists").where("memberUids","array-contains",currentUser.uid),"member");
 }
-function initFirebase(){
-  firebase.initializeApp(FIREBASE_CONFIG);
-  auth=firebase.auth(); db=firebase.firestore();
-  showScreen("login");
+async function initFirebase(){
+  /* Od razu „Trwa logowanie…”: ekran logowania pokazujemy dopiero,
+     gdy wiemy, że użytkownik naprawdę nie jest zalogowany. */
+  showScreen("loading");
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    auth=firebase.auth(); db=firebase.firestore();
+  }catch(e){
+    try{console.warn(e);}catch(_){}
+    showScreen("authError");
+    return;
+  }
+  /* Trwała sesja: zalogowany i zaakceptowany użytkownik po
+     odświeżeniu wchodzi prosto do biblioteki, bez klikania.
+     (W compat SDK odpowiednik browserLocalPersistence.) */
+  try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}
+  catch(e){try{console.warn(e);}catch(_){}}
+  let authCheckSeq=0;
   auth.onAuthStateChanged(async user=>{
+    const seq=++authCheckSeq;
     unsubscribers.forEach(u=>u());unsubscribers=[];
+    libraryUnsubscribers.forEach(u=>u());libraryUnsubscribers=[];
     currentUser=user;currentProfile=null;isAdmin=false;
     sortAppliedUid=null;applySortPref(null);
     playlists=[];legacyPlaylists=[];approvedUsers=[];
     videosLoaded=false;legacyLoaded=false;
     playlistsOwnerLoaded=false;playlistsMemberLoaded=false;
     if(!user){showScreen("login");return;}
+    /* Zalogowany: dalej „Trwa logowanie…”, aż poznamy status konta. */
+    showScreen("loading");
     isAdmin=(user.email||"").toLowerCase()===ADMIN_EMAIL;
     $("userChip").textContent=user.email||"";
     $("bellBtn").classList.toggle("hidden",!isAdmin);
     const ref=db.collection("users").doc(user.uid);
     try{
       const snap=await ref.get();
+      if(seq!==authCheckSeq)return;
       if(!snap.exists){
         await ref.set({email:user.email||"",displayName:user.displayName||"",
           status:isAdmin?"approved":"pending",createdAt:Date.now(),lastSeen:Date.now()});
       }else{
         await ref.update({lastSeen:Date.now(),displayName:user.displayName||snap.data().displayName||""});
       }
-    }catch(e){toastError(e);}
+    }catch(e){
+      try{console.warn(e);}catch(_){}
+      if(seq!==authCheckSeq)return;
+      /* Bez wiecznego spinnera: komunikat z ponowieniem. Nasłuch
+         profilu poniżej dalej działa i sam przejdzie dalej,
+         gdyby połączenie wróciło. */
+      showScreen("authError");
+    }
+    if(seq!==authCheckSeq)return;
     unsubscribers.push(ref.onSnapshot(snap=>{
+      if(seq!==authCheckSeq)return;
       currentProfile=snap.exists?snap.data():null;
       if(!currentProfile){showScreen("pending");return;}
       if(currentProfile.status==="approved"){
@@ -1885,7 +1953,12 @@ function initFirebase(){
         showScreen("pending");
       }
       if(isAdmin) renderUsersPanel().catch(()=>{});
-    },err=>toastError(err)));
+    },err=>{
+      try{console.warn(err);}catch(_){}
+      if(seq!==authCheckSeq)return;
+      if($("app").classList.contains("hidden")) showScreen("authError");
+      else toastError(err);
+    }));
     if(isAdmin){
       unsubscribers.push(db.collection("users").where("status","==","pending").onSnapshot(snap=>{
         $("bellCount").textContent=snap.size;
@@ -1906,6 +1979,9 @@ function applyTexts(){
   $("clearFiltersBtn").textContent=T.clearFilters;
   updateShuffleButtons();updateLoopButtons();
   $("editPlaylistLabel").textContent=T.playlistLabel;
+  $("loadingText").textContent=T.signingIn;
+  $("authErrorText").textContent=T.authCheckError;
+  $("authRetryBtn").textContent=T.retry;
   $("loginText").textContent=T.loginText;
   $("loginBtn").textContent=T.loginBtn;
   $("testBanner").textContent="⚠ "+T.testBanner;$("testBanner").title=T.testBanner;
@@ -2016,15 +2092,24 @@ function bindEvents(){
       toast(T.saved);
     }
     catch(e){toastError(e);}};
+  $("authRetryBtn").onclick=()=>location.reload();
   $("loginBtn").onclick=async()=>{
     const provider=new firebase.auth.GoogleAuthProvider();
+    showScreen("loading");
     try{await auth.signInWithPopup(provider);}
     catch(e){
       if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment")){
         try{await auth.signInWithRedirect(provider);return;}catch(e2){}
       }
+      showScreen("login");
       toast(T.loginError,true);}};
-  $("logoutBtn").onclick=()=>auth&&auth.signOut();
+  $("logoutBtn").onclick=async()=>{
+    if(!auth)return;
+    showScreen("loading");
+    try{await auth.signOut();}
+    catch(e){
+      toastError(e);
+      showScreen(currentProfile&&currentProfile.status==="approved"?"app":"pending");}};
   $("bellBtn").onclick=async()=>{
     $("usersModal").classList.remove("hidden");
     try{await renderUsersPanel();}catch(e){toastError(e);}};
