@@ -375,6 +375,7 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
     <div id="cardSizeGrid" class="choicegrid"></div>
     <label id="boxLabel"></label>
     <p id="boxStatus" class="muted small"></p>
+    <p id="boxLastError" class="small hidden" style="color:#ff8a80;word-break:break-word"></p>
     <button id="boxConnectBtn" class="big btn-blue" type="button"></button>
     <button id="boxSyncBtn" class="big hidden" type="button"></button>
     <button id="boxDisconnectBtn" class="big hidden" type="button"></button>
@@ -998,13 +999,13 @@ Object.assign(STR.fr,{urlLabel:"Lien YouTube ou votre propre vidéo (Box, .mp4)"
 Object.assign(STR.pt,{urlLabel:"Link do YouTube ou do seu próprio vídeo (Box, .mp4)",urlPh:"Cole um link do YouTube, Box ou .mp4…",previewBtn:"Obter título / verificar link",badLink:"Isso não parece um link do YouTube nem um arquivo de vídeo (Box, .mp4, .webm, .mov).",needLink:"Cole um link primeiro.",emptyFilms:"Ainda não há vídeos. Cole um link do YouTube ou do seu próprio arquivo acima e toque em “Adicionar vídeo”.",filePreview:"Seu próprio arquivo de vídeo ✔ — digite um título se quiser outro.",ownFile:"📁 Arquivo próprio",pip:"Imagem dentro da imagem (janela pequena)",pipFail:"A imagem dentro da imagem não funciona neste navegador.",fileError:"Não foi possível carregar o arquivo. Verifique se o link está compartilhado publicamente (Box) e se o formato toca neste navegador. Você pode avançar com ⏭.",filePlayerHint:"Arquivo próprio: com o botão 🖼 você abre a janelinha e pode usar outros aplicativos. O próximo vídeo começa sozinho.",editTitleHintFile:"Um título vazio mantém o título atual."});
 
 /* Box API (OAuth PKCE): połączenie, synchronizacja folderu Music. */
-Object.assign(STR.pl,{boxLabel:"Box (filmy z folderu Music)",boxConnect:"Połącz Box",boxDisconnect:"Rozłącz Box",boxSync:"Synchronizuj Box teraz",boxConnected:"Box połączony ✔ Filmy z folderu Music synchronizują się automatycznie.",boxNotConnected:"Box niepołączony. Po połączeniu filmy z folderu Music pojawią się same jako playlisty.",boxDisconnected:"Box rozłączony.",boxConnectError:"Nie udało się połączyć z Box. Spróbuj jeszcze raz.",boxNeedConnect:"Ten film jest w Box. Połącz Box w ustawieniach konta (kliknij swój avatar), żeby go odtworzyć.",boxSyncing:"Synchronizuję Box…",boxSyncDone:(n)=>"Box zsynchronizowany ✔ Filmów wideo: "+n+".",boxSyncError:"Nie udało się zsynchronizować Box. Sprawdź połączenie i spróbuj jeszcze raz."});
-Object.assign(STR.ja,{boxLabel:"Box（Musicフォルダの動画）",boxConnect:"Boxを接続",boxDisconnect:"Boxの接続を解除",boxSync:"今すぐBoxを同期",boxConnected:"Box接続済み ✔ Musicフォルダの動画は自動で同期されます。",boxNotConnected:"Box未接続。接続するとMusicフォルダの動画がプレイリストとして自動で表示されます。",boxDisconnected:"Boxの接続を解除しました。",boxConnectError:"Boxに接続できませんでした。もう一度お試しください。",boxNeedConnect:"この動画はBoxにあります。再生するにはアカウント設定（アバターをタップ）でBoxを接続してください。",boxSyncing:"Boxを同期中…",boxSyncDone:(n)=>"Box同期完了 ✔ 動画："+n+"本。",boxSyncError:"Boxを同期できませんでした。接続を確認してもう一度お試しください。"});
-Object.assign(STR.en,{boxLabel:"Box (videos from the Music folder)",boxConnect:"Connect Box",boxDisconnect:"Disconnect Box",boxSync:"Sync Box now",boxConnected:"Box connected ✔ Videos from the Music folder sync automatically.",boxNotConnected:"Box not connected. Once connected, videos from the Music folder appear by themselves as playlists.",boxDisconnected:"Box disconnected.",boxConnectError:"Could not connect to Box. Please try again.",boxNeedConnect:"This video is in Box. Connect Box in your account settings (tap your avatar) to play it.",boxSyncing:"Syncing Box…",boxSyncDone:(n)=>"Box synced ✔ Videos: "+n+".",boxSyncError:"Could not sync Box. Check your connection and try again."});
-Object.assign(STR.es,{boxLabel:"Box (vídeos de la carpeta Music)",boxConnect:"Conectar Box",boxDisconnect:"Desconectar Box",boxSync:"Sincronizar Box ahora",boxConnected:"Box conectado ✔ Los vídeos de la carpeta Music se sincronizan solos.",boxNotConnected:"Box no conectado. Al conectarlo, los vídeos de la carpeta Music aparecerán solos como listas.",boxDisconnected:"Box desconectado.",boxConnectError:"No se pudo conectar con Box. Inténtalo de nuevo.",boxNeedConnect:"Este vídeo está en Box. Conecta Box en los ajustes de tu cuenta (toca tu avatar) para reproducirlo.",boxSyncing:"Sincronizando Box…",boxSyncDone:(n)=>"Box sincronizado ✔ Vídeos: "+n+".",boxSyncError:"No se pudo sincronizar Box. Comprueba tu conexión e inténtalo de nuevo."});
-Object.assign(STR.de,{boxLabel:"Box (Videos aus dem Ordner Music)",boxConnect:"Box verbinden",boxDisconnect:"Box trennen",boxSync:"Box jetzt synchronisieren",boxConnected:"Box verbunden ✔ Videos aus dem Ordner Music synchronisieren sich automatisch.",boxNotConnected:"Box nicht verbunden. Nach dem Verbinden erscheinen Videos aus dem Ordner Music von selbst als Playlists.",boxDisconnected:"Box getrennt.",boxConnectError:"Verbindung zu Box fehlgeschlagen. Bitte erneut versuchen.",boxNeedConnect:"Dieses Video liegt in Box. Verbinde Box in deinen Kontoeinstellungen (tippe auf deinen Avatar), um es abzuspielen.",boxSyncing:"Box wird synchronisiert…",boxSyncDone:(n)=>"Box synchronisiert ✔ Videos: "+n+".",boxSyncError:"Box-Synchronisierung fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut."});
-Object.assign(STR.fr,{boxLabel:"Box (vidéos du dossier Music)",boxConnect:"Connecter Box",boxDisconnect:"Déconnecter Box",boxSync:"Synchroniser Box maintenant",boxConnected:"Box connecté ✔ Les vidéos du dossier Music se synchronisent toutes seules.",boxNotConnected:"Box non connecté. Une fois connecté, les vidéos du dossier Music apparaîtront toutes seules en playlists.",boxDisconnected:"Box déconnecté.",boxConnectError:"Impossible de se connecter à Box. Réessayez.",boxNeedConnect:"Cette vidéo est dans Box. Connectez Box dans les réglages du compte (touchez votre avatar) pour la lire.",boxSyncing:"Synchronisation de Box…",boxSyncDone:(n)=>"Box synchronisé ✔ Vidéos : "+n+".",boxSyncError:"Impossible de synchroniser Box. Vérifiez votre connexion et réessayez."});
-Object.assign(STR.pt,{boxLabel:"Box (vídeos da pasta Music)",boxConnect:"Conectar Box",boxDisconnect:"Desconectar Box",boxSync:"Sincronizar Box agora",boxConnected:"Box conectado ✔ Os vídeos da pasta Music sincronizam sozinhos.",boxNotConnected:"Box não conectado. Ao conectar, os vídeos da pasta Music aparecem sozinhos como playlists.",boxDisconnected:"Box desconectado.",boxConnectError:"Não foi possível conectar ao Box. Tente de novo.",boxNeedConnect:"Este vídeo está no Box. Conecte o Box nas configurações da conta (toque no seu avatar) para reproduzi-lo.",boxSyncing:"Sincronizando Box…",boxSyncDone:(n)=>"Box sincronizado ✔ Vídeos: "+n+".",boxSyncError:"Não foi possível sincronizar o Box. Verifique sua conexão e tente de novo."});
+Object.assign(STR.pl,{boxLabel:"Box (filmy z folderu Music)",boxConnect:"Połącz Box",boxDisconnect:"Rozłącz Box",boxSync:"Synchronizuj Box teraz",boxConnected:"Box połączony ✔ Filmy z folderu Music synchronizują się automatycznie.",boxNotConnected:"Box niepołączony. Po połączeniu filmy z folderu Music pojawią się same jako playlisty.",boxDisconnected:"Box rozłączony.",boxConnectError:"Nie udało się połączyć z Box. Spróbuj jeszcze raz.",boxNeedConnect:"Ten film jest w Box. Połącz Box w ustawieniach konta (kliknij swój avatar), żeby go odtworzyć.",boxSyncing:"Synchronizuję Box…",boxSyncDone:(n)=>"Box zsynchronizowany ✔ Filmów wideo: "+n+".",boxSyncError:"Nie udało się zsynchronizować Box. Sprawdź połączenie i spróbuj jeszcze raz.",boxLastError:"Ostatni błąd Box: "});
+Object.assign(STR.ja,{boxLabel:"Box（Musicフォルダの動画）",boxConnect:"Boxを接続",boxDisconnect:"Boxの接続を解除",boxSync:"今すぐBoxを同期",boxConnected:"Box接続済み ✔ Musicフォルダの動画は自動で同期されます。",boxNotConnected:"Box未接続。接続するとMusicフォルダの動画がプレイリストとして自動で表示されます。",boxDisconnected:"Boxの接続を解除しました。",boxConnectError:"Boxに接続できませんでした。もう一度お試しください。",boxNeedConnect:"この動画はBoxにあります。再生するにはアカウント設定（アバターをタップ）でBoxを接続してください。",boxSyncing:"Boxを同期中…",boxSyncDone:(n)=>"Box同期完了 ✔ 動画："+n+"本。",boxSyncError:"Boxを同期できませんでした。接続を確認してもう一度お試しください。",boxLastError:"Boxの最後のエラー："});
+Object.assign(STR.en,{boxLabel:"Box (videos from the Music folder)",boxConnect:"Connect Box",boxDisconnect:"Disconnect Box",boxSync:"Sync Box now",boxConnected:"Box connected ✔ Videos from the Music folder sync automatically.",boxNotConnected:"Box not connected. Once connected, videos from the Music folder appear by themselves as playlists.",boxDisconnected:"Box disconnected.",boxConnectError:"Could not connect to Box. Please try again.",boxNeedConnect:"This video is in Box. Connect Box in your account settings (tap your avatar) to play it.",boxSyncing:"Syncing Box…",boxSyncDone:(n)=>"Box synced ✔ Videos: "+n+".",boxSyncError:"Could not sync Box. Check your connection and try again.",boxLastError:"Last Box error: "});
+Object.assign(STR.es,{boxLabel:"Box (vídeos de la carpeta Music)",boxConnect:"Conectar Box",boxDisconnect:"Desconectar Box",boxSync:"Sincronizar Box ahora",boxConnected:"Box conectado ✔ Los vídeos de la carpeta Music se sincronizan solos.",boxNotConnected:"Box no conectado. Al conectarlo, los vídeos de la carpeta Music aparecerán solos como listas.",boxDisconnected:"Box desconectado.",boxConnectError:"No se pudo conectar con Box. Inténtalo de nuevo.",boxNeedConnect:"Este vídeo está en Box. Conecta Box en los ajustes de tu cuenta (toca tu avatar) para reproducirlo.",boxSyncing:"Sincronizando Box…",boxSyncDone:(n)=>"Box sincronizado ✔ Vídeos: "+n+".",boxSyncError:"No se pudo sincronizar Box. Comprueba tu conexión e inténtalo de nuevo.",boxLastError:"Último error de Box: "});
+Object.assign(STR.de,{boxLabel:"Box (Videos aus dem Ordner Music)",boxConnect:"Box verbinden",boxDisconnect:"Box trennen",boxSync:"Box jetzt synchronisieren",boxConnected:"Box verbunden ✔ Videos aus dem Ordner Music synchronisieren sich automatisch.",boxNotConnected:"Box nicht verbunden. Nach dem Verbinden erscheinen Videos aus dem Ordner Music von selbst als Playlists.",boxDisconnected:"Box getrennt.",boxConnectError:"Verbindung zu Box fehlgeschlagen. Bitte erneut versuchen.",boxNeedConnect:"Dieses Video liegt in Box. Verbinde Box in deinen Kontoeinstellungen (tippe auf deinen Avatar), um es abzuspielen.",boxSyncing:"Box wird synchronisiert…",boxSyncDone:(n)=>"Box synchronisiert ✔ Videos: "+n+".",boxSyncError:"Box-Synchronisierung fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",boxLastError:"Letzter Box-Fehler: "});
+Object.assign(STR.fr,{boxLabel:"Box (vidéos du dossier Music)",boxConnect:"Connecter Box",boxDisconnect:"Déconnecter Box",boxSync:"Synchroniser Box maintenant",boxConnected:"Box connecté ✔ Les vidéos du dossier Music se synchronisent toutes seules.",boxNotConnected:"Box non connecté. Une fois connecté, les vidéos du dossier Music apparaîtront toutes seules en playlists.",boxDisconnected:"Box déconnecté.",boxConnectError:"Impossible de se connecter à Box. Réessayez.",boxNeedConnect:"Cette vidéo est dans Box. Connectez Box dans les réglages du compte (touchez votre avatar) pour la lire.",boxSyncing:"Synchronisation de Box…",boxSyncDone:(n)=>"Box synchronisé ✔ Vidéos : "+n+".",boxSyncError:"Impossible de synchroniser Box. Vérifiez votre connexion et réessayez.",boxLastError:"Dernière erreur Box : "});
+Object.assign(STR.pt,{boxLabel:"Box (vídeos da pasta Music)",boxConnect:"Conectar Box",boxDisconnect:"Desconectar Box",boxSync:"Sincronizar Box agora",boxConnected:"Box conectado ✔ Os vídeos da pasta Music sincronizam sozinhos.",boxNotConnected:"Box não conectado. Ao conectar, os vídeos da pasta Music aparecem sozinhos como playlists.",boxDisconnected:"Box desconectado.",boxConnectError:"Não foi possível conectar ao Box. Tente de novo.",boxNeedConnect:"Este vídeo está no Box. Conecte o Box nas configurações da conta (toque no seu avatar) para reproduzi-lo.",boxSyncing:"Sincronizando Box…",boxSyncDone:(n)=>"Box sincronizado ✔ Vídeos: "+n+".",boxSyncError:"Não foi possível sincronizar o Box. Verifique sua conexão e tente de novo.",boxLastError:"Último erro do Box: "});
 const T = STR[LANG];
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1923,6 +1924,7 @@ const BOX_MUSIC_FOLDER_ID="133510013928";
 const BOX_TOKEN_KEY="moje-filmy-box-token";
 const BOX_VERIFIER_KEY="moje-filmy-box-verifier";
 const BOX_STATE_KEY="moje-filmy-box-state";
+const BOX_LAST_ERROR_KEY="moje-filmy-box-last-error";
 let boxSyncRunning=false, boxAutoSyncDone=false, boxSyncPending=false;
 function boxTokenData(){
   try{
@@ -1978,13 +1980,38 @@ function boxDisconnect(){
   boxClearToken();
   toast(T.boxDisconnected);
 }
+/* Diagnostyka: ostatni błąd Box (kod i opis z odpowiedzi Box,
+   bez tokenów i bez kodu autoryzacji) — widoczny w profilu,
+   żeby dało się go sfotografować. */
+function boxRecordError(detail){
+  const text=String(detail||"").replace(/\s+/g," ").trim().slice(0,300);
+  try{
+    if(text) localStorage.setItem(BOX_LAST_ERROR_KEY,text);
+    else localStorage.removeItem(BOX_LAST_ERROR_KEY);
+  }catch(e){}
+  renderBoxSettings();
+  return text;
+}
+function boxErrorToast(detail){
+  const text=boxRecordError(detail);
+  toast(T.boxConnectError+(text?" ("+text+")":""),true);
+}
 async function boxTokenRequest(params){
   const resp=await fetch("https://api.box.com/oauth2/token",{
     method:"POST",
     headers:{"Content-Type":"application/x-www-form-urlencoded"},
     body:new URLSearchParams(params).toString()});
-  if(!resp.ok) throw new Error("box token "+resp.status);
-  return resp.json();
+  const raw=await resp.text();
+  let data=null;
+  try{data=raw?JSON.parse(raw):null;}catch(e){}
+  if(!resp.ok){
+    const code=(data&&(data.error||data.code))||("HTTP "+resp.status);
+    const desc=data&&(data.error_description||data.message);
+    throw new Error(desc?code+": "+desc:String(code));
+  }
+  if(!data) throw new Error("Box: nieprawidłowa odpowiedź (HTTP "
+    +resp.status+")");
+  return data;
 }
 async function boxExchangeCode(code){
   let verifier="";
@@ -1993,6 +2020,7 @@ async function boxExchangeCode(code){
     code:code,client_id:BOX_CLIENT_ID,code_verifier:verifier,
     redirect_uri:BOX_REDIRECT_URI});
   boxSaveToken(data);
+  boxRecordError("");
   try{
     sessionStorage.removeItem(BOX_VERIFIER_KEY);
     sessionStorage.removeItem(BOX_STATE_KEY);
@@ -2010,10 +2038,12 @@ async function boxAccessToken(){
   try{
     const data=await boxTokenRequest({grant_type:"refresh_token",
       refresh_token:d.refreshToken,client_id:BOX_CLIENT_ID});
+    boxRecordError("");
     return boxSaveToken(data).accessToken;
   }catch(e){
     try{console.warn("Box refresh",e);}catch(_){}
     boxClearToken();
+    boxErrorToast(e&&e.message);
     return null;
   }
 }
@@ -2032,6 +2062,13 @@ function renderBoxSettings(){
   const status=$("boxStatus"); if(!status) return;
   const connected=boxConnected();
   status.textContent=connected?T.boxConnected:T.boxNotConnected;
+  const lastErr=$("boxLastError");
+  if(lastErr){
+    let saved="";
+    try{saved=localStorage.getItem(BOX_LAST_ERROR_KEY)||"";}catch(e){}
+    lastErr.textContent=saved?(T.boxLastError||"Box: ")+saved:"";
+    lastErr.classList.toggle("hidden",!saved);
+  }
   $("boxConnectBtn").classList.toggle("hidden",connected);
   $("boxSyncBtn").classList.toggle("hidden",!connected);
   $("boxDisconnectBtn").classList.toggle("hidden",!connected);
@@ -2047,11 +2084,11 @@ async function handleBoxCallback(){
     try{history.replaceState(null,"",location.pathname+location.hash);}
     catch(e){}
   };
-  if(error){clean();toast(T.boxConnectError,true);return;}
+  if(error){clean();boxErrorToast(error+(params.get("error_description")?": "+params.get("error_description"):""));return;}
   let expected="";
   try{expected=sessionStorage.getItem(BOX_STATE_KEY)||"";}catch(e){}
   if(expected&&params.get("state")!==expected){
-    clean();toast(T.boxConnectError,true);return;
+    clean();boxErrorToast("state mismatch");return;
   }
   try{
     await boxExchangeCode(code);
@@ -2063,7 +2100,7 @@ async function handleBoxCallback(){
   }catch(e){
     try{console.warn("Box callback",e);}catch(_){}
     clean();
-    toast(T.boxConnectError,true);
+    boxErrorToast(e&&e.message);
   }
 }
 async function boxApiGet(path,token){
