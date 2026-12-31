@@ -63,6 +63,8 @@ header.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflo
 .btn-red{background:var(--red);color:#fff;border-color:var(--red)}
 .btn-green{background:var(--btn-green-bg);color:var(--btn-green-text);border-color:var(--green)}
 .btn-blue{background:var(--btn-blue-bg);color:var(--btn-blue-text);border-color:var(--blue)}
+.btn-box-blue{background:#0061d5;color:#fff;border-color:#0061d5}
+.btn-sync-green{background:#0b7a35;color:#fff;border-color:#0b7a35}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -381,9 +383,9 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
     <input id="boxSecretInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button id="boxSecretSaveBtn" class="big" type="button"></button>
     <button id="boxSecretRemoveBtn" class="big btn-red hidden" type="button"></button>
-    <button id="boxConnectBtn" class="big btn-blue" type="button"></button>
-    <button id="boxSyncBtn" class="big hidden" type="button"></button>
-    <button id="boxDisconnectBtn" class="big hidden" type="button"></button>
+    <button id="boxConnectBtn" class="big btn-box-blue" type="button"></button>
+    <button id="boxSyncBtn" class="big btn-sync-green hidden" type="button"></button>
+    <button id="boxDisconnectBtn" class="big btn-red hidden" type="button"></button>
     <button id="profileSaveBtn" class="big btn-yellow" type="button"></button>
     <button id="profileCancelBtn" class="big" type="button"></button>
   </div>
