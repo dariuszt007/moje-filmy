@@ -373,6 +373,11 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
     <div id="themeGrid" class="choicegrid"></div>
     <label id="cardSizeLabel"></label>
     <div id="cardSizeGrid" class="choicegrid"></div>
+    <label id="boxLabel"></label>
+    <p id="boxStatus" class="muted small"></p>
+    <button id="boxConnectBtn" class="big btn-blue" type="button"></button>
+    <button id="boxSyncBtn" class="big hidden" type="button"></button>
+    <button id="boxDisconnectBtn" class="big hidden" type="button"></button>
     <button id="profileSaveBtn" class="big btn-yellow" type="button"></button>
     <button id="profileCancelBtn" class="big" type="button"></button>
   </div>
@@ -991,6 +996,15 @@ Object.assign(STR.es,{urlLabel:"Enlace de YouTube o de tu propio vídeo (Box, .m
 Object.assign(STR.de,{urlLabel:"YouTube-Link oder eigene Videodatei (Box, .mp4)",urlPh:"YouTube-, Box- oder .mp4-Link einfügen…",previewBtn:"Titel holen / Link prüfen",badLink:"Das sieht nicht nach einem YouTube-Link oder einer Videodatei aus (Box, .mp4, .webm, .mov).",needLink:"Füge zuerst einen Link ein.",emptyFilms:"Noch keine Videos. Füge oben einen YouTube-Link oder einen Link zu deiner eigenen Datei ein und drücke „Video hinzufügen“.",filePreview:"Eigene Videodatei ✔ — gib einen Titel ein, wenn du einen anderen möchtest.",ownFile:"📁 Eigene Datei",pip:"Bild-in-Bild (kleines Fenster)",pipFail:"Bild-in-Bild funktioniert in diesem Browser nicht.",fileError:"Die Datei konnte nicht geladen werden. Prüfe, ob der Link öffentlich geteilt ist (Box) und das Format in diesem Browser läuft. Mit ⏭ geht es weiter.",filePlayerHint:"Eigene Datei: Mit der 🖼-Taste öffnest du ein kleines Bild-in-Bild-Fenster und kannst andere Apps nutzen. Das nächste Video startet von selbst.",editTitleHintFile:"Ein leerer Titel behält den aktuellen Titel."});
 Object.assign(STR.fr,{urlLabel:"Lien YouTube ou votre propre vidéo (Box, .mp4)",urlPh:"Collez un lien YouTube, Box ou .mp4…",previewBtn:"Obtenir le titre / vérifier le lien",badLink:"Cela ne ressemble ni à un lien YouTube ni à un fichier vidéo (Box, .mp4, .webm, .mov).",needLink:"Collez d’abord un lien.",emptyFilms:"Aucune vidéo. Collez un lien YouTube ou vers votre propre fichier ci-dessus et appuyez sur « Ajouter une vidéo ».",filePreview:"Votre propre fichier vidéo ✔ — saisissez un titre si vous en voulez un autre.",ownFile:"📁 Fichier personnel",pip:"Image dans l’image (petite fenêtre)",pipFail:"L’image dans l’image ne fonctionne pas dans ce navigateur.",fileError:"Impossible de charger le fichier. Vérifiez que le lien est partagé publiquement (Box) et que le format se lit dans ce navigateur. Vous pouvez passer au suivant avec ⏭.",filePlayerHint:"Fichier personnel : le bouton 🖼 ouvre une petite fenêtre et vous pouvez utiliser d’autres applications. La vidéo suivante démarre toute seule.",editTitleHintFile:"Un titre vide conserve le titre actuel."});
 Object.assign(STR.pt,{urlLabel:"Link do YouTube ou do seu próprio vídeo (Box, .mp4)",urlPh:"Cole um link do YouTube, Box ou .mp4…",previewBtn:"Obter título / verificar link",badLink:"Isso não parece um link do YouTube nem um arquivo de vídeo (Box, .mp4, .webm, .mov).",needLink:"Cole um link primeiro.",emptyFilms:"Ainda não há vídeos. Cole um link do YouTube ou do seu próprio arquivo acima e toque em “Adicionar vídeo”.",filePreview:"Seu próprio arquivo de vídeo ✔ — digite um título se quiser outro.",ownFile:"📁 Arquivo próprio",pip:"Imagem dentro da imagem (janela pequena)",pipFail:"A imagem dentro da imagem não funciona neste navegador.",fileError:"Não foi possível carregar o arquivo. Verifique se o link está compartilhado publicamente (Box) e se o formato toca neste navegador. Você pode avançar com ⏭.",filePlayerHint:"Arquivo próprio: com o botão 🖼 você abre a janelinha e pode usar outros aplicativos. O próximo vídeo começa sozinho.",editTitleHintFile:"Um título vazio mantém o título atual."});
+
+/* Box API (OAuth PKCE): połączenie, synchronizacja folderu Music. */
+Object.assign(STR.pl,{boxLabel:"Box (filmy z folderu Music)",boxConnect:"Połącz Box",boxDisconnect:"Rozłącz Box",boxSync:"Synchronizuj Box teraz",boxConnected:"Box połączony ✔ Filmy z folderu Music synchronizują się automatycznie.",boxNotConnected:"Box niepołączony. Po połączeniu filmy z folderu Music pojawią się same jako playlisty.",boxDisconnected:"Box rozłączony.",boxConnectError:"Nie udało się połączyć z Box. Spróbuj jeszcze raz.",boxNeedConnect:"Ten film jest w Box. Połącz Box w ustawieniach konta (kliknij swój avatar), żeby go odtworzyć.",boxSyncing:"Synchronizuję Box…",boxSyncDone:(n)=>"Box zsynchronizowany ✔ Filmów wideo: "+n+".",boxSyncError:"Nie udało się zsynchronizować Box. Sprawdź połączenie i spróbuj jeszcze raz."});
+Object.assign(STR.ja,{boxLabel:"Box（Musicフォルダの動画）",boxConnect:"Boxを接続",boxDisconnect:"Boxの接続を解除",boxSync:"今すぐBoxを同期",boxConnected:"Box接続済み ✔ Musicフォルダの動画は自動で同期されます。",boxNotConnected:"Box未接続。接続するとMusicフォルダの動画がプレイリストとして自動で表示されます。",boxDisconnected:"Boxの接続を解除しました。",boxConnectError:"Boxに接続できませんでした。もう一度お試しください。",boxNeedConnect:"この動画はBoxにあります。再生するにはアカウント設定（アバターをタップ）でBoxを接続してください。",boxSyncing:"Boxを同期中…",boxSyncDone:(n)=>"Box同期完了 ✔ 動画："+n+"本。",boxSyncError:"Boxを同期できませんでした。接続を確認してもう一度お試しください。"});
+Object.assign(STR.en,{boxLabel:"Box (videos from the Music folder)",boxConnect:"Connect Box",boxDisconnect:"Disconnect Box",boxSync:"Sync Box now",boxConnected:"Box connected ✔ Videos from the Music folder sync automatically.",boxNotConnected:"Box not connected. Once connected, videos from the Music folder appear by themselves as playlists.",boxDisconnected:"Box disconnected.",boxConnectError:"Could not connect to Box. Please try again.",boxNeedConnect:"This video is in Box. Connect Box in your account settings (tap your avatar) to play it.",boxSyncing:"Syncing Box…",boxSyncDone:(n)=>"Box synced ✔ Videos: "+n+".",boxSyncError:"Could not sync Box. Check your connection and try again."});
+Object.assign(STR.es,{boxLabel:"Box (vídeos de la carpeta Music)",boxConnect:"Conectar Box",boxDisconnect:"Desconectar Box",boxSync:"Sincronizar Box ahora",boxConnected:"Box conectado ✔ Los vídeos de la carpeta Music se sincronizan solos.",boxNotConnected:"Box no conectado. Al conectarlo, los vídeos de la carpeta Music aparecerán solos como listas.",boxDisconnected:"Box desconectado.",boxConnectError:"No se pudo conectar con Box. Inténtalo de nuevo.",boxNeedConnect:"Este vídeo está en Box. Conecta Box en los ajustes de tu cuenta (toca tu avatar) para reproducirlo.",boxSyncing:"Sincronizando Box…",boxSyncDone:(n)=>"Box sincronizado ✔ Vídeos: "+n+".",boxSyncError:"No se pudo sincronizar Box. Comprueba tu conexión e inténtalo de nuevo."});
+Object.assign(STR.de,{boxLabel:"Box (Videos aus dem Ordner Music)",boxConnect:"Box verbinden",boxDisconnect:"Box trennen",boxSync:"Box jetzt synchronisieren",boxConnected:"Box verbunden ✔ Videos aus dem Ordner Music synchronisieren sich automatisch.",boxNotConnected:"Box nicht verbunden. Nach dem Verbinden erscheinen Videos aus dem Ordner Music von selbst als Playlists.",boxDisconnected:"Box getrennt.",boxConnectError:"Verbindung zu Box fehlgeschlagen. Bitte erneut versuchen.",boxNeedConnect:"Dieses Video liegt in Box. Verbinde Box in deinen Kontoeinstellungen (tippe auf deinen Avatar), um es abzuspielen.",boxSyncing:"Box wird synchronisiert…",boxSyncDone:(n)=>"Box synchronisiert ✔ Videos: "+n+".",boxSyncError:"Box-Synchronisierung fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut."});
+Object.assign(STR.fr,{boxLabel:"Box (vidéos du dossier Music)",boxConnect:"Connecter Box",boxDisconnect:"Déconnecter Box",boxSync:"Synchroniser Box maintenant",boxConnected:"Box connecté ✔ Les vidéos du dossier Music se synchronisent toutes seules.",boxNotConnected:"Box non connecté. Une fois connecté, les vidéos du dossier Music apparaîtront toutes seules en playlists.",boxDisconnected:"Box déconnecté.",boxConnectError:"Impossible de se connecter à Box. Réessayez.",boxNeedConnect:"Cette vidéo est dans Box. Connectez Box dans les réglages du compte (touchez votre avatar) pour la lire.",boxSyncing:"Synchronisation de Box…",boxSyncDone:(n)=>"Box synchronisé ✔ Vidéos : "+n+".",boxSyncError:"Impossible de synchroniser Box. Vérifiez votre connexion et réessayez."});
+Object.assign(STR.pt,{boxLabel:"Box (vídeos da pasta Music)",boxConnect:"Conectar Box",boxDisconnect:"Desconectar Box",boxSync:"Sincronizar Box agora",boxConnected:"Box conectado ✔ Os vídeos da pasta Music sincronizam sozinhos.",boxNotConnected:"Box não conectado. Ao conectar, os vídeos da pasta Music aparecem sozinhos como playlists.",boxDisconnected:"Box desconectado.",boxConnectError:"Não foi possível conectar ao Box. Tente de novo.",boxNeedConnect:"Este vídeo está no Box. Conecte o Box nas configurações da conta (toque no seu avatar) para reproduzi-lo.",boxSyncing:"Sincronizando Box…",boxSyncDone:(n)=>"Box sincronizado ✔ Vídeos: "+n+".",boxSyncError:"Não foi possível sincronizar o Box. Verifique sua conexão e tente de novo."});
 const T = STR[LANG];
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1244,6 +1258,8 @@ function parseVideoId(url){
    to "file-" + hash adresu strumienia: ten sam link = ten sam
    film (deduplikacja, playlisty, ❤️ wirtualnych jak przy YT). */
 function isFileVideo(v){return !!v&&v.type==="file";}
+function isBoxVideo(v){return !!v&&v.type==="box"&&!!v.boxFileId;}
+function isFileLike(v){return isFileVideo(v)||isBoxVideo(v);}
 function fileVideoId(streamUrl){
   let h1=0xdeadbeef,h2=0x41c6ce57;
   const str=String(streamUrl||"");
@@ -1357,7 +1373,8 @@ function virtualVideos(){
       let v=byId.get(it.videoId);
       if(!v){
         v={id:"shared:"+it.videoId,videoId:it.videoId,
-          type:it.type==="file"?"file":undefined,
+          type:(it.type==="file"||it.type==="box")?it.type:undefined,
+          boxFileId:it.type==="box"?String(it.boxFileId||""):undefined,
           url:it.type==="file"&&it.url?it.url
             :"https://www.youtube.com/watch?v="+it.videoId,
           sourceUrl:it.sourceUrl||"",
@@ -1467,10 +1484,12 @@ function renderFilms(){
        Wirtualny: badge'e wszystkich cudzych playlist, w których jest. */
     const pls=v.shared?v.sharedPlaylists
       :accessiblePlaylists().filter(p=>p.items.some(i=>i.videoId===v.videoId)).slice(0,1);
-    const meta=[isFileVideo(v)?T.ownFile:v.author,v.category].filter(Boolean).join(" · ");
+    const meta=[isFileLike(v)?T.ownFile:v.author,v.category].filter(Boolean).join(" · ");
     return '<article class="card">'
-    +(isFileVideo(v)
-      ?'<div class="filethumb" data-act="play" data-id="'+esc(v.id)+'" data-vid="'+esc(v.videoId)+'" data-url="'+esc(v.url||"")+'" aria-hidden="true">🎬</div>'
+    +(isFileLike(v)
+      ?'<div class="filethumb" data-act="play" data-id="'+esc(v.id)+'" data-vid="'+esc(v.videoId)+'"'
+        +(isBoxVideo(v)?' data-box-id="'+esc(v.boxFileId)+'"':' data-url="'+esc(v.url||"")+'"')
+        +' aria-hidden="true">🎬</div>'
       :'<img class="thumb" alt="" loading="lazy" data-act="play" data-id="'+esc(v.id)
         +'" src="https://i.ytimg.com/vi/'+esc(v.videoId)+'/hqdefault.jpg">')
     +'<div class="body">'
@@ -1548,6 +1567,9 @@ async function thumbCacheSet(key,dataUrl){
   }catch(e){/* cache jest opcjonalny */}
 }
 function setupFileThumbs(root){
+  root.querySelectorAll(".filethumb[data-box-id]").forEach(el=>{
+    if(!el.dataset.thumbDone) observeThumb(el);
+  });
   const els=root.querySelectorAll(".filethumb[data-url]");
   els.forEach(el=>{
     const url=el.dataset.url,vid=el.dataset.vid||"";
@@ -1593,6 +1615,21 @@ function pumpThumbs(){
 }
 function generateThumb(el){
   return new Promise(resolve=>{
+    if(el.dataset.boxId){
+      /* Miniaturka Box prosto z API (gotowy obraz, bez pobierania
+         filmu); bez tokenu zostaje placeholder 🎬. */
+      if(el.dataset.thumbDone||!el.isConnected){resolve();return;}
+      boxAccessToken().then(token=>{
+        if(!token||!el.isConnected){resolve();return;}
+        const img=document.createElement("img");
+        img.alt="";img.loading="lazy";
+        img.onload=()=>{el.dataset.thumbDone="1";resolve();};
+        img.onerror=()=>{img.remove();resolve();};
+        el.appendChild(img);
+        img.src=boxThumbUrl(el.dataset.boxId,token);
+      }).catch(()=>resolve());
+      return;
+    }
     const url=el.dataset.url,vid=el.dataset.vid||"";
     const key=thumbKey(vid,url);
     if(el.dataset.thumbDone){resolve();return;}
@@ -1662,6 +1699,11 @@ function normalizePlaylistItem(it){
     item.type="file";item.url=String(it.url);
     if(it.sourceUrl) item.sourceUrl=String(it.sourceUrl);
   }
+  /* Film z Box API: pozycja niesie tylko ID pliku Box (bez tokenu);
+     współedytor odtwarza go przez własne połączenie Box. */
+  if(it.type==="box"&&it.boxFileId){
+    item.type="box";item.boxFileId=String(it.boxFileId);
+  }
   return item;
 }
 function normalizePlaylist(p){
@@ -1675,6 +1717,7 @@ function playlistItemFromVideo(v){
     item.type="file";item.url=v.url;
     if(v.sourceUrl) item.sourceUrl=v.sourceUrl;
   }
+  if(isBoxVideo(v)){item.type="box";item.boxFileId=String(v.boxFileId);}
   return item;
 }
 function movePlaylistItem(items,idx,dir){
@@ -1867,6 +1910,288 @@ async function migrateFoldersToPlaylists(){
   }finally{migratingFolders=false;}
 }
 
+
+/* ---------- Box API: OAuth 2.0 z PKCE + synchronizacja Music ----------
+   Aplikacja użytkownika w Box Developer Console (typ Użytkownik).
+   Bez client secret w kodzie: PKCE (S256), tokeny tylko w
+   localStorage tego urządzenia, nigdy w Firestore. Po połączeniu
+   folder Music synchronizuje się raz przy otwarciu strony:
+   folder z wideo = playlista, film = typ "box" z boxFileId. */
+const BOX_CLIENT_ID="w1am9bxba276fp7t1e7ac9h6eswh6l5f";
+const BOX_REDIRECT_URI="https://dariuszt007.github.io/moje-filmy/";
+const BOX_MUSIC_FOLDER_ID="133510013928";
+const BOX_TOKEN_KEY="moje-filmy-box-token";
+const BOX_VERIFIER_KEY="moje-filmy-box-verifier";
+const BOX_STATE_KEY="moje-filmy-box-state";
+let boxSyncRunning=false, boxAutoSyncDone=false, boxSyncPending=false;
+function boxTokenData(){
+  try{
+    const d=JSON.parse(localStorage.getItem(BOX_TOKEN_KEY)||"null");
+    return (d&&d.accessToken)?d:null;
+  }catch(e){return null;}
+}
+function boxConnected(){return !!boxTokenData();}
+function boxSaveToken(data){
+  const prev=boxTokenData()||{};
+  const out={accessToken:data.access_token||prev.accessToken||"",
+    refreshToken:data.refresh_token||prev.refreshToken||"",
+    expiresAt:Date.now()+((Number(data.expires_in)||3600)*1000)};
+  try{localStorage.setItem(BOX_TOKEN_KEY,JSON.stringify(out));}catch(e){}
+  return out;
+}
+function boxClearToken(){
+  try{localStorage.removeItem(BOX_TOKEN_KEY);}catch(e){}
+  renderBoxSettings();
+}
+function base64Url(bytes){
+  let bin="";bytes.forEach(b=>{bin+=String.fromCharCode(b);});
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function randomTokenString(len){
+  const arr=new Uint8Array(len);
+  (window.crypto||crypto).getRandomValues(arr);
+  return base64Url(arr);
+}
+async function boxPkceChallenge(verifier){
+  const digest=await (window.crypto||crypto).subtle.digest(
+    "SHA-256",new TextEncoder().encode(verifier));
+  return base64Url(new Uint8Array(digest));
+}
+async function boxAuthorizeUrl(){
+  const verifier=randomTokenString(48);
+  const state=randomTokenString(24);
+  try{
+    sessionStorage.setItem(BOX_VERIFIER_KEY,verifier);
+    sessionStorage.setItem(BOX_STATE_KEY,state);
+  }catch(e){}
+  const challenge=await boxPkceChallenge(verifier);
+  const q=new URLSearchParams({response_type:"code",
+    client_id:BOX_CLIENT_ID,redirect_uri:BOX_REDIRECT_URI,
+    state:state,code_challenge:challenge,code_challenge_method:"S256"});
+  return "https://account.box.com/api/oauth2/authorize?"+q.toString();
+}
+async function boxConnect(){
+  try{location.href=await boxAuthorizeUrl();}
+  catch(e){toast(T.boxConnectError,true);}
+}
+function boxDisconnect(){
+  boxClearToken();
+  toast(T.boxDisconnected);
+}
+async function boxTokenRequest(params){
+  const resp=await fetch("https://api.box.com/oauth2/token",{
+    method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams(params).toString()});
+  if(!resp.ok) throw new Error("box token "+resp.status);
+  return resp.json();
+}
+async function boxExchangeCode(code){
+  let verifier="";
+  try{verifier=sessionStorage.getItem(BOX_VERIFIER_KEY)||"";}catch(e){}
+  const data=await boxTokenRequest({grant_type:"authorization_code",
+    code:code,client_id:BOX_CLIENT_ID,code_verifier:verifier,
+    redirect_uri:BOX_REDIRECT_URI});
+  boxSaveToken(data);
+  try{
+    sessionStorage.removeItem(BOX_VERIFIER_KEY);
+    sessionStorage.removeItem(BOX_STATE_KEY);
+  }catch(e){}
+  return data;
+}
+/* Ważny access token albo null; odświeża refresh_tokenem, gdy
+   wygasł lub wygaśnie w ciągu minuty. Błąd odświeżenia = rozłączenie
+   (komunikat dopiero przy próbie użycia, strona działa dalej). */
+async function boxAccessToken(){
+  const d=boxTokenData();
+  if(!d) return null;
+  if(d.expiresAt&&d.expiresAt>Date.now()+60000) return d.accessToken;
+  if(!d.refreshToken){boxClearToken();return null;}
+  try{
+    const data=await boxTokenRequest({grant_type:"refresh_token",
+      refresh_token:d.refreshToken,client_id:BOX_CLIENT_ID});
+    return boxSaveToken(data).accessToken;
+  }catch(e){
+    try{console.warn("Box refresh",e);}catch(_){}
+    boxClearToken();
+    return null;
+  }
+}
+function boxThumbUrl(boxFileId,token){
+  return "https://api.box.com/2.0/files/"+encodeURIComponent(boxFileId)
+    +"/thumbnail.png?min_width=320&min_height=180&access_token="
+    +encodeURIComponent(token);
+}
+async function boxContentUrl(boxFileId){
+  const token=await boxAccessToken();
+  if(!token) return null;
+  return "https://api.box.com/2.0/files/"+encodeURIComponent(boxFileId)
+    +"/content?access_token="+encodeURIComponent(token);
+}
+function renderBoxSettings(){
+  const status=$("boxStatus"); if(!status) return;
+  const connected=boxConnected();
+  status.textContent=connected?T.boxConnected:T.boxNotConnected;
+  $("boxConnectBtn").classList.toggle("hidden",connected);
+  $("boxSyncBtn").classList.toggle("hidden",!connected);
+  $("boxDisconnectBtn").classList.toggle("hidden",!connected);
+}
+/* Powrót z autoryzacji Box (?code= albo ?error=): wymiana kodu,
+   czyszczenie adresu, synchronizacja po wczytaniu biblioteki. */
+async function handleBoxCallback(){
+  let params=null;
+  try{params=new URLSearchParams(location.search);}catch(e){return;}
+  const code=params.get("code"), error=params.get("error");
+  if(!code&&!error) return;
+  const clean=()=>{
+    try{history.replaceState(null,"",location.pathname+location.hash);}
+    catch(e){}
+  };
+  if(error){clean();toast(T.boxConnectError,true);return;}
+  let expected="";
+  try{expected=sessionStorage.getItem(BOX_STATE_KEY)||"";}catch(e){}
+  if(expected&&params.get("state")!==expected){
+    clean();toast(T.boxConnectError,true);return;
+  }
+  try{
+    await boxExchangeCode(code);
+    clean();
+    renderBoxSettings();
+    toast(T.boxConnected);
+    boxSyncPending=true;
+    maybeBoxAutoSync();
+  }catch(e){
+    try{console.warn("Box callback",e);}catch(_){}
+    clean();
+    toast(T.boxConnectError,true);
+  }
+}
+async function boxApiGet(path,token){
+  const resp=await fetch("https://api.box.com/2.0"+path,{
+    headers:{Authorization:"Bearer "+token}});
+  if(!resp.ok) throw new Error("box api "+resp.status);
+  return resp.json();
+}
+const BOX_VIDEO_RE=/\.(mp4|mov|m4v|webm)$/i;
+const BOX_GENERIC_FOLDER=/^(video|videos|film|filmy|movies?)$/i;
+function boxPlaylistName(folderName,parentName,isDuplicate){
+  const name=String(folderName||"").trim()||"Box";
+  if((BOX_GENERIC_FOLDER.test(name)||isDuplicate)&&parentName)
+    return parentName+" "+name;
+  return name;
+}
+/* Rekurencyjny spis folderu Music: grupy {folderName,parentName,
+   files:[{id,name}]} tylko dla folderów z plikami wideo. */
+async function boxCollectMusic(token){
+  const groups=[];
+  const walk=async(folderId,folderName,parentName)=>{
+    const files=[];const subfolders=[];
+    let offset=0;
+    for(;;){
+      const data=await boxApiGet("/folders/"+encodeURIComponent(folderId)
+        +"/items?fields=id,name,type&limit=1000&offset="+offset,token);
+      const entries=Array.isArray(data.entries)?data.entries:[];
+      for(const en of entries){
+        if(en.type==="folder") subfolders.push(en);
+        else if(en.type==="file"&&BOX_VIDEO_RE.test(en.name||""))
+          files.push({id:String(en.id),name:String(en.name)});
+      }
+      offset+=entries.length;
+      if(!entries.length||offset>=(Number(data.total_count)||0)) break;
+    }
+    if(files.length) groups.push({folderName,parentName,files});
+    for(const sub of subfolders)
+      await walk(String(sub.id),String(sub.name||""),folderName);
+  };
+  await walk(BOX_MUSIC_FOLDER_ID,"Music","");
+  const counts={};
+  groups.forEach(g=>{counts[g.folderName]=(counts[g.folderName]||0)+1;});
+  groups.forEach(g=>{
+    g.playlistName=boxPlaylistName(g.folderName,g.parentName,
+      counts[g.folderName]>1);
+  });
+  return groups;
+}
+/* Synchronizacja: filmy Box do biblioteki (bez duplikatów po
+   boxapi-{id}), playlisty po nazwie własnej playlisty; pozycje Box
+   w playlistach odzwierciedlają bieżący stan folderów — usunięty
+   z Box znika z playlisty, ręczne filmy YouTube/plików zostają. */
+async function syncBox(manual){
+  if(boxSyncRunning) return;
+  if(!boxConnected()){if(manual)toast(T.boxNeedConnect,true);return;}
+  boxSyncRunning=true;
+  if(manual) toast(T.boxSyncing);
+  try{
+    const token=await boxAccessToken();
+    if(!token) throw new Error("no box token");
+    const groups=await boxCollectMusic(token);
+    let total=0;
+    const desiredByPlaylist=new Map(); /* nazwa -> [videoId] */
+    for(const g of groups){
+      const ids=[];
+      for(const f of g.files){
+        total++;
+        const videoId="boxapi-"+f.id;
+        ids.push(videoId);
+        if(!videos.some(v=>v.videoId===videoId)){
+          const title=f.name.replace(BOX_VIDEO_RE,"");
+          const doc={videoId,type:"box",boxFileId:f.id,title,
+            author:"",category:g.playlistName,favorite:false,
+            createdAt:Date.now()};
+          const saved=await store.addVideo(doc);
+          if(!videos.some(v=>v.videoId===videoId))
+            videos.push(Object.assign({},doc,{id:saved&&saved.id}));
+        }
+      }
+      desiredByPlaylist.set(g.playlistName,ids);
+    }
+    const itemFor=videoId=>{
+      const v=videos.find(x=>x.videoId===videoId);
+      return v?playlistItemFromVideo(v):null;
+    };
+    for(const [name,ids] of desiredByPlaylist){
+      let pl=ownPlaylists().find(p=>p.name===name);
+      if(!pl){
+        pl=await store.addPlaylist(name);
+        if(!playlists.some(p=>p.id===pl.id)) playlists.push(pl);
+      }
+      const keep=(pl.items||[]).filter(i=>i.type!=="box");
+      const boxItems=ids.map(itemFor).filter(Boolean);
+      const merged=keep.concat(boxItems);
+      const same=JSON.stringify((pl.items||[]).map(i=>i.videoId))
+        ===JSON.stringify(merged.map(i=>i.videoId));
+      if(!same) await store.setPlaylistItems(pl.id,merged);
+      pl.items=merged;
+    }
+    /* Pozycje Box poza swoją playlistą (film przeniesiony/usunięty
+       z Box) znikają z pozostałych własnych playlist. */
+    for(const pl of ownPlaylists()){
+      if(desiredByPlaylist.has(pl.name)) continue;
+      if((pl.items||[]).some(i=>i.type==="box")){
+        const merged=pl.items.filter(i=>i.type!=="box");
+        await store.setPlaylistItems(pl.id,merged);
+        pl.items=merged;
+      }
+    }
+    boxAutoSyncDone=true;boxSyncPending=false;
+    renderAll();
+    toast(T.boxSyncDone(total));
+  }catch(e){
+    try{console.warn("Box sync",e);}catch(_){}
+    toast(T.boxSyncError,true);
+  }finally{
+    boxSyncRunning=false;
+    renderBoxSettings();
+  }
+}
+/* Automatyczna synchronizacja najwyżej raz na otwarcie strony,
+   dopiero gdy biblioteka i playlisty są wczytane (inaczej duplikaty). */
+function maybeBoxAutoSync(){
+  if(boxAutoSyncDone||boxSyncRunning||!boxConnected()) return;
+  if(!TEST_MODE&&(!videosLoaded||!playlistsOwnerLoaded)) return;
+  syncBox(false);
+}
+
 /* ---------- Profil: nazwa i avatar ---------- */
 function validAvatarDataUrl(v){
   return typeof v==="string"&&/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:"";
@@ -2037,6 +2362,7 @@ function openProfileModal(){
   applyFontScale(profile.fontScale);
   applyTheme(profile.theme);
   applyCardSize(profile.cardSize);
+  renderBoxSettings();
   $("profileModal").classList.remove("hidden");
 }
 async function loadAvatarImage(file){
@@ -2292,7 +2618,7 @@ function clearAdvanceWatchdog(){
    Sandbox bez allow-popups/allow-top-navigation blokuje otwieranie
    youtube.com po kliknięciu tytułu/logo wewnątrz odtwarzacza. */
 function createPlayerIframe(index){
-  if(isFileVideo(queue[index])){createFilePlayer(index);return;}
+  if(isFileLike(queue[index])){createFilePlayer(index);return;}
   if(playerVideoEl){
     /* Kolejka mieszana plik -> YouTube: PiP dotyczy tylko plików,
        więc przy przejściu na YouTube zamykamy je świadomie. */
@@ -2458,12 +2784,29 @@ function createFilePlayer(index){
   const video=ensureFileVideoEl();
   const errBox=$("fileErrorMsg");
   if(errBox) errBox.classList.add("hidden");
-  /* Tylko src się zmienia — element, PiP i sesja grają dalej.
-     Bez pauzy przed zmianą: pauza w PiP potrafi zatrzymać okienko. */
-  if(video.getAttribute("src")!==v.url){
-    video.setAttribute("src",v.url);
-  }else if(video.ended){
-    try{video.currentTime=0;}catch(e){}
+  const token=playerLoadToken;
+  const startWithUrl=(url)=>{
+    if(playerVideoEl!==video||token!==playerLoadToken) return;
+    if(!url){
+      if(errBox){errBox.textContent=T.boxNeedConnect;errBox.classList.remove("hidden");}
+      updatePlayerInfo();return;
+    }
+    /* Tylko src się zmienia — element, PiP i sesja grają dalej.
+       Bez pauzy przed zmianą: pauza w PiP potrafi zatrzymać okienko. */
+    if(video.getAttribute("src")!==url){
+      video.setAttribute("src",url);
+    }else if(video.ended){
+      try{video.currentTime=0;}catch(e){}
+    }
+    updatePlayerInfo();
+    attemptFilePlay(video,token,0);
+  };
+  if(isBoxVideo(v)){
+    /* Adres z tokenem budujemy dopiero przy odtwarzaniu (token
+       odświeżony w razie potrzeby); do Firestore token nie trafia. */
+    boxContentUrl(v.boxFileId).then(startWithUrl).catch(()=>startWithUrl(null));
+  }else{
+    startWithUrl(v.url);
   }
   try{
     if(navigator.mediaSession&&window.MediaMetadata){
@@ -2478,8 +2821,6 @@ function createFilePlayer(index){
       });
     }
   }catch(e){}
-  updatePlayerInfo();
-  attemptFilePlay(video,playerLoadToken,0);
 }
 function sendPlayerCommand(func,args){
   if(!playerIframe||!playerIframe.contentWindow) return false;
@@ -2498,7 +2839,7 @@ function startInternalPlaylist(){
   /* Kolejka mieszana z plikami: wewnętrzna playlista YT nie może
      dostać ID plików — przejścia robi strona (loadVideoById /
      natywny <video>), koniec filmu wykrywamy jak w fallbacku. */
-  if(queue.some(isFileVideo)){playlistFailed=true;return;}
+  if(queue.some(isFileLike)){playlistFailed=true;return;}
   playlistSent=true;
   const ids=queue.map(v=>v.videoId);
   if(!sendPlayerCommand("loadPlaylist",[ids,queueIndex,0])){
@@ -2527,7 +2868,7 @@ function startInternalPlaylist(){
 function goToQueue(index){
   if(index<0||index>=queue.length) return;
   markWatched(queue[index].videoId);
-  if(isFileVideo(queue[index])||playerVideoEl){createPlayerIframe(index);return;}
+  if(isFileLike(queue[index])||playerVideoEl){createPlayerIframe(index);return;}
   if(!playerReady||!playerIframe){createPlayerIframe(index);return;}
   clearAdvanceWatchdog();
   if(playlistMode){
@@ -2583,10 +2924,10 @@ function updatePlayerInfo(){
   $("playerMeta").textContent=meta;
   $("prevBtn").disabled=queueIndex===0&&!loopOn;
   $("nextBtn").disabled=queueIndex>=queue.length-1&&!loopOn;
-  const showPip=isFileVideo(v)&&pipSupported(playerVideoEl);
+  const showPip=isFileLike(v)&&pipSupported(playerVideoEl);
   $("pipBtn").classList.toggle("hidden",!showPip);
   document.querySelector(".playerBtns").classList.toggle("has-pip",showPip);
-  $("playerHint").textContent=isFileVideo(v)?T.filePlayerHint:T.playerHint;
+    $("playerHint").textContent=isFileLike(v)?T.filePlayerHint:T.playerHint;
   $("queueList").innerHTML=queue.map((q,i)=>
     '<button type="button" class="queueitem'+(i===queueIndex?" current":"")+'" data-qidx="'+i+'">'
     +(i===queueIndex?"▶ ":"")+(i+1)+". "+esc(q.title)+"</button>").join("");
@@ -2618,7 +2959,7 @@ function closePlayer(){
    nie potwierdził startu w 3 s, fallback loadVideoById. */
 function startLoopRound(){
   if(queue.length===0) return;
-  if(queue.some(isFileVideo)){
+  if(queue.some(isFileLike)){
     if(shuffleOn&&queue.length>1) queue=shuffledCopy(queue);
     markWatched(queue[0].videoId);
     createPlayerIframe(0);
@@ -2948,6 +3289,7 @@ function buildBackup(){
         lastWatchedAt:v.lastWatchedAt||null};
       if(isFileVideo(v)){out.type="file";out.url=v.url||"";
         out.sourceUrl=v.sourceUrl||"";}
+      if(isBoxVideo(v)){out.type="box";out.boxFileId=String(v.boxFileId);}
       return out;}),
     playlists:unifiedPlaylists().map(p=>({name:p.name,
       shared:isShared(p),ownerEmail:p.ownerEmail||"",
@@ -2987,7 +3329,14 @@ async function importBackupData(data){
     if(!v||!/^[A-Za-z0-9_-]{6,}$/.test(String(v.videoId||""))){skipped++;continue;}
     if(known.has(v.videoId)){skipped++;continue;}
     const isFile=v.type==="file"&&/^https?:\/\//.test(String(v.url||""));
-    const doc=isFile
+    const isBox=v.type==="box"&&!!v.boxFileId;
+    const doc=isBox
+      ?{videoId:v.videoId,type:"box",boxFileId:String(v.boxFileId),
+        title:String(v.title||v.videoId),
+        author:String(v.author||""),category:String(v.category||""),
+        favorite:!!v.favorite,
+        createdAt:typeof v.createdAt==="number"?v.createdAt:base+i}
+      :isFile
       ?{videoId:v.videoId,type:"file",url:String(v.url),
         sourceUrl:String(v.sourceUrl||v.url),
         title:String(v.title||v.videoId),
@@ -3152,7 +3501,7 @@ async function addVideoFromForm(){
 }
 function openEdit(v){
   editingVideoId=v.id;
-  $("editTitleHint").textContent=isFileVideo(v)?T.editTitleHintFile:T.editTitleHint;
+  $("editTitleHint").textContent=isFileLike(v)?T.editTitleHintFile:T.editTitleHint;
   $("editTitle").value=v.title||"";
   $("editCategory").value=v.category||"";
   /* Playlista: rozwijana lista pokazuje bieżącą playlistę
@@ -3194,7 +3543,10 @@ document.addEventListener("click",async e=>{
         /* Wirtualny film do własnej biblioteki: tytuł/autor z pozycji
            playlisty, ❤️ i czas oglądania przechodzą na własny film,
            film zostaje też na wspólnej playliście. */
-        const doc=isFileVideo(v)
+        const doc=isBoxVideo(v)
+          ?{videoId:v.videoId,type:"box",boxFileId:String(v.boxFileId),
+            title:v.title,author:v.author||"",category:"",createdAt:Date.now()}
+          :isFileVideo(v)
           ?{videoId:v.videoId,type:"file",url:v.url,
             sourceUrl:v.sourceUrl||v.url,title:v.title,
             author:v.author||"",category:"",createdAt:Date.now()}
@@ -3297,7 +3649,7 @@ function subscribeLibrary(){
   const sub=(name,setter)=>libraryUnsubscribers.push(userCol(name).onSnapshot(snap=>{
     setter(snap.docs.map(d=>Object.assign({id:d.id},d.data())));renderAll();
   },err=>toastError(err)));
-  sub("videos",d=>{videos=d;videosLoaded=true;migrateLegacyPlaylists();migrateFoldersToPlaylists();});
+  sub("videos",d=>{videos=d;videosLoaded=true;migrateLegacyPlaylists();migrateFoldersToPlaylists();maybeBoxAutoSync();});
   /* Foldery czytamy tylko do jednorazowej migracji na playlisty. */
   sub("folders",d=>{folders=d;foldersLoaded=true;migrateFoldersToPlaylists();});
   /* Stare prywatne playlisty: tylko do automatycznej migracji na
@@ -3318,7 +3670,7 @@ function subscribeLibrary(){
   const applyPlaylists=()=>{
     const ids=new Set([...plSets.owner,...plSets.member]);
     playlists=[...ids].map(id=>plDocs[id]).filter(Boolean);
-    renderAll();migrateLegacyPlaylists();migrateFoldersToPlaylists();};
+    renderAll();migrateLegacyPlaylists();migrateFoldersToPlaylists();maybeBoxAutoSync();};
   const subPlaylists=(query,tag)=>libraryUnsubscribers.push(query.onSnapshot(snap=>{
     if(tag==="owner")playlistsOwnerLoaded=true;else playlistsMemberLoaded=true;
     plSets[tag]=new Set(snap.docs.map(d=>d.id));
@@ -3486,7 +3838,7 @@ function applyTexts(){
   $("prevBtn").textContent="⏮";$("prevBtn").setAttribute("aria-label",T.prev);$("prevBtn").title=T.prev;
   $("nextBtn").textContent="⏭";$("nextBtn").setAttribute("aria-label",T.next);$("nextBtn").title=T.next;
   $("closePlayerBtn").textContent="✕";$("closePlayerBtn").setAttribute("aria-label",T.closeFilm);$("closePlayerBtn").title=T.closeFilm;
-  $("playerHint").textContent=T.playerHint;$("queueHeading").textContent=T.queue;
+   $("playerHint").textContent=T.playerHint;$("queueHeading").textContent=T.queue;
   $("pipBtn").setAttribute("aria-label",T.pip);$("pipBtn").title=T.pip;
   $("editHeading").textContent=T.editHeading;$("editTitleLabel").textContent=T.titleLabel;
   $("editTitleHint").textContent=T.editTitleHint;$("editCategoryLabel").textContent=T.categoryLabel;
@@ -3524,6 +3876,11 @@ function applyTexts(){
   ].map(([value,label])=>'<button type="button" data-cardsize="'+value
     +'" aria-pressed="false">'+esc(label)+"</button>").join("");
   applyCardSize(currentCardSize);
+  $("boxLabel").textContent=T.boxLabel;
+  $("boxConnectBtn").textContent="📦 "+T.boxConnect;
+  $("boxSyncBtn").textContent="🔄 "+T.boxSync;
+  $("boxDisconnectBtn").textContent=T.boxDisconnect;
+  renderBoxSettings();
   $("profileSaveBtn").textContent=T.save;
   $("profileCancelBtn").textContent=T.cancel;
   renderHeaderProfile();
@@ -3666,6 +4023,9 @@ function bindEvents(){
     const btn=e.target.closest("button[data-cardsize]");if(!btn)return;
     saveCardSize(btn.dataset.cardsize);});
   $("profileSaveBtn").onclick=saveProfile;
+  $("boxConnectBtn").onclick=boxConnect;
+  $("boxDisconnectBtn").onclick=boxDisconnect;
+  $("boxSyncBtn").onclick=()=>syncBox(true);
   $("usersList").addEventListener("click",async e=>{
     const btn=e.target.closest("button[data-ustat]");if(!btn)return;
     try{await db.collection("users").doc(btn.dataset.uid).update({status:btn.dataset.ustat});
@@ -3684,7 +4044,10 @@ window.__mojeFilmyLogic={STR,LANG,normalizePlaylist,normalizePlaylistItem,playli
   openProfileModal,saveProfile,renderHeaderProfile,validFontScale,applyFontScale,saveFontScale,
   validTheme,effectiveTheme,applyTheme,saveTheme,validCardSize,applyCardSize,saveCardSize,
   setShuffle,setLoop,savePlaybackDefaults,applyPlaybackDefaults,accountSettings,
-  parseFileLink,parseAnyLink,fileVideoId,isFileVideo,openPlayer,goToQueue,
+  parseFileLink,parseAnyLink,fileVideoId,isFileVideo,isBoxVideo,isFileLike,
+  boxAuthorizeUrl,boxExchangeCode,boxAccessToken,boxConnected,boxThumbUrl,
+  boxContentUrl,boxCollectMusic,boxPlaylistName,syncBox,handleBoxCallback,
+  renderBoxSettings,openPlayer,goToQueue,
   closePlayer,togglePip,pipSupported,addVideoFromForm,doPreview,
   setupFileThumbs,generateThumb,thumbCacheGet,thumbCacheSet,thumbKey,
   getThumbState:()=>({active:thumbActive,queued:thumbQueue.length,
@@ -3692,6 +4055,7 @@ window.__mojeFilmyLogic={STR,LANG,normalizePlaylist,normalizePlaylistItem,playli
   getQueue:()=>({queue,queueIndex,playerVideoEl})};
 applyTexts();
 bindEvents();
+handleBoxCallback();
 showTab("films");
 if(TEST_MODE){
   $("testBanner").classList.remove("hidden");
@@ -3705,6 +4069,7 @@ if(TEST_MODE){
   migrateFoldersToPlaylists();
   showScreen("app");
   renderAll();
+  maybeBoxAutoSync();
 }else{
   initFirebase();
 }
