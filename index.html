@@ -1274,6 +1274,12 @@ function parseVideoId(url){
    film (deduplikacja, playlisty, ❤️ wirtualnych jak przy YT). */
 function isFileVideo(v){return !!v&&v.type==="file";}
 function isBoxVideo(v){return !!v&&v.type==="box"&&!!v.boxFileId;}
+/* Film synchronizowany z chmury (obecnie Box; w przyszłości inne
+   źródła dopisuje się do listy typów). Takich filmów nie usuwa się
+   na stronie — znikają po usunięciu w chmurze i synchronizacji,
+   dlatego karta nie pokazuje przycisku 🗑. */
+const CLOUD_SYNC_TYPES=new Set(["box"]);
+function isCloudSynced(v){return !!v&&CLOUD_SYNC_TYPES.has(v.type);}
 function isFileLike(v){return isFileVideo(v)||isBoxVideo(v);}
 function fileVideoId(streamUrl){
   let h1=0xdeadbeef,h2=0x41c6ce57;
@@ -1521,7 +1527,8 @@ function renderFilms(){
     +(v.shared
       ?'<button type="button" data-act="addlib" data-id="'+esc(v.id)+'" aria-label="'+esc(T.addToLibrary)+'" title="'+esc(T.addToLibrary)+'">➕</button>'
       :'<button type="button" data-act="edit" data-id="'+esc(v.id)+'" aria-label="'+esc(T.edit)+'">✎</button>'
-      +'<button type="button" data-act="delete" data-id="'+esc(v.id)+'" aria-label="'+esc(T.deleteFilm)+'">🗑</button>')
+      +(isCloudSynced(v)?""
+        :'<button type="button" data-act="delete" data-id="'+esc(v.id)+'" aria-label="'+esc(T.deleteFilm)+'">🗑</button>'))
     +"</div></div></article>";
   }).join("");
   setupFileThumbs(box);
@@ -3801,7 +3808,7 @@ document.addEventListener("click",async e=>{
         }
         renderFilms();toast(T.addedToLibrary);}
       else if(act==="edit"&&!v.shared) openEdit(v);
-      else if(act==="delete"&&!v.shared){if(confirm(T.confirmDeleteFilm(v.title))){await store.deleteVideo(v.id);toast(T.deleted);}}
+      else if(act==="delete"&&!v.shared&&!isCloudSynced(v)){if(confirm(T.confirmDeleteFilm(v.title))){await store.deleteVideo(v.id);toast(T.deleted);}}
       else if(act==="rmpl"){const pl=accessiblePlaylists().find(x=>x.id===btn.dataset.pl);
         if(pl&&(!v.shared||confirm(T.confirmRemoveSharedFilm(v.title,pl.name))))
           await store.setPlaylistItems(pl.id,pl.items.filter(i=>i.videoId!==v.videoId));}
