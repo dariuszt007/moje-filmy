@@ -2855,30 +2855,48 @@ function createPlayerIframe(index){
    aplikacjach. Koniec pliku = następny z kolejki jak przy YT. */
 function pipSupported(video){
   if(!video) return false;
-  if(document.pictureInPictureEnabled&&typeof video.requestPictureInPicture==="function")
-    return true;
-  return typeof video.webkitSupportsPresentationMode==="function"
-    &&video.webkitSupportsPresentationMode("picture-in-picture")
-    &&typeof video.webkitSetPresentationMode==="function";
+  /* NIE wymagamy document.pictureInPictureEnabled ani
+     webkitSupportsPresentationMode(): w trybie standalone
+     (strona z ekranu głównego iPhone'a) potrafią zwracać false
+     mimo że webkitSetPresentationMode działa, a natywna ikona
+     PiP w kontrolkach wtedy znika — nasz przycisk 🖼 ma zostać. */
+  return typeof video.requestPictureInPicture==="function"
+    ||typeof video.webkitSetPresentationMode==="function";
 }
 async function togglePip(){
   const video=playerVideoEl;
   if(!video) return;
-  try{
-    if(document.pictureInPictureElement===video){
-      await document.exitPictureInPicture();return;
-    }
-    if(typeof video.requestPictureInPicture==="function"
-      &&document.pictureInPictureEnabled){
-      await video.requestPictureInPicture();return;
-    }
-    if(typeof video.webkitSetPresentationMode==="function"){
-      video.webkitSetPresentationMode(
-        video.webkitPresentationMode==="picture-in-picture"?"inline":"picture-in-picture");
+  /* Wyjście z PiP obiema drogami. */
+  if(document.pictureInPictureElement===video){
+    try{await document.exitPictureInPicture();return;}catch(e){}
+  }
+  if(video.webkitPresentationMode==="picture-in-picture"
+    &&typeof video.webkitSetPresentationMode==="function"){
+    try{video.webkitSetPresentationMode("inline");return;}catch(e){}
+  }
+  /* iOS czasem odrzuca PiP dla zapauzowanego filmu. */
+  if(video.paused){try{await video.play();}catch(e){}}
+  /* Kolejno: standardowe API, potem webkit (standalone).
+     Błąd pierwszego nie kończy próby. */
+  if(typeof video.requestPictureInPicture==="function"){
+    try{await video.requestPictureInPicture();return;}catch(e){}
+  }
+  if(typeof video.webkitSetPresentationMode==="function"){
+    try{
+      video.webkitSetPresentationMode("picture-in-picture");
+      if(video.webkitPresentationMode==="picture-in-picture") return;
+      /* Tryb zmienia się czasem z opóźnieniem — sprawdzamy
+         po chwili i dopiero wtedy pokazujemy komunikat. */
+      setTimeout(()=>{
+        if(playerVideoEl===video
+          &&video.webkitPresentationMode!=="picture-in-picture"
+          &&document.pictureInPictureElement!==video)
+          toast(T.pipFail,true);
+      },600);
       return;
-    }
-    toast(T.pipFail,true);
-  }catch(e){toast(T.pipFail,true);}
+    }catch(e){}
+  }
+  toast(T.pipFail,true);
 }
 function exitPip(video){
   try{
@@ -2920,6 +2938,8 @@ function ensureFileVideoEl(){
   const video=document.createElement("video");
   video.controls=true;
   video.setAttribute("playsinline","");
+  video.removeAttribute("disablepictureinpicture");
+  try{video.disablePictureInPicture=false;}catch(e){}
   video.setAttribute("preload","auto");
   const box=document.createElement("div");
   box.id="fileErrorMsg";box.className="hidden";
