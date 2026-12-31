@@ -380,7 +380,7 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
     <p id="boxSecretStatus" class="muted small"></p>
     <input id="boxSecretInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button id="boxSecretSaveBtn" class="big" type="button"></button>
-    <button id="boxSecretRemoveBtn" class="big hidden" type="button"></button>
+    <button id="boxSecretRemoveBtn" class="big btn-red hidden" type="button"></button>
     <button id="boxConnectBtn" class="big btn-blue" type="button"></button>
     <button id="boxSyncBtn" class="big hidden" type="button"></button>
     <button id="boxDisconnectBtn" class="big hidden" type="button"></button>
@@ -2157,13 +2157,22 @@ function renderBoxSettings(){
     lastErr.textContent=saved?(T.boxLastError||"Box: ")+saved:"";
     lastErr.classList.toggle("hidden",!saved);
   }
+  const hasSecret=!!boxClientSecret();
   const secretStatus=$("boxSecretStatus");
   if(secretStatus){
-    const hasSecret=!!boxClientSecret();
     secretStatus.textContent=hasSecret?T.boxSecretSaved:T.boxSecretNotSaved;
-    const removeBtn=$("boxSecretRemoveBtn");
-    if(removeBtn)removeBtn.classList.toggle("hidden",!hasSecret);
   }
+  /* Zapisany klucz: bez pola i przycisku Zapisz, tylko status
+     i czerwony przycisk Usuń. Po usunięciu pole wraca. */
+  const secretInput=$("boxSecretInput");
+  if(secretInput){
+    secretInput.classList.toggle("hidden",hasSecret);
+    if(hasSecret)secretInput.value="";
+  }
+  const secretSaveBtn=$("boxSecretSaveBtn");
+  if(secretSaveBtn)secretSaveBtn.classList.toggle("hidden",hasSecret);
+  const secretRemoveBtn=$("boxSecretRemoveBtn");
+  if(secretRemoveBtn)secretRemoveBtn.classList.toggle("hidden",!hasSecret);
   $("boxConnectBtn").classList.toggle("hidden",connected);
   $("boxSyncBtn").classList.toggle("hidden",!connected);
   $("boxDisconnectBtn").classList.toggle("hidden",!connected);
