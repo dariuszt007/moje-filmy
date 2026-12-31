@@ -2104,24 +2104,60 @@ async function boxExchangeCode(code){
   return data;
 }
 /* Ważny access token albo null; odświeża refresh_tokenem, gdy
-   wygasł lub wygaśnie w ciągu minuty. Błąd odświeżenia = rozłączenie
-   (komunikat dopiero przy próbie użycia, strona działa dalej). */
-async function boxAccessToken(){
+   wygasł lub wygaśnie w ciągu minuty.
+   Refresh tokeny Box są jednorazowe i rotują przy każdym użyciu,
+   więc równoległe odświeżenia (synchronizacja, miniaturki,
+   odtwarzanie, kilka kart) muszą dzielić jedno wywołanie —
+   inaczej drugie dostaje invalid_grant i kasuje połączenie.
+   Dlatego: jeden wspólny promise (lock) dla tej karty, odczyt
+   tokenów z localStorage na nowo przed odświeżeniem (inna karta
+   mogła już odświeżyć) i przy invalid_grant ponowny odczyt —
+   połączenie kasujemy tylko, gdy refresh token jest ten sam
+   i naprawdę nieważny. */
+let boxRefreshPromise=null;
+function boxTokenValid(d){
+  return !!(d&&d.accessToken&&d.expiresAt
+    &&d.expiresAt>Date.now()+60000);
+}
+async function boxRefreshToken(retried){
+  /* Odczyt na nowo: inna karta mogła odświeżyć przed chwilą. */
   const d=boxTokenData();
   if(!d) return null;
-  if(d.expiresAt&&d.expiresAt>Date.now()+60000) return d.accessToken;
+  if(boxTokenValid(d)) return d.accessToken;
   if(!d.refreshToken){boxClearToken();return null;}
+  const usedRefresh=d.refreshToken;
   try{
     const data=await boxTokenRequest({grant_type:"refresh_token",
-      refresh_token:d.refreshToken,client_id:BOX_CLIENT_ID});
+      refresh_token:usedRefresh,client_id:BOX_CLIENT_ID});
     boxRecordError("");
     return boxSaveToken(data).accessToken;
   }catch(e){
     try{console.warn("Box refresh",e);}catch(_){}
-    boxClearToken();
-    boxErrorToast(e&&e.message);
+    const msg=String((e&&e.message)||"");
+    if(/invalid_grant/.test(msg)){
+      /* Może inna karta zużyła ten token i zapisała nowy. */
+      const now=boxTokenData();
+      if(now&&now.refreshToken&&now.refreshToken!==usedRefresh){
+        if(boxTokenValid(now)) return now.accessToken;
+        if(!retried) return boxRefreshToken(true);
+      }
+      /* Ten sam token i naprawdę nieważny: rozłączamy. */
+      boxClearToken();
+    }
+    boxErrorToast(msg);
     return null;
   }
+}
+async function boxAccessToken(){
+  const d=boxTokenData();
+  if(!d) return null;
+  if(boxTokenValid(d)) return d.accessToken;
+  if(!boxRefreshPromise){
+    boxRefreshPromise=boxRefreshToken(false).finally(()=>{
+      boxRefreshPromise=null;
+    });
+  }
+  return boxRefreshPromise;
 }
 /* Miniaturki Box: JPG obsługuje rozmiary do 320x320, PNG tylko
    do 256x256 — większy rozmiar Box odrzuca. */
