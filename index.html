@@ -376,6 +376,11 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
     <label id="boxLabel"></label>
     <p id="boxStatus" class="muted small"></p>
     <p id="boxLastError" class="small hidden" style="color:#ff8a80;word-break:break-word"></p>
+    <label id="boxSecretLabel" for="boxSecretInput"></label>
+    <p id="boxSecretStatus" class="muted small"></p>
+    <input id="boxSecretInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="boxSecretSaveBtn" class="big" type="button"></button>
+    <button id="boxSecretRemoveBtn" class="big hidden" type="button"></button>
     <button id="boxConnectBtn" class="big btn-blue" type="button"></button>
     <button id="boxSyncBtn" class="big hidden" type="button"></button>
     <button id="boxDisconnectBtn" class="big hidden" type="button"></button>
@@ -1000,12 +1005,19 @@ Object.assign(STR.pt,{urlLabel:"Link do YouTube ou do seu próprio vídeo (Box, 
 
 /* Box API (OAuth PKCE): połączenie, synchronizacja folderu Music. */
 Object.assign(STR.pl,{boxLabel:"Box (filmy z folderu Music)",boxConnect:"Połącz Box",boxDisconnect:"Rozłącz Box",boxSync:"Synchronizuj Box teraz",boxConnected:"Box połączony ✔ Filmy z folderu Music synchronizują się automatycznie.",boxNotConnected:"Box niepołączony. Po połączeniu filmy z folderu Music pojawią się same jako playlisty.",boxDisconnected:"Box rozłączony.",boxConnectError:"Nie udało się połączyć z Box. Spróbuj jeszcze raz.",boxNeedConnect:"Ten film jest w Box. Połącz Box w ustawieniach konta (kliknij swój avatar), żeby go odtworzyć.",boxSyncing:"Synchronizuję Box…",boxSyncDone:(n)=>"Box zsynchronizowany ✔ Filmów wideo: "+n+".",boxSyncError:"Nie udało się zsynchronizować Box. Sprawdź połączenie i spróbuj jeszcze raz.",boxLastError:"Ostatni błąd Box: "});
+Object.assign(STR.pl,{boxSecretLabel:"Tajny klucz klienta Box",boxSecretSaved:"Tajny klucz jest zapisany na tym urządzeniu ✔",boxSecretNotSaved:"Tajny klucz nie jest zapisany. Wklej go z konsoli Box Developer i zapisz — zostaje tylko na tym urządzeniu.",boxSecretSave:"Zapisz tajny klucz",boxSecretRemove:"Usuń tajny klucz",boxSecretSavedToast:"Tajny klucz zapisany na tym urządzeniu ✔",boxSecretRemoved:"Tajny klucz usunięty z tego urządzenia.",boxSecretNeeded:"Najpierw wklej i zapisz tajny klucz klienta Box, potem połącz Box."});
 Object.assign(STR.ja,{boxLabel:"Box（Musicフォルダの動画）",boxConnect:"Boxを接続",boxDisconnect:"Boxの接続を解除",boxSync:"今すぐBoxを同期",boxConnected:"Box接続済み ✔ Musicフォルダの動画は自動で同期されます。",boxNotConnected:"Box未接続。接続するとMusicフォルダの動画がプレイリストとして自動で表示されます。",boxDisconnected:"Boxの接続を解除しました。",boxConnectError:"Boxに接続できませんでした。もう一度お試しください。",boxNeedConnect:"この動画はBoxにあります。再生するにはアカウント設定（アバターをタップ）でBoxを接続してください。",boxSyncing:"Boxを同期中…",boxSyncDone:(n)=>"Box同期完了 ✔ 動画："+n+"本。",boxSyncError:"Boxを同期できませんでした。接続を確認してもう一度お試しください。",boxLastError:"Boxの最後のエラー："});
+Object.assign(STR.ja,{boxSecretLabel:"Boxクライアントシークレット",boxSecretSaved:"シークレットはこの端末に保存済み ✔",boxSecretNotSaved:"シークレット未保存。Box Developerコンソールから貼り付けて保存してください。この端末だけに残ります。",boxSecretSave:"シークレットを保存",boxSecretRemove:"シークレットを削除",boxSecretSavedToast:"シークレットをこの端末に保存しました ✔",boxSecretRemoved:"シークレットをこの端末から削除しました。",boxSecretNeeded:"まずBoxクライアントシークレットを貼り付けて保存してから、Boxを接続してください。"});
 Object.assign(STR.en,{boxLabel:"Box (videos from the Music folder)",boxConnect:"Connect Box",boxDisconnect:"Disconnect Box",boxSync:"Sync Box now",boxConnected:"Box connected ✔ Videos from the Music folder sync automatically.",boxNotConnected:"Box not connected. Once connected, videos from the Music folder appear by themselves as playlists.",boxDisconnected:"Box disconnected.",boxConnectError:"Could not connect to Box. Please try again.",boxNeedConnect:"This video is in Box. Connect Box in your account settings (tap your avatar) to play it.",boxSyncing:"Syncing Box…",boxSyncDone:(n)=>"Box synced ✔ Videos: "+n+".",boxSyncError:"Could not sync Box. Check your connection and try again.",boxLastError:"Last Box error: "});
+Object.assign(STR.en,{boxSecretLabel:"Box client secret",boxSecretSaved:"The secret is saved on this device ✔",boxSecretNotSaved:"The secret is not saved. Paste it from the Box Developer Console and save — it stays only on this device.",boxSecretSave:"Save secret",boxSecretRemove:"Remove secret",boxSecretSavedToast:"Secret saved on this device ✔",boxSecretRemoved:"Secret removed from this device.",boxSecretNeeded:"First paste and save the Box client secret, then connect Box."});
 Object.assign(STR.es,{boxLabel:"Box (vídeos de la carpeta Music)",boxConnect:"Conectar Box",boxDisconnect:"Desconectar Box",boxSync:"Sincronizar Box ahora",boxConnected:"Box conectado ✔ Los vídeos de la carpeta Music se sincronizan solos.",boxNotConnected:"Box no conectado. Al conectarlo, los vídeos de la carpeta Music aparecerán solos como listas.",boxDisconnected:"Box desconectado.",boxConnectError:"No se pudo conectar con Box. Inténtalo de nuevo.",boxNeedConnect:"Este vídeo está en Box. Conecta Box en los ajustes de tu cuenta (toca tu avatar) para reproducirlo.",boxSyncing:"Sincronizando Box…",boxSyncDone:(n)=>"Box sincronizado ✔ Vídeos: "+n+".",boxSyncError:"No se pudo sincronizar Box. Comprueba tu conexión e inténtalo de nuevo.",boxLastError:"Último error de Box: "});
+Object.assign(STR.es,{boxSecretLabel:"Secreto de cliente de Box",boxSecretSaved:"El secreto está guardado en este dispositivo ✔",boxSecretNotSaved:"El secreto no está guardado. Pégalo desde la consola Box Developer y guárdalo: queda solo en este dispositivo.",boxSecretSave:"Guardar secreto",boxSecretRemove:"Eliminar secreto",boxSecretSavedToast:"Secreto guardado en este dispositivo ✔",boxSecretRemoved:"Secreto eliminado de este dispositivo.",boxSecretNeeded:"Primero pega y guarda el secreto de cliente de Box y luego conecta Box."});
 Object.assign(STR.de,{boxLabel:"Box (Videos aus dem Ordner Music)",boxConnect:"Box verbinden",boxDisconnect:"Box trennen",boxSync:"Box jetzt synchronisieren",boxConnected:"Box verbunden ✔ Videos aus dem Ordner Music synchronisieren sich automatisch.",boxNotConnected:"Box nicht verbunden. Nach dem Verbinden erscheinen Videos aus dem Ordner Music von selbst als Playlists.",boxDisconnected:"Box getrennt.",boxConnectError:"Verbindung zu Box fehlgeschlagen. Bitte erneut versuchen.",boxNeedConnect:"Dieses Video liegt in Box. Verbinde Box in deinen Kontoeinstellungen (tippe auf deinen Avatar), um es abzuspielen.",boxSyncing:"Box wird synchronisiert…",boxSyncDone:(n)=>"Box synchronisiert ✔ Videos: "+n+".",boxSyncError:"Box-Synchronisierung fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",boxLastError:"Letzter Box-Fehler: "});
+Object.assign(STR.de,{boxSecretLabel:"Box-Client-Secret",boxSecretSaved:"Das Secret ist auf diesem Gerät gespeichert ✔",boxSecretNotSaved:"Das Secret ist nicht gespeichert. Füge es aus der Box Developer Console ein und speichere es — es bleibt nur auf diesem Gerät.",boxSecretSave:"Secret speichern",boxSecretRemove:"Secret entfernen",boxSecretSavedToast:"Secret auf diesem Gerät gespeichert ✔",boxSecretRemoved:"Secret von diesem Gerät entfernt.",boxSecretNeeded:"Füge zuerst das Box-Client-Secret ein und speichere es, dann verbinde Box."});
 Object.assign(STR.fr,{boxLabel:"Box (vidéos du dossier Music)",boxConnect:"Connecter Box",boxDisconnect:"Déconnecter Box",boxSync:"Synchroniser Box maintenant",boxConnected:"Box connecté ✔ Les vidéos du dossier Music se synchronisent toutes seules.",boxNotConnected:"Box non connecté. Une fois connecté, les vidéos du dossier Music apparaîtront toutes seules en playlists.",boxDisconnected:"Box déconnecté.",boxConnectError:"Impossible de se connecter à Box. Réessayez.",boxNeedConnect:"Cette vidéo est dans Box. Connectez Box dans les réglages du compte (touchez votre avatar) pour la lire.",boxSyncing:"Synchronisation de Box…",boxSyncDone:(n)=>"Box synchronisé ✔ Vidéos : "+n+".",boxSyncError:"Impossible de synchroniser Box. Vérifiez votre connexion et réessayez.",boxLastError:"Dernière erreur Box : "});
+Object.assign(STR.fr,{boxSecretLabel:"Secret client Box",boxSecretSaved:"Le secret est enregistré sur cet appareil ✔",boxSecretNotSaved:"Le secret n’est pas enregistré. Collez-le depuis la console Box Developer et enregistrez-le : il reste uniquement sur cet appareil.",boxSecretSave:"Enregistrer le secret",boxSecretRemove:"Supprimer le secret",boxSecretSavedToast:"Secret enregistré sur cet appareil ✔",boxSecretRemoved:"Secret supprimé de cet appareil.",boxSecretNeeded:"Collez et enregistrez d’abord le secret client Box, puis connectez Box."});
 Object.assign(STR.pt,{boxLabel:"Box (vídeos da pasta Music)",boxConnect:"Conectar Box",boxDisconnect:"Desconectar Box",boxSync:"Sincronizar Box agora",boxConnected:"Box conectado ✔ Os vídeos da pasta Music sincronizam sozinhos.",boxNotConnected:"Box não conectado. Ao conectar, os vídeos da pasta Music aparecem sozinhos como playlists.",boxDisconnected:"Box desconectado.",boxConnectError:"Não foi possível conectar ao Box. Tente de novo.",boxNeedConnect:"Este vídeo está no Box. Conecte o Box nas configurações da conta (toque no seu avatar) para reproduzi-lo.",boxSyncing:"Sincronizando Box…",boxSyncDone:(n)=>"Box sincronizado ✔ Vídeos: "+n+".",boxSyncError:"Não foi possível sincronizar o Box. Verifique sua conexão e tente de novo.",boxLastError:"Último erro do Box: "});
+Object.assign(STR.pt,{boxSecretLabel:"Segredo do cliente Box",boxSecretSaved:"O segredo está salvo neste dispositivo ✔",boxSecretNotSaved:"O segredo não está salvo. Cole-o do console Box Developer e salve — fica só neste dispositivo.",boxSecretSave:"Salvar segredo",boxSecretRemove:"Remover segredo",boxSecretSavedToast:"Segredo salvo neste dispositivo ✔",boxSecretRemoved:"Segredo removido deste dispositivo.",boxSecretNeeded:"Primeiro cole e salve o segredo do cliente Box, depois conecte o Box."});
 const T = STR[LANG];
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1914,8 +1926,9 @@ async function migrateFoldersToPlaylists(){
 
 /* ---------- Box API: OAuth 2.0 z PKCE + synchronizacja Music ----------
    Aplikacja użytkownika w Box Developer Console (typ Użytkownik).
-   Bez client secret w kodzie: PKCE (S256), tokeny tylko w
-   localStorage tego urządzenia, nigdy w Firestore. Po połączeniu
+   Client secret użytkownik wkleja w profilu; zapisuje się
+   wyłącznie w localStorage tego urządzenia (nigdy w kodzie,
+   Firestore ani kopii zapasowej), tokeny tak samo. Po połączeniu
    folder Music synchronizuje się raz przy otwarciu strony:
    folder z wideo = playlista, film = typ "box" z boxFileId. */
 const BOX_CLIENT_ID="w1am9bxba276fp7t1e7ac9h6eswh6l5f";
@@ -1925,6 +1938,7 @@ const BOX_TOKEN_KEY="moje-filmy-box-token";
 const BOX_VERIFIER_KEY="moje-filmy-box-verifier";
 const BOX_STATE_KEY="moje-filmy-box-state";
 const BOX_LAST_ERROR_KEY="moje-filmy-box-last-error";
+const BOX_SECRET_KEY="moje-filmy-box-client-secret";
 let boxSyncRunning=false, boxAutoSyncDone=false, boxSyncPending=false;
 function boxTokenData(){
   try{
@@ -1933,6 +1947,26 @@ function boxTokenData(){
   }catch(e){return null;}
 }
 function boxConnected(){return !!boxTokenData();}
+/* Tajny klucz klienta: tylko localStorage tego urządzenia,
+   nigdy nie pokazywany po zapisie ani nie trafia do komunikatów. */
+function boxClientSecret(){
+  try{return localStorage.getItem(BOX_SECRET_KEY)||"";}catch(e){return "";}
+}
+function boxSaveSecret(){
+  const input=$("boxSecretInput");
+  const value=input?String(input.value||"").trim():"";
+  if(!value){toast(T.boxSecretNeeded,true);if(input)input.focus();return;}
+  try{localStorage.setItem(BOX_SECRET_KEY,value);}catch(e){}
+  if(input)input.value="";
+  renderBoxSettings();
+  toast(T.boxSecretSavedToast);
+}
+function boxRemoveSecret(){
+  try{localStorage.removeItem(BOX_SECRET_KEY);}catch(e){}
+  const input=$("boxSecretInput"); if(input)input.value="";
+  renderBoxSettings();
+  toast(T.boxSecretRemoved);
+}
 function boxSaveToken(data){
   const prev=boxTokenData()||{};
   const out={accessToken:data.access_token||prev.accessToken||"",
@@ -1973,6 +2007,11 @@ async function boxAuthorizeUrl(){
   return "https://account.box.com/api/oauth2/authorize?"+q.toString();
 }
 async function boxConnect(){
+  if(!boxClientSecret()){
+    toast(T.boxSecretNeeded,true);
+    const input=$("boxSecretInput"); if(input)input.focus();
+    return;
+  }
   try{location.href=await boxAuthorizeUrl();}
   catch(e){toast(T.boxConnectError,true);}
 }
@@ -1984,7 +2023,10 @@ function boxDisconnect(){
    bez tokenów i bez kodu autoryzacji) — widoczny w profilu,
    żeby dało się go sfotografować. */
 function boxRecordError(detail){
-  const text=String(detail||"").replace(/\s+/g," ").trim().slice(0,300);
+  let text=String(detail||"");
+  const secret=boxClientSecret();
+  if(secret) text=text.split(secret).join("•••");
+  text=text.replace(/\s+/g," ").trim().slice(0,300);
   try{
     if(text) localStorage.setItem(BOX_LAST_ERROR_KEY,text);
     else localStorage.removeItem(BOX_LAST_ERROR_KEY);
@@ -1997,10 +2039,13 @@ function boxErrorToast(detail){
   toast(T.boxConnectError+(text?" ("+text+")":""),true);
 }
 async function boxTokenRequest(params){
+  const bodyParams=Object.assign({},params);
+  const secret=boxClientSecret();
+  if(secret&&!bodyParams.client_secret) bodyParams.client_secret=secret;
   const resp=await fetch("https://api.box.com/oauth2/token",{
     method:"POST",
     headers:{"Content-Type":"application/x-www-form-urlencoded"},
-    body:new URLSearchParams(params).toString()});
+    body:new URLSearchParams(bodyParams).toString()});
   const raw=await resp.text();
   let data=null;
   try{data=raw?JSON.parse(raw):null;}catch(e){}
@@ -2068,6 +2113,13 @@ function renderBoxSettings(){
     try{saved=localStorage.getItem(BOX_LAST_ERROR_KEY)||"";}catch(e){}
     lastErr.textContent=saved?(T.boxLastError||"Box: ")+saved:"";
     lastErr.classList.toggle("hidden",!saved);
+  }
+  const secretStatus=$("boxSecretStatus");
+  if(secretStatus){
+    const hasSecret=!!boxClientSecret();
+    secretStatus.textContent=hasSecret?T.boxSecretSaved:T.boxSecretNotSaved;
+    const removeBtn=$("boxSecretRemoveBtn");
+    if(removeBtn)removeBtn.classList.toggle("hidden",!hasSecret);
   }
   $("boxConnectBtn").classList.toggle("hidden",connected);
   $("boxSyncBtn").classList.toggle("hidden",!connected);
@@ -3917,6 +3969,9 @@ function applyTexts(){
   $("boxConnectBtn").textContent="📦 "+T.boxConnect;
   $("boxSyncBtn").textContent="🔄 "+T.boxSync;
   $("boxDisconnectBtn").textContent=T.boxDisconnect;
+  $("boxSecretLabel").textContent=T.boxSecretLabel;
+  $("boxSecretSaveBtn").textContent=T.boxSecretSave;
+  $("boxSecretRemoveBtn").textContent=T.boxSecretRemove;
   renderBoxSettings();
   $("profileSaveBtn").textContent=T.save;
   $("profileCancelBtn").textContent=T.cancel;
@@ -4060,6 +4115,8 @@ function bindEvents(){
     const btn=e.target.closest("button[data-cardsize]");if(!btn)return;
     saveCardSize(btn.dataset.cardsize);});
   $("profileSaveBtn").onclick=saveProfile;
+  $("boxSecretSaveBtn").onclick=boxSaveSecret;
+  $("boxSecretRemoveBtn").onclick=boxRemoveSecret;
   $("boxConnectBtn").onclick=boxConnect;
   $("boxDisconnectBtn").onclick=boxDisconnect;
   $("boxSyncBtn").onclick=()=>syncBox(true);
