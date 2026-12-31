@@ -2026,6 +2026,13 @@ function boxRecordError(detail){
   let text=String(detail||"");
   const secret=boxClientSecret();
   if(secret) text=text.split(secret).join("•••");
+  const tokenData=boxTokenData();
+  if(tokenData){
+    if(tokenData.accessToken)
+      text=text.split(tokenData.accessToken).join("•••");
+    if(tokenData.refreshToken)
+      text=text.split(tokenData.refreshToken).join("•••");
+  }
   text=text.replace(/\s+/g," ").trim().slice(0,300);
   try{
     if(text) localStorage.setItem(BOX_LAST_ERROR_KEY,text);
@@ -2037,6 +2044,10 @@ function boxRecordError(detail){
 function boxErrorToast(detail){
   const text=boxRecordError(detail);
   toast(T.boxConnectError+(text?" ("+text+")":""),true);
+}
+function boxSyncErrorToast(detail){
+  const text=boxRecordError(detail);
+  toast(T.boxSyncError+(text?" ("+text+")":""),true);
 }
 async function boxTokenRequest(params){
   const bodyParams=Object.assign({},params);
@@ -2155,11 +2166,27 @@ async function handleBoxCallback(){
     boxErrorToast(e&&e.message);
   }
 }
+/* Zapytanie do Box API: przy błędzie zachowuje status HTTP oraz
+   kod i opis z odpowiedzi Box (format {code,message} albo
+   {error,error_description}), bez tokenu — do diagnostyki. */
 async function boxApiGet(path,token){
   const resp=await fetch("https://api.box.com/2.0"+path,{
     headers:{Authorization:"Bearer "+token}});
-  if(!resp.ok) throw new Error("box api "+resp.status);
-  return resp.json();
+  const raw=await resp.text();
+  let data=null;
+  try{data=raw?JSON.parse(raw):null;}catch(e){}
+  if(!resp.ok){
+    const code=data&&(data.code||data.error);
+    const desc=data&&(data.message||data.error_description);
+    let detail="HTTP "+resp.status;
+    if(code) detail+=" "+code;
+    if(desc) detail+=": "+desc;
+    throw new Error(detail);
+  }
+  if(!data||typeof data!=="object")
+    throw new Error("HTTP "+resp.status
+      +": nieprawidłowa odpowiedź Box");
+  return data;
 }
 const BOX_VIDEO_RE=/\.(mp4|mov|m4v|webm)$/i;
 const BOX_GENERIC_FOLDER=/^(video|videos|film|filmy|movies?)$/i;
@@ -2263,11 +2290,12 @@ async function syncBox(manual){
       }
     }
     boxAutoSyncDone=true;boxSyncPending=false;
+    boxRecordError("");
     renderAll();
     toast(T.boxSyncDone(total));
   }catch(e){
     try{console.warn("Box sync",e);}catch(_){}
-    toast(T.boxSyncError,true);
+    boxSyncErrorToast(e&&e.message);
   }finally{
     boxSyncRunning=false;
     renderBoxSettings();
@@ -4140,7 +4168,7 @@ window.__mojeFilmyLogic={STR,LANG,normalizePlaylist,normalizePlaylistItem,playli
   setShuffle,setLoop,savePlaybackDefaults,applyPlaybackDefaults,accountSettings,
   parseFileLink,parseAnyLink,fileVideoId,isFileVideo,isBoxVideo,isFileLike,
   boxAuthorizeUrl,boxExchangeCode,boxAccessToken,boxConnected,boxThumbUrl,
-  boxContentUrl,boxCollectMusic,boxPlaylistName,syncBox,handleBoxCallback,
+  boxContentUrl,boxApiGet,boxCollectMusic,boxPlaylistName,syncBox,handleBoxCallback,
   renderBoxSettings,openPlayer,goToQueue,
   closePlayer,togglePip,pipSupported,addVideoFromForm,doPreview,
   setupFileThumbs,generateThumb,thumbCacheGet,thumbCacheSet,thumbKey,
