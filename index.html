@@ -114,8 +114,8 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--toast-bg);border:3px solid var(--green);color:var(--toast-text);border-radius:14px;padding:13px;font-size:calc(19px * var(--font-scale));font-weight:700;z-index:200;display:none;max-width:860px;margin:0 auto}
 #toast.error{background:var(--toast-error-bg);border-color:var(--red)}
 /* Odtwarzacz */
-#playerOverlay{position:fixed;inset:0;background:var(--player-bg);color:var(--text);z-index:100;overflow-y:auto;padding:8px 10px calc(20px + env(safe-area-inset-bottom))}
-#playerWrap{width:100%;aspect-ratio:16/9;background:#000;position:relative}
+#playerOverlay{position:fixed;inset:0;background:var(--player-bg);color:var(--text);z-index:100;overflow-y:auto;padding:0 10px calc(20px + env(safe-area-inset-bottom))}
+#playerWrap{width:100%;aspect-ratio:16/9;background:#000;position:sticky;top:8px;z-index:5;margin-top:8px;box-shadow:0 -8px 0 var(--player-bg),0 8px 0 var(--player-bg)}
 #playerWrap iframe,#playerWrap video{width:100%;height:100%;border:0;display:block;background:#000}
 #fileErrorMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(0,0,0,.85);color:#fff;font-size:calc(20px * var(--font-scale));font-weight:700}
 #fileErrorMsg.hidden{display:none}
@@ -130,7 +130,7 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
   /* Poziomo film wypełnia cały ekran telefonu — pełny format także
      bez natywnego fullscreen; przyciski jako zwarty pasek na dole. */
   #playerOverlay{padding:0;overflow:hidden}
-  #playerWrap{position:absolute;inset:0;width:100vw;height:100dvh;aspect-ratio:auto}
+  #playerWrap{position:absolute;inset:0;width:100vw;height:100dvh;aspect-ratio:auto;margin:0;box-shadow:none}
   #playerWrap iframe,#playerWrap video{width:100%;height:100%}
   #playerInfo{position:absolute;left:0;right:0;bottom:0;background:var(--player-info-bg);color:var(--player-info-text);padding:5px calc(10px + env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));max-height:46dvh;overflow-y:auto}
   #playerTitle{font-size:calc(19px * var(--font-scale));margin:3px 0 0}
