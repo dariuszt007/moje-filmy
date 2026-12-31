@@ -32,7 +32,8 @@ h2{font-size:calc(21px * var(--font-scale));margin:4px 0 6px}
 h3{font-size:calc(20px * var(--font-scale));margin:12px 0 6px}
 .muted{color:var(--muted)}
 .small{font-size:calc(16px * var(--font-scale))}
-header.top{position:sticky;top:0;z-index:60;background:var(--header-bg);display:flex;align-items:center;gap:8px;padding:8px 0 6px;border-bottom:2px solid var(--header-border)}
+#stickyTop{position:sticky;top:0;z-index:60;background:var(--header-bg);padding-bottom:6px;border-bottom:2px solid var(--header-border)}
+header.top{display:flex;align-items:center;gap:8px;padding:8px 0 4px}
 header.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{flex:none;width:52px;height:52px;min-height:52px;padding:0;font-size:calc(24px * var(--font-scale));border-radius:14px;position:relative}
 .iconbtn.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
@@ -56,8 +57,8 @@ header.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflo
 .readyavatargird button.selected{border-color:var(--yellow);box-shadow:0 0 0 4px var(--yellow)}
 #bellCount{position:absolute;top:-8px;right:-8px;background:var(--red);color:#fff;border-radius:999px;min-width:30px;height:30px;line-height:30px;text-align:center;font-size:calc(16px * var(--font-scale));padding:0 5px;display:none}
 .banner{border:2px solid var(--yellow);background:var(--banner-bg);color:var(--banner-text);border-radius:10px;padding:5px 10px;margin:7px 0 0;font-size:calc(15px * var(--font-scale));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tabs{display:flex;gap:8px;margin:9px 0 4px}
-.tabs button{flex:1;min-width:0;overflow-wrap:anywhere;font-size:calc(19px * var(--font-scale));padding:8px 4px;min-height:46px}
+.tabs{display:flex;gap:6px;margin:4px 0 0}
+.tabs button{flex:1;min-width:0;overflow-wrap:anywhere;font-size:calc(18px * var(--font-scale));padding:5px 4px;min-height:38px}
 .tabs button.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
 .panel{background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:12px;margin:9px 0}
 .big{width:100%;font-size:calc(20px * var(--font-scale));padding:13px;margin-top:12px}
@@ -154,8 +155,8 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
 .plhead .plcount{flex:none;color:var(--muted);font-size:calc(16px * var(--font-scale));font-weight:700}
 .plhead .plchev{flex:none;font-size:calc(22px * var(--font-scale))}
 .pldetails{border-top:2px solid var(--border);margin-top:8px;padding-top:4px}
-.chips{display:flex;gap:8px;margin:9px 0 2px}
-.chips button{flex:1;min-width:0;overflow-wrap:anywhere;font-size:calc(17px * var(--font-scale));padding:8px 4px;min-height:46px}
+.chips{display:flex;gap:6px;margin:5px 0 0}
+.chips button{flex:1;min-width:0;overflow-wrap:anywhere;font-size:calc(15px * var(--font-scale));padding:4px;min-height:36px}
 .chips button.active{background:var(--yellow);color:#000;border-color:var(--yellow)}
 .card .actions .fav{min-width:0}
 #importProgress{margin-top:8px;font-weight:700;color:var(--accent-text)}
@@ -163,6 +164,7 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
 </head>
 <body>
 
+<div id="stickyTop">
 <header class="top">
   <button id="userChip" class="hidden" type="button"><span id="userAvatar"></span><span id="userName" class="uname"></span></button>
   <h1 id="appTitle">Moje filmy</h1>
@@ -171,6 +173,15 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
   <button id="bellBtn" class="iconbtn hidden" type="button">🔔<span id="bellCount"></span></button>
   <button id="logoutBtn" class="iconbtn hidden" type="button">⎋</button>
 </header>
+<nav class="tabs hidden" id="mainTabs">
+  <button id="tabFilms" type="button"></button>
+  <button id="tabPlaylists" type="button"></button>
+</nav>
+<div class="chips hidden" id="mainChips">
+  <button id="chipFav" type="button"></button>
+  <button id="chipRecent" type="button"></button>
+</div>
+</div>
 <div id="testBanner" class="banner hidden"></div>
 
 <section id="loadingScreen" aria-live="polite">
@@ -210,10 +221,6 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
 </section>
 
 <main id="app" class="hidden">
-  <nav class="tabs">
-    <button id="tabFilms" type="button"></button>
-    <button id="tabPlaylists" type="button"></button>
-  </nav>
 
   <section id="viewFilms">
     <div class="panel hidden" id="addPanel">
@@ -285,10 +292,6 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
       <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden">
     </div>
 
-    <div class="chips">
-      <button id="chipFav" type="button"></button>
-      <button id="chipRecent" type="button"></button>
-    </div>
     <p id="activeFilterInfo" class="hidden"></p>
     <div id="countRow">
       <span id="countInfo"></span>
@@ -2731,6 +2734,7 @@ function showTab(name){
   $("viewPlaylists").classList.toggle("hidden",name!=="playlists");
   $("tabFilms").classList.toggle("active",name==="films");
   $("tabPlaylists").classList.toggle("active",name==="playlists");
+  $("mainChips").classList.toggle("hidden",name!=="films"||$("app").classList.contains("hidden"));
   window.scrollTo(0,0);
 }
 
@@ -3822,6 +3826,8 @@ function showScreen(name){
   $("pendingScreen").classList.toggle("hidden",name!=="pending");
   $("app").classList.toggle("hidden",name!=="app");
   const inApp=name==="app";
+  $("mainTabs").classList.toggle("hidden",!inApp);
+  $("mainChips").classList.toggle("hidden",!inApp||currentTab!=="films");
   $("addToggleBtn").classList.toggle("hidden",!inApp);
   $("filterToggleBtn").classList.toggle("hidden",!inApp);
   const noUser=name==="login"||name==="loading"||name==="authError";
@@ -4095,6 +4101,7 @@ function applyTexts(){
 }
 function setPanel(id,open){
   $(id).classList.toggle("hidden",!open);
+  if(open) window.scrollTo(0,0);
   const btnId={addPanel:"addToggleBtn",
     newPlaylistPanel:"addToggleBtn",filterPanel:"filterToggleBtn"}[id];
   if(btnId){$(btnId).classList.toggle("active",open);
