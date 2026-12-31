@@ -102,8 +102,10 @@ html[data-card-size="large"] .card .actions button{min-height:52px}
 .plitem{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:11px;padding:7px 9px;margin:7px 0}
 .plitem .t{flex:1;min-width:0;font-weight:700;font-size:calc(17px * var(--font-scale));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .plitem button{flex:none;min-height:42px;padding:4px 10px;font-size:calc(17px * var(--font-scale))}
-.queueitem{display:block;width:100%;text-align:left;margin:7px 0;font-size:calc(18px * var(--font-scale));min-height:46px}
-.queueitem.current{background:var(--yellow);color:#000;border-color:var(--yellow)}
+.queueitem{display:flex;align-items:stretch;gap:6px;width:100%;margin:7px 0;min-height:46px}
+.queueitem .qtitle{flex:1;min-width:0;text-align:left;font-size:calc(18px * var(--font-scale))}
+.queueitem .qfav{flex:none;min-width:52px;font-size:calc(20px * var(--font-scale))}
+.queueitem.current .qtitle{background:var(--yellow);color:#000;border-color:var(--yellow)}
 #loginScreen,#pendingScreen,#loadingScreen,#authErrorScreen{text-align:center;padding:40px 10px}
 #loginScreen p,#pendingScreen p,#authErrorScreen p{font-size:calc(21px * var(--font-scale));margin:14px 0}
 #loadingScreen .loadingIcon{font-size:72px;line-height:1.1}
@@ -1524,11 +1526,11 @@ function renderFilms(){
     +'<div class="actions">'
     +'<button type="button" class="play" data-act="play" data-id="'+esc(v.id)+'" aria-label="'+esc(T.play)+'">▶</button>'
     +'<button type="button" class="fav" data-act="fav" data-id="'+esc(v.id)+'" aria-pressed="'+(v.favorite?"true":"false")+'" aria-label="'+esc(v.favorite?T.favRemove:T.favAdd)+'" title="'+esc(v.favorite?T.favRemove:T.favAdd)+'">'+(v.favorite?"❤️":"🤍")+'</button>'
-    +(v.shared
+    +(isCloudSynced(v)?""
+      :v.shared
       ?'<button type="button" data-act="addlib" data-id="'+esc(v.id)+'" aria-label="'+esc(T.addToLibrary)+'" title="'+esc(T.addToLibrary)+'">➕</button>'
       :'<button type="button" data-act="edit" data-id="'+esc(v.id)+'" aria-label="'+esc(T.edit)+'">✎</button>'
-      +(isCloudSynced(v)?""
-        :'<button type="button" data-act="delete" data-id="'+esc(v.id)+'" aria-label="'+esc(T.deleteFilm)+'">🗑</button>'))
+      +'<button type="button" data-act="delete" data-id="'+esc(v.id)+'" aria-label="'+esc(T.deleteFilm)+'">🗑</button>')
     +"</div></div></article>";
   }).join("");
   setupFileThumbs(box);
@@ -3157,6 +3159,32 @@ function goToQueue(index){
     createPlayerIframe(queueIndex);
   },3000);
 }
+/* Ulubione pozycji kolejki: własny film ma favorite, wirtualny
+   wspólny favoriteShared — tak samo jak na karcie filmu. */
+function queueFavState(q){
+  const own=videos.find(v=>v.videoId===q.videoId);
+  return own?!!own.favorite:!!favoriteShared[q.videoId];
+}
+async function toggleQueueFav(i){
+  const q=queue[i]; if(!q) return;
+  const own=videos.find(v=>v.videoId===q.videoId);
+  if(own){
+    const old=!!own.favorite;
+    own.favorite=!old;updatePlayerInfo();renderFilms();
+    try{await store.updateVideo(own.id,{favorite:!old});}
+    catch(e){own.favorite=old;updatePlayerInfo();renderFilms();throw e;}
+  }else{
+    const old=!!favoriteShared[q.videoId];
+    if(old) delete favoriteShared[q.videoId];
+    else favoriteShared[q.videoId]=true;
+    updatePlayerInfo();renderFilms();
+    try{await saveSharedPrefs();}
+    catch(e){
+      if(old) favoriteShared[q.videoId]=true;
+      else delete favoriteShared[q.videoId];
+      updatePlayerInfo();renderFilms();throw e;}
+  }
+}
 function updatePlayerInfo(){
   const v=queue[queueIndex]; if(!v) return;
   $("playerTitle").textContent=v.title;
@@ -3172,9 +3200,15 @@ function updatePlayerInfo(){
   $("pipBtn").classList.toggle("hidden",!showPip);
   document.querySelector(".playerBtns").classList.toggle("has-pip",showPip);
     $("playerHint").textContent=isFileLike(v)?T.filePlayerHint:T.playerHint;
-  $("queueList").innerHTML=queue.map((q,i)=>
-    '<button type="button" class="queueitem'+(i===queueIndex?" current":"")+'" data-qidx="'+i+'">'
-    +(i===queueIndex?"▶ ":"")+(i+1)+". "+esc(q.title)+"</button>").join("");
+  $("queueList").innerHTML=queue.map((q,i)=>{
+    const fav=queueFavState(q);
+    return '<div class="queueitem'+(i===queueIndex?" current":"")+'">'
+    +'<button type="button" class="qtitle" data-qidx="'+i+'">'
+    +(i===queueIndex?"▶ ":"")+(i+1)+". "+esc(q.title)+"</button>"
+    +'<button type="button" class="qfav" data-qfav="'+i+'" aria-pressed="'
+    +(fav?"true":"false")+'" aria-label="'+esc(fav?T.favRemove:T.favAdd)
+    +'" title="'+esc(fav?T.favRemove:T.favAdd)+'">'
+    +(fav?"❤️":"🤍")+"</button></div>";}).join("");
 }
 function closePlayer(){
   playerLoadToken++;
@@ -3807,7 +3841,7 @@ document.addEventListener("click",async e=>{
           try{await saveSharedPrefs();}catch(e){try{console.warn(e);}catch(_){}}
         }
         renderFilms();toast(T.addedToLibrary);}
-      else if(act==="edit"&&!v.shared) openEdit(v);
+      else if(act==="edit"&&!v.shared&&!isCloudSynced(v)) openEdit(v);
       else if(act==="delete"&&!v.shared&&!isCloudSynced(v)){if(confirm(T.confirmDeleteFilm(v.title))){await store.deleteVideo(v.id);toast(T.deleted);}}
       else if(act==="rmpl"){const pl=accessiblePlaylists().find(x=>x.id===btn.dataset.pl);
         if(pl&&(!v.shared||confirm(T.confirmRemoveSharedFilm(v.title,pl.name))))
@@ -3848,7 +3882,9 @@ document.addEventListener("click",async e=>{
         if(confirm(q)){if(expandedPlaylistId===p.id)expandedPlaylistId=null;
           await store.deletePlaylist(p.id);toast(T.deleted);}}
     }
-    if(btn.dataset.qidx!==undefined&&btn.classList.contains("queueitem"))
+    if(btn.dataset.qfav!==undefined)
+      await toggleQueueFav(parseInt(btn.dataset.qfav,10));
+    else if(btn.dataset.qidx!==undefined)
       goToQueue(parseInt(btn.dataset.qidx,10));
   }catch(err){toastError(err);}
 });
