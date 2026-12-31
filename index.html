@@ -1637,7 +1637,16 @@ function generateThumb(el){
         const img=document.createElement("img");
         img.alt="";img.loading="lazy";
         img.onload=()=>{el.dataset.thumbDone="1";resolve();};
-        img.onerror=()=>{img.remove();resolve();};
+        img.onerror=()=>{
+          /* JPG 320x320 odrzucone (np. miniaturka jeszcze się
+             generuje): jedna próba PNG 256x256, potem placeholder. */
+          if(!img.dataset.thumbFallback){
+            img.dataset.thumbFallback="1";
+            img.src=boxThumbFallbackUrl(el.dataset.boxId,token);
+            return;
+          }
+          img.remove();resolve();
+        };
         el.appendChild(img);
         img.src=boxThumbUrl(el.dataset.boxId,token);
       }).catch(()=>resolve());
@@ -2103,16 +2112,39 @@ async function boxAccessToken(){
     return null;
   }
 }
+/* Miniaturki Box: JPG obsługuje rozmiary do 320x320, PNG tylko
+   do 256x256 — większy rozmiar Box odrzuca. */
 function boxThumbUrl(boxFileId,token){
   return "https://api.box.com/2.0/files/"+encodeURIComponent(boxFileId)
-    +"/thumbnail.png?min_width=320&min_height=180&access_token="
+    +"/thumbnail.jpg?min_width=320&min_height=320&access_token="
+    +encodeURIComponent(token);
+}
+function boxThumbFallbackUrl(boxFileId,token){
+  return "https://api.box.com/2.0/files/"+encodeURIComponent(boxFileId)
+    +"/thumbnail.png?min_width=256&min_height=256&access_token="
     +encodeURIComponent(token);
 }
 async function boxContentUrl(boxFileId){
   const token=await boxAccessToken();
   if(!token) return null;
-  return "https://api.box.com/2.0/files/"+encodeURIComponent(boxFileId)
-    +"/content?access_token="+encodeURIComponent(token);
+  const contentUrl="https://api.box.com/2.0/files/"
+    +encodeURIComponent(boxFileId)+"/content";
+  /* Box odpowiada przekierowaniem 302 na tymczasowy adres pobrania
+     (dl.boxcloud.com). Jeśli przeglądarka ujawni Location, gramy
+     prosto z niego; przy opaque redirect zostaje adres z tokenem. */
+  try{
+    const resp=await fetch(contentUrl,{
+      headers:{Authorization:"Bearer "+token},
+      redirect:"manual"});
+    const location=resp&&resp.headers
+      &&typeof resp.headers.get==="function"
+      ?resp.headers.get("Location"):null;
+    if(resp&&resp.body&&typeof resp.body.cancel==="function"){
+      try{resp.body.cancel().catch(()=>{});}catch(e){}
+    }
+    if(location) return location;
+  }catch(e){/* fallback poniżej */}
+  return contentUrl+"?access_token="+encodeURIComponent(token);
 }
 function renderBoxSettings(){
   const status=$("boxStatus"); if(!status) return;
@@ -2243,10 +2275,12 @@ async function syncBox(manual){
     const groups=await boxCollectMusic(token);
     let total=0;
     const desiredByPlaylist=new Map(); /* nazwa -> [videoId] */
+    const apiFileIds=new Set();
     for(const g of groups){
       const ids=[];
       for(const f of g.files){
         total++;
+        apiFileIds.add(String(f.id));
         const videoId="boxapi-"+f.id;
         ids.push(videoId);
         if(!videos.some(v=>v.videoId===videoId)){
@@ -2260,6 +2294,50 @@ async function syncBox(manual){
         }
       }
       desiredByPlaylist.set(g.playlistName,ids);
+    }
+    /* Stare filmy z publicznych linków Box (typ file, box-{id}) są
+       duplikatami filmów API (boxapi-{id}) tego samego pliku: ulubione
+       i ostatnie oglądanie przechodzą na film API (jeśli ich nie ma),
+       pozycje playlist zamieniamy na pozycję API (raz), a stary
+       dokument kasujemy. Filmy YouTube i pliki spoza Box bez zmian.
+       Idempotentne: po usunięciu duplikatu kolejna synchronizacja
+       nie znajduje już starego filmu ani jego pozycji. */
+    for(const fileId of apiFileIds){
+      const apiVideo=videos.find(v=>v.videoId==="boxapi-"+fileId);
+      if(!apiVideo) continue;
+      const legacy=videos.filter(v=>v.type==="file"
+        &&v.videoId==="box-"+fileId);
+      for(const old of legacy){
+        const patch={};
+        if(old.favorite&&!apiVideo.favorite) patch.favorite=true;
+        if(old.lastWatchedAt&&!apiVideo.lastWatchedAt)
+          patch.lastWatchedAt=old.lastWatchedAt;
+        if(Object.keys(patch).length){
+          await store.updateVideo(apiVideo.id,patch);
+          Object.assign(apiVideo,patch);
+        }
+      }
+      for(const pl of accessiblePlaylists()){
+        if(!(pl.items||[]).some(i=>i.videoId==="box-"+fileId)) continue;
+        let replaced=(pl.items||[])
+          .some(i=>i.videoId===apiVideo.videoId);
+        const merged=[];
+        for(const item of pl.items||[]){
+          if(item.videoId!=="box-"+fileId){merged.push(item);continue;}
+          if(!replaced){
+            merged.push(playlistItemFromVideo(apiVideo));
+            replaced=true;
+          }
+        }
+        await store.setPlaylistItems(pl.id,merged);
+        pl.items=merged;
+        const stored=playlists.find(p=>p.id===pl.id);
+        if(stored) stored.items=merged;
+      }
+      for(const old of legacy){
+        await store.deleteVideo(old.id);
+        videos=videos.filter(v=>v.id!==old.id);
+      }
     }
     const itemFor=videoId=>{
       const v=videos.find(x=>x.videoId===videoId);
@@ -2811,6 +2889,15 @@ function exitPip(video){
       video.webkitSetPresentationMode("inline");
   }catch(e){}
 }
+/* Komunikat błędu pliku; dla filmu Box doklejamy kod MediaError
+   (diagnostyka, bez tokenów i adresów). */
+function fileErrorMessage(video){
+  const current=queue[queueIndex];
+  const code=video&&video.error&&video.error.code;
+  if(current&&isBoxVideo(current)&&code)
+    return T.fileError+" (MediaError code: "+code+")";
+  return T.fileError;
+}
 /* Jeden TRWAŁY element <video> na całą sesję plików: iOS trzyma
    obraz w obrazie dla tego elementu, więc przy zmianie filmu
    wymieniamy tylko src. Nowy element (albo usunięcie starego
@@ -2848,7 +2935,8 @@ function ensureFileVideoEl(){
     if(playerVideoEl!==video) return;
     if($("playerOverlay").classList.contains("hidden")) return;
     const errBox=$("fileErrorMsg");
-    if(errBox){errBox.textContent=T.fileError;errBox.classList.remove("hidden");}
+    if(errBox){errBox.textContent=fileErrorMessage(video);
+      errBox.classList.remove("hidden");}
   },true);
   video.addEventListener("playing",()=>{
     if(playerVideoEl!==video) return;
@@ -4168,6 +4256,7 @@ window.__mojeFilmyLogic={STR,LANG,normalizePlaylist,normalizePlaylistItem,playli
   setShuffle,setLoop,savePlaybackDefaults,applyPlaybackDefaults,accountSettings,
   parseFileLink,parseAnyLink,fileVideoId,isFileVideo,isBoxVideo,isFileLike,
   boxAuthorizeUrl,boxExchangeCode,boxAccessToken,boxConnected,boxThumbUrl,
+  boxThumbFallbackUrl,fileErrorMessage,
   boxContentUrl,boxApiGet,boxCollectMusic,boxPlaylistName,syncBox,handleBoxCallback,
   renderBoxSettings,openPlayer,goToQueue,
   closePlayer,togglePip,pipSupported,addVideoFromForm,doPreview,
